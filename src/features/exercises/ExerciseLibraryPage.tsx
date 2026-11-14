@@ -64,7 +64,7 @@ export function ExerciseLibraryPage() {
                     <button
                       type="button"
                       onClick={() => setEditing(e)}
-                      className="flex min-h-13 w-full items-center gap-2 px-4 py-2 text-left active:bg-white/50 dark:active:bg-white/10"
+                      className="lg-press flex min-h-13 w-full items-center gap-2 px-4 py-2 text-left"
                     >
                       <span className="flex-1 font-semibold">{e.name}</span>
                       {e.kind !== 'weighted' && <span className="text-xs text-zinc-400">{EXERCISE_KIND_LABEL[e.kind]}</span>}

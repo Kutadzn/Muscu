@@ -7,7 +7,7 @@ export function MuscleChip({ group, size = 'sm' }: { group: MuscleGroup; size?: 
   const { label, color } = MUSCLE_GROUP_INFO[group]
   return (
     <span
-      className={`inline-flex items-center rounded-full font-bold whitespace-nowrap ${
+      className={`glass-inset inline-flex items-center rounded-full font-semibold whitespace-nowrap ${
         size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-3 py-1 text-sm'
       }`}
       style={{ backgroundColor: withAlpha(color, 0.15), color }}

@@ -70,6 +70,9 @@ html {
   --lg-glow: rgb(255 255 255 / 0.35);
   --lg-shadow: 0 8px 28px -10px rgb(30 30 50 / 0.22);
   --lg-lens: rgb(120 120 130 / 0.16); /* goutte sous l'onglet actif */
+  --lg-sheen-a: rgb(255 255 255 / 1); /* reflet du coin haut-gauche */
+  --lg-sheen-b: rgb(255 255 255 / 0.7); /* reflet du coin bas-droit */
+  --lg-touch: rgb(255 255 255 / 0.65); /* lueur sous le doigt */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -90,6 +93,9 @@ html {
     --lg-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.75);
     --color-accent-ink: #9cc5a9;
     --lg-lens: rgb(255 255 255 / 0.12);
+    --lg-sheen-a: rgb(255 255 255 / 0.5);
+    --lg-sheen-b: rgb(255 255 255 / 0.2);
+    --lg-touch: rgb(255 255 255 / 0.16);
   }
 }
 
@@ -107,6 +113,7 @@ html {
 
 /* Cartes */
 @utility glass {
+  position: relative;
   background-color: var(--lg-fill);
   border: none;
   backdrop-filter: blur(18px) saturate(180%);
@@ -116,6 +123,7 @@ html {
 
 /* Panneaux avec beaucoup de texte (panneaux du bas, infobulles) : plus opaques */
 @utility glass-strong {
+  position: relative;
   background-color: var(--lg-fill-strong);
   border: none;
   backdrop-filter: blur(30px) saturate(180%);
@@ -125,6 +133,7 @@ html {
 
 /* Boutons et champs à l'intérieur d'une carte : arêtes seulement, pas d'ombre portée */
 @utility glass-inset {
+  position: relative;
   background-color: var(--lg-fill-inset);
   border: none;
   box-shadow:
@@ -135,6 +144,7 @@ html {
 
 /* Verre teinté (boutons principaux) : la couleur vient d'une classe bg-…, on ajoute les arêtes */
 @utility glass-tint {
+  position: relative;
   backdrop-filter: blur(12px) saturate(180%);
   -webkit-backdrop-filter: blur(12px) saturate(180%);
   box-shadow:
@@ -142,6 +152,63 @@ html {
     inset 0 1px 0.5px rgb(255 255 255 / 0.5),
     inset 0 -1px 0.5px rgb(0 0 0 / 0.12),
     inset 0 0 12px rgb(255 255 255 / 0.12);
+}
+
+/*
+ * Reflets spéculaires : un liseré de 1 px, éclatant aux coins haut-gauche et bas-droit
+ * et invisible au milieu des côtés, comme la lumière qui glisse sur l'arête d'un verre
+ * bombé. Technique : un pseudo-élément avec un fond en dégradé, dont on ne garde que
+ * la bordure grâce à deux masques (« tout » moins « la zone de contenu »).
+ */
+:is(.glass, .glass-strong, .glass-inset, .glass-tint)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    var(--lg-sheen-a) 0%,
+    transparent 30%,
+    transparent 70%,
+    var(--lg-sheen-b) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+/*
+ * Lueur au toucher : comme le Liquid Glass d'Apple, le verre « s'illumine » là où
+ * on appuie. La position du doigt (--px, --py) est fournie par touchGlow.ts.
+ * Seulement sur les éléments interactifs (liens, boutons) : sinon une carte
+ * s'allumerait aussi quand on appuie sur un bouton qu'elle contient.
+ */
+:is(a, button, summary, label):is(.glass, .glass-strong, .glass-inset, .glass-tint)::after,
+.lg-press::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle 9rem at var(--px, 50%) var(--py, 50%), var(--lg-touch), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.45s ease-out;
+}
+:is(a, button, summary, label):is(.glass, .glass-strong, .glass-inset, .glass-tint):active::after,
+.lg-press:active::after {
+  opacity: 1;
+  transition-duration: 0.06s;
+}
+
+/* Ligne cliquable à l'intérieur d'une plaque de verre (listes groupées) : lueur au toucher seule */
+@utility lg-press {
+  position: relative;
 }
 
 /*
@@ -177,6 +244,8 @@ body {
   background-color: var(--page-bg);
   /* Empêche le "rebond" de la page entière sur iOS qui gêne la saisie */
   overscroll-behavior-y: none;
+  /* Le flou de l'en-tête fait toute la largeur d'écran : on évite tout défilement horizontal */
+  overflow-x: clip;
 }
 
 /*

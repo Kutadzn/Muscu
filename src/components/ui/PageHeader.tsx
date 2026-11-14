@@ -21,9 +21,9 @@ export function PageHeader({ title, subtitle, back = false, backTo, actions }: P
   const navigate = useNavigate()
   return (
     <header className="pt-safe sticky top-0 z-20">
-      {/* Flou progressif : masque en dégradé = le flou s'estompe vers le bas */}
+      {/* Flou progressif sur toute la largeur de l'écran : le masque le fait s'estomper vers le bas */}
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 -bottom-6 backdrop-blur-md"
+        className="pointer-events-none absolute top-0 -bottom-6 left-1/2 w-screen -translate-x-1/2 backdrop-blur-md"
         style={{
           background: 'color-mix(in srgb, var(--page-bg) 70%, transparent)',
           maskImage: 'linear-gradient(to bottom, black 55%, transparent)',
