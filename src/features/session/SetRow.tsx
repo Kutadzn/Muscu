@@ -64,7 +64,7 @@ export function SetRow({ label, set, kind, onChange, onToggleDone }: SetRowProps
         className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl transition active:scale-90 ${
           set.done
             ? 'bg-success text-white shadow-md shadow-success/40'
-            : 'bg-zinc-200 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500'
+            : 'glass-inset text-zinc-400 dark:text-zinc-500'
         }`}
       >
         <Check size={28} strokeWidth={3.5} />

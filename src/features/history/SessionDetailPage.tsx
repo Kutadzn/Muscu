@@ -74,7 +74,7 @@ export function SessionDetailPage() {
               type="button"
               aria-label="Modifier la séance"
               onClick={() => setEditing(true)}
-              className="grid size-10 place-items-center rounded-full active:bg-zinc-200 dark:active:bg-zinc-800"
+              className="grid size-10 place-items-center rounded-full active:bg-white/50 dark:active:bg-white/10"
             >
               <Pencil size={20} />
             </button>
@@ -119,7 +119,7 @@ function ExerciseSummary({ exercise, sets }: { exercise: Exercise | undefined; s
   const color = exercise ? MUSCLE_GROUP_INFO[exercise.muscleGroup].color : '#a1a1aa'
   const labels = setLabels(sets)
   return (
-    <article className="overflow-hidden rounded-3xl bg-white shadow-sm dark:bg-zinc-900">
+    <article className="overflow-hidden glass rounded-3xl">
       <div className="h-1.5" style={{ backgroundColor: color }} />
       <div className="p-4">
         <div className="flex items-center justify-between gap-2">

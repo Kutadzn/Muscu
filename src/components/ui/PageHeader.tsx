@@ -15,14 +15,14 @@ interface PageHeaderProps {
 export function PageHeader({ title, subtitle, back = false, backTo, actions }: PageHeaderProps) {
   const navigate = useNavigate()
   return (
-    <header className="pt-safe sticky top-0 z-20 bg-zinc-100/90 backdrop-blur dark:bg-zinc-950/90">
+    <header className="pt-safe sticky top-0 z-20 glass-strong rounded-b-3xl border-t-0">
       <div className="flex min-h-16 items-center gap-2 px-4 py-3">
         {back && (
           <button
             type="button"
             aria-label="Retour"
             onClick={() => (backTo ? navigate(backTo) : navigate(-1))}
-            className="-ml-2 grid size-10 shrink-0 place-items-center rounded-full active:bg-zinc-200 dark:active:bg-zinc-800"
+            className="-ml-2 grid size-10 shrink-0 place-items-center rounded-full active:bg-white/50 dark:active:bg-white/10"
           >
             <ChevronLeft size={28} />
           </button>

@@ -35,7 +35,7 @@ export function CelebrationProvider({ children }: { children: ReactNode }) {
           >
             <Confetti />
             <div className="animate-pop relative w-full max-w-xs rounded-3xl bg-gradient-to-br from-amber-300 via-gold to-orange-500 p-1 shadow-2xl shadow-amber-500/40">
-              <div className="rounded-[22px] bg-white px-5 py-6 text-center dark:bg-zinc-900">
+              <div className="glass-strong rounded-[22px] px-5 py-6 text-center">
                 <div className="animate-shine text-7xl">🏆</div>
                 <p className="mt-2 text-sm font-black tracking-widest text-amber-500 uppercase">Nouveau record !</p>
                 <p className="mt-1 text-xl font-black">{current.exerciseName}</p>

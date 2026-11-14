@@ -37,7 +37,7 @@ export function ExerciseCard(props: ExerciseCardProps) {
   const labels = setLabels(entry.sets)
 
   return (
-    <article className="overflow-hidden rounded-3xl bg-white shadow-sm dark:bg-zinc-900">
+    <article className="overflow-hidden glass rounded-3xl">
       {/* Bandeau de couleur du groupe musculaire */}
       <div className="h-1.5" style={{ backgroundColor: color }} />
       <div className="p-2.5">
@@ -59,7 +59,7 @@ export function ExerciseCard(props: ExerciseCardProps) {
             onClick={() => setMenuOpen((o) => !o)}
             aria-label="Options de l'exercice"
             aria-expanded={menuOpen}
-            className="grid size-10 place-items-center rounded-full text-zinc-500 active:bg-zinc-100 dark:active:bg-zinc-800"
+            className="grid size-10 place-items-center rounded-full text-zinc-500 active:bg-white/50 dark:active:bg-white/10"
           >
             <MoreHorizontal size={22} />
           </button>
@@ -139,7 +139,7 @@ export function ExerciseCard(props: ExerciseCardProps) {
             <button
               type="button"
               onClick={props.onRemoveLastSet}
-              className="h-12 rounded-2xl px-4 text-sm font-semibold text-zinc-500 active:bg-zinc-100 dark:active:bg-zinc-800"
+              className="h-12 rounded-2xl px-4 text-sm font-semibold text-zinc-500 active:bg-white/50 dark:active:bg-white/10"
             >
               Retirer la dernière
             </button>
@@ -169,7 +169,7 @@ function MenuButton({
       onClick={onClick}
       disabled={disabled}
       className={`flex h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-bold disabled:opacity-30 ${
-        danger ? 'bg-rose-500/10 text-rose-500' : 'bg-zinc-100 dark:bg-zinc-800'
+        danger ? 'bg-rose-500/10 text-rose-500' : 'glass-inset'
       }`}
     >
       {children}

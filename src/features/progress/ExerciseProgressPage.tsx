@@ -72,13 +72,11 @@ export function ExerciseProgressPage() {
             {RECORD_TYPES_BY_KIND[kind].map((type) => {
               const value = records[type]
               return (
-                <div key={type} className="rounded-2xl bg-gradient-to-br from-amber-300 via-gold to-orange-500 p-[2px]">
-                  <div className="h-full rounded-[14px] bg-white px-2 py-3 text-center dark:bg-zinc-900">
-                    <p className="tabular text-lg leading-tight font-black">
-                      {value === null ? '—' : formatRecordValue(type, kind, value)}
-                    </p>
-                    <p className="mt-1 text-[11px] leading-tight font-semibold text-zinc-500">{recordLabel(type, kind)}</p>
-                  </div>
+                <div key={type} className="glass rounded-2xl px-2 py-3 text-center ring-2 ring-amber-400/60">
+                  <p className="tabular text-lg leading-tight font-black">
+                    {value === null ? '—' : formatRecordValue(type, kind, value)}
+                  </p>
+                  <p className="mt-1 text-[11px] leading-tight font-semibold text-zinc-500">{recordLabel(type, kind)}</p>
                 </div>
               )
             })}

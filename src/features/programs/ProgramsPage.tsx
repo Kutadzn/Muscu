@@ -98,7 +98,7 @@ function ReorderButton({ label, disabled, onClick, children }: { label: string; 
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="grid w-10 flex-1 place-items-center rounded-2xl bg-white text-zinc-500 shadow-sm disabled:opacity-30 dark:bg-zinc-900"
+      className="grid w-10 flex-1 place-items-center glass rounded-2xl text-zinc-500 disabled:opacity-30"
     >
       {children}
     </button>

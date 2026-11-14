@@ -77,7 +77,7 @@ export function TrendChart({ title, data, color, format }: TrendChartProps) {
                   const point = payload?.[0]?.payload as TrendPoint | undefined
                   if (!active || !point) return null
                   return (
-                    <div className="rounded-xl bg-zinc-900 px-3 py-2 text-white shadow-lg dark:bg-zinc-100 dark:text-zinc-900">
+                    <div className="glass-strong rounded-xl px-3 py-2">
                       <p className="text-xs opacity-70">{formatDateLong(point.date)}</p>
                       <p className="tabular font-black">{format(point.value)}</p>
                     </div>

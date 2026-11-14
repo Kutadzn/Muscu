@@ -22,8 +22,9 @@ interface TabBarProps {
 
 /** Barre d'onglets fixée en bas de l'écran, pensée pour le pouce. */
 export function TabBar({ moreBadge = false }: TabBarProps) {
+  // Barre flottante en verre, décollée des bords de l'écran
   return (
-    <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/90">
+    <nav className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.5rem)] z-30 mx-auto max-w-xl rounded-[1.75rem] glass-strong">
       <ul className="mx-auto flex max-w-xl">
         {TABS.map(({ to, label, icon: Icon }) => (
           <li key={to} className="flex-1">

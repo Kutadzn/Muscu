@@ -27,7 +27,7 @@ export function MorePage() {
       <ul className="flex flex-col gap-3 px-4 pb-6">
         {ENTRIES.map(({ to, label, hint, icon: Icon, color }) => (
           <li key={to}>
-            <Link to={to} className="flex items-center gap-4 rounded-3xl bg-white p-4 shadow-sm transition active:scale-[0.98] dark:bg-zinc-900">
+            <Link to={to} className="flex items-center gap-4 glass rounded-3xl p-4 transition active:scale-[0.98]">
               <span className="grid size-12 shrink-0 place-items-center rounded-2xl text-white" style={{ backgroundColor: color }}>
                 <Icon size={24} />
               </span>

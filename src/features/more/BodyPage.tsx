@@ -55,14 +55,14 @@ export function BodyPage() {
         <BodyForm />
 
         {available.length > 1 && (
-          <div className="flex gap-2 overflow-x-auto">
+          <div className="no-scrollbar flex gap-2 overflow-x-auto">
             {available.map((m) => (
               <button
                 key={m.key}
                 type="button"
                 onClick={() => setMeasure(m.key)}
                 className={`h-9 shrink-0 rounded-full px-4 text-sm font-bold ${
-                  m.key === measure ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900' : 'bg-white dark:bg-zinc-900'
+                  m.key === measure ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900' : 'glass'
                 }`}
               >
                 {m.label}
@@ -84,7 +84,7 @@ export function BodyPage() {
                   <button
                     type="button"
                     aria-label="Supprimer la mesure"
-                    className="grid size-9 place-items-center rounded-full text-zinc-400 active:bg-zinc-100 dark:active:bg-zinc-800"
+                    className="grid size-9 place-items-center rounded-full text-zinc-400 active:bg-white/50 dark:active:bg-white/10"
                     onClick={async () => {
                       if (await confirm({ title: 'Supprimer cette mesure ?', confirmLabel: 'Supprimer', danger: true })) {
                         await deleteBodyEntry(e.id)

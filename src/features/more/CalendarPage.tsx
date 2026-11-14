@@ -78,11 +78,11 @@ export function CalendarPage() {
 
         <section className={card}>
           <div className="mb-3 flex items-center">
-            <button type="button" aria-label="Mois précédent" onClick={() => shift(-1)} className="grid size-10 place-items-center rounded-full active:bg-zinc-100 dark:active:bg-zinc-800">
+            <button type="button" aria-label="Mois précédent" onClick={() => shift(-1)} className="grid size-10 place-items-center rounded-full active:bg-white/50 dark:active:bg-white/10">
               <ChevronLeft />
             </button>
             <h2 className="flex-1 text-center text-lg font-black first-letter:uppercase">{monthName}</h2>
-            <button type="button" aria-label="Mois suivant" onClick={() => shift(1)} className="grid size-10 place-items-center rounded-full active:bg-zinc-100 dark:active:bg-zinc-800">
+            <button type="button" aria-label="Mois suivant" onClick={() => shift(1)} className="grid size-10 place-items-center rounded-full active:bg-white/50 dark:active:bg-white/10">
               <ChevronRight />
             </button>
           </div>

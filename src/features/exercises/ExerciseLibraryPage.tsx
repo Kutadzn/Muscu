@@ -52,7 +52,7 @@ export function ExerciseLibraryPage() {
           if (items.length === 0) return null
           const { label, color } = MUSCLE_GROUP_INFO[group]
           return (
-            <section key={group} className="overflow-hidden rounded-3xl bg-white shadow-sm dark:bg-zinc-900">
+            <section key={group} className="overflow-hidden glass rounded-3xl">
               <h2 className="flex items-center gap-2 px-4 py-2.5 font-black text-white" style={{ backgroundColor: color }}>
                 {label}
                 <span className="ml-auto text-sm font-bold opacity-80">{items.length}</span>
@@ -63,7 +63,7 @@ export function ExerciseLibraryPage() {
                     <button
                       type="button"
                       onClick={() => setEditing(e)}
-                      className="flex min-h-13 w-full items-center gap-2 px-4 py-2 text-left active:bg-zinc-50 dark:active:bg-zinc-800"
+                      className="flex min-h-13 w-full items-center gap-2 px-4 py-2 text-left active:bg-white/50 dark:active:bg-white/10"
                     >
                       <span className="flex-1 font-semibold">{e.name}</span>
                       {e.kind !== 'weighted' && <span className="text-xs text-zinc-400">{EXERCISE_KIND_LABEL[e.kind]}</span>}

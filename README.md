@@ -134,6 +134,11 @@ src/
 
 Quelques choix à connaître :
 
+- **Design « verre »** : un fond de taches colorées floues (`body::before` dans `src/index.css`) et des surfaces
+  semi-transparentes avec `backdrop-filter: blur()`. Trois classes suffisent : `glass` (cartes),
+  `glass-strong` (barres et panneaux, plus opaques) et `glass-inset` (boutons et champs dans une carte).
+  Leurs couleurs sont des variables CSS redéfinies pour le thème sombre.
+
 - **La séance en cours est en base** (`status: 'active'`), enregistrée à chaque tap : elle survit à
   un rechargement ou à la fermeture de l'app.
 - **Les records ne sont jamais stockés** : ils sont recalculés à partir de l'historique

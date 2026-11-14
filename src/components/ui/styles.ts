@@ -1,8 +1,8 @@
 /** Classes Tailwind réutilisées (une « carte » blanche arrondie, un champ de saisie…). */
-export const card = 'rounded-3xl bg-white p-4 shadow-sm dark:bg-zinc-900'
+export const card = 'glass rounded-3xl p-4'
 
 export const input =
-  'h-12 w-full rounded-2xl border-2 border-transparent bg-zinc-100 px-4 text-base outline-none transition focus:border-accent dark:bg-zinc-800'
+  'h-12 w-full rounded-2xl glass-inset px-4 text-base outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/40'
 
 export const label = 'mb-1.5 block text-sm font-semibold text-zinc-500 dark:text-zinc-400'
 

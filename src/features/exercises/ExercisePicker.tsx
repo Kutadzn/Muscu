@@ -64,7 +64,7 @@ export function ExercisePicker({ open, onClose, onPick }: ExercisePickerProps) {
 
   return (
     <BottomSheet open={open} onClose={close} title="Ajouter un exercice" tall>
-      <div className="sticky top-0 z-10 -mx-5 bg-white px-5 pb-3 dark:bg-zinc-900">
+      <div className="sticky top-0 z-10 -mx-5 bg-[var(--glass-strong-bg)] px-5 pb-3">
         <div className="relative">
           <Search size={20} className="absolute top-3.5 left-4 text-zinc-400" />
           <input
@@ -74,7 +74,7 @@ export function ExercisePicker({ open, onClose, onPick }: ExercisePickerProps) {
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
-        <div className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1">
+        <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1">
           <FilterChip label="Tous" active={group === null} color="#6366f1" onClick={() => setGroup(null)} />
           {MUSCLE_GROUPS.map((g) => (
             <FilterChip
@@ -100,7 +100,7 @@ export function ExercisePicker({ open, onClose, onPick }: ExercisePickerProps) {
                 <button
                   type="button"
                   onClick={() => pick(e.id)}
-                  className="flex h-13 w-full items-center rounded-xl px-2 text-left text-lg font-semibold active:bg-zinc-100 dark:active:bg-zinc-800"
+                  className="flex h-13 w-full items-center rounded-xl px-2 text-left text-lg font-semibold active:bg-white/50 dark:active:bg-white/10"
                 >
                   {e.name}
                 </button>

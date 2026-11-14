@@ -94,10 +94,10 @@ function RestTimerPill({ endsAt, api }: { endsAt: number; api: RestTimerApi }) {
   }, [finished, stop])
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] z-30 flex justify-center px-4">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-30 flex justify-center px-4">
       <div
         className={`animate-pop pointer-events-auto flex items-center gap-1 rounded-full py-1.5 pr-1.5 pl-4 text-white shadow-xl transition-colors ${
-          finished ? 'bg-success' : 'bg-zinc-900 dark:bg-zinc-700'
+          finished ? 'bg-success/85 border border-white/30 backdrop-blur-xl' : 'border border-white/15 bg-zinc-900/75 backdrop-blur-xl'
         }`}
       >
         <Timer size={20} className={finished ? '' : 'animate-pulse'} />

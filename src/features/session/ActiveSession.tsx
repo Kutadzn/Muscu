@@ -128,7 +128,7 @@ export function ActiveSession({ session }: { session: Session }) {
               type="button"
               aria-label="Démarrer un repos"
               onClick={() => restTimer.start()}
-              className="grid size-11 place-items-center rounded-full bg-zinc-200 active:bg-zinc-300 dark:bg-zinc-800"
+              className="grid size-11 place-items-center glass-inset rounded-full active:bg-white/70 dark:active:bg-white/15"
             >
               <Timer size={22} />
             </button>

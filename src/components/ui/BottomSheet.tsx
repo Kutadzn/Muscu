@@ -33,9 +33,9 @@ export function BottomSheet({ open, onClose, title, children, tall = false }: Bo
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true">
-      <div className="animate-fade-in absolute inset-0 bg-black/50" onClick={onClose} />
+      <div className="animate-fade-in absolute inset-0 bg-black/35 backdrop-blur-sm" onClick={onClose} />
       <div
-        className={`animate-slide-up pb-safe relative flex w-full max-w-xl flex-col rounded-t-3xl bg-white dark:bg-zinc-900 ${
+        className={`animate-slide-up pb-safe relative flex w-full max-w-xl flex-col glass-strong rounded-t-3xl border-b-0 ${
           tall ? 'h-[88dvh]' : 'max-h-[88dvh]'
         }`}
       >
@@ -45,7 +45,7 @@ export function BottomSheet({ open, onClose, title, children, tall = false }: Bo
             type="button"
             onClick={onClose}
             aria-label="Fermer"
-            className="grid size-10 place-items-center rounded-full bg-zinc-100 dark:bg-zinc-800"
+            className="grid size-10 place-items-center rounded-full glass-inset"
           >
             <X size={20} />
           </button>

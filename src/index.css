@@ -42,10 +42,109 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* ---------------------------------------------------------------------------
+ * Design « verre » (glassmorphism)
+ *
+ * Principe : un fond coloré et flou derrière, des surfaces semi-transparentes
+ * devant. `backdrop-filter: blur()` floute ce qui se trouve DERRIÈRE l'élément,
+ * ce qui donne l'effet de verre dépoli. Un fin liseré clair et un reflet en haut
+ * (ombre « inset ») imitent la tranche d'une plaque de verre.
+ *
+ * Toutes les valeurs sont des variables CSS, redéfinies pour le thème sombre :
+ * les composants n'utilisent que les classes `glass`, `glass-strong`, `glass-inset`.
+ * ------------------------------------------------------------------------- */
+:root {
+  --page-bg: #eef0fb;
+  --blob-1: rgb(129 140 248 / 0.55); /* indigo */
+  --blob-2: rgb(244 114 182 / 0.45); /* rose */
+  --blob-3: rgb(45 212 191 / 0.4); /* turquoise */
+  --blob-4: rgb(251 191 36 / 0.3); /* ambre */
+
+  --glass-bg: rgb(255 255 255 / 0.55);
+  --glass-strong-bg: rgb(255 255 255 / 0.72);
+  --glass-inset-bg: rgb(255 255 255 / 0.5);
+  --glass-border: rgb(255 255 255 / 0.7);
+  --glass-highlight: rgb(255 255 255 / 0.9);
+  --glass-shadow: 0 8px 32px -12px rgb(49 46 129 / 0.25);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page-bg: #07060f;
+    --blob-1: rgb(99 102 241 / 0.45);
+    --blob-2: rgb(219 39 119 / 0.3);
+    --blob-3: rgb(13 148 136 / 0.3);
+    --blob-4: rgb(217 119 6 / 0.18);
+
+    --glass-bg: rgb(255 255 255 / 0.07);
+    --glass-strong-bg: rgb(24 24 38 / 0.72);
+    --glass-inset-bg: rgb(255 255 255 / 0.08);
+    --glass-border: rgb(255 255 255 / 0.12);
+    --glass-highlight: rgb(255 255 255 / 0.14);
+    --glass-shadow: 0 8px 32px -12px rgb(0 0 0 / 0.6);
+  }
+}
+
+/* Surface standard : cartes */
+@utility glass {
+  background-color: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+}
+
+/* Surface plus opaque : barres, panneaux du bas (le texte passe par-dessus du contenu) */
+@utility glass-strong {
+  background-color: var(--glass-strong-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+}
+
+/* Remplissage léger à l'intérieur d'une carte : boutons −/+, champs, puces */
+@utility glass-inset {
+  background-color: var(--glass-inset-bg);
+  border: 1px solid var(--glass-border);
+}
+
+/* Navigateurs sans backdrop-filter : surfaces plus opaques pour rester lisibles */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-bg: rgb(255 255 255 / 0.9);
+    --glass-strong-bg: rgb(255 255 255 / 0.95);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --glass-bg: rgb(28 28 40 / 0.92);
+      --glass-strong-bg: rgb(24 24 38 / 0.96);
+    }
+  }
+}
+
 body {
-  @apply bg-zinc-100 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+  @apply text-zinc-900 antialiased dark:text-zinc-100;
+  background-color: var(--page-bg);
   /* Empêche le "rebond" de la page entière sur iOS qui gêne la saisie */
   overscroll-behavior-y: none;
+}
+
+/*
+ * Fond « néon flou » : quelques grosses taches de couleur en dégradé radial,
+ * fixées à l'écran (elles ne défilent pas), que le verre vient flouter.
+ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40rem 40rem at 0% 0%, var(--blob-1), transparent 60%),
+    radial-gradient(32rem 32rem at 100% 25%, var(--blob-2), transparent 60%),
+    radial-gradient(36rem 36rem at 15% 85%, var(--blob-3), transparent 60%),
+    radial-gradient(28rem 28rem at 95% 100%, var(--blob-4), transparent 60%);
 }
 
 /* Chiffres à chasse fixe : les nombres ne "dansent" pas quand ils changent */
@@ -65,5 +164,13 @@ body {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Rangées de puces défilables horizontalement : on masque la barre de défilement */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }

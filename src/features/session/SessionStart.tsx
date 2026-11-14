@@ -89,7 +89,7 @@ export function SessionStart() {
                         </span>
                       </p>
                     </div>
-                    <span className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-white shadow-lg shadow-accent/30">
+                    <span className="grid size-12 shrink-0 place-items-center rounded-full border border-white/25 bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/35">
                       <Play size={22} fill="currentColor" />
                     </span>
                   </button>

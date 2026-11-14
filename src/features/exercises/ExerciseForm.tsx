@@ -75,7 +75,7 @@ export function ExerciseForm({ initial, submitLabel, onSubmit }: ExerciseFormPro
               type="button"
               onClick={() => setKind(k)}
               className={`h-12 rounded-2xl px-2 text-sm font-bold transition ${
-                k === kind ? 'bg-accent text-white' : 'bg-zinc-100 dark:bg-zinc-800'
+                k === kind ? 'bg-accent text-white' : 'glass-inset'
               }`}
             >
               {EXERCISE_KIND_LABEL[k]}

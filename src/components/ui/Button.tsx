@@ -10,11 +10,11 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-accent text-white shadow-lg shadow-accent/30 active:bg-accent-strong',
-  secondary: 'bg-zinc-200 text-zinc-900 active:bg-zinc-300 dark:bg-zinc-800 dark:text-zinc-100 dark:active:bg-zinc-700',
+  primary: 'border border-white/25 bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/35 active:brightness-95',
+  secondary: 'glass text-zinc-900 active:bg-white/70 dark:text-zinc-100 dark:active:bg-white/15',
   danger: 'bg-rose-500 text-white active:bg-rose-600',
-  success: 'bg-success text-white shadow-lg shadow-success/30 active:brightness-95',
-  ghost: 'text-zinc-600 active:bg-zinc-200 dark:text-zinc-300 dark:active:bg-zinc-800',
+  success: 'border border-white/25 bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-lg shadow-emerald-500/35 active:brightness-95',
+  ghost: 'text-zinc-600 active:bg-white/50 dark:text-zinc-300 dark:active:bg-white/10',
 }
 
 const SIZES: Record<Size, string> = {

@@ -75,7 +75,7 @@ export function ProgramEditPage() {
             type="button"
             aria-label="Renommer"
             onClick={() => setRenaming(true)}
-            className="grid size-10 place-items-center rounded-full active:bg-zinc-200 dark:active:bg-zinc-800"
+            className="grid size-10 place-items-center rounded-full active:bg-white/50 dark:active:bg-white/10"
           >
             <Pencil size={20} />
           </button>
@@ -94,7 +94,7 @@ export function ProgramEditPage() {
           const color = ex ? MUSCLE_GROUP_INFO[ex.muscleGroup].color : '#a1a1aa'
           const repsLabel = ex?.kind === 'timed' ? 'Secondes' : 'Reps'
           return (
-            <article key={item.uid} className="overflow-hidden rounded-3xl bg-white shadow-sm dark:bg-zinc-900">
+            <article key={item.uid} className="overflow-hidden glass rounded-3xl">
               <div className="h-1.5" style={{ backgroundColor: color }} />
               <div className="p-3">
                 <div className="flex items-start gap-2">
@@ -206,7 +206,7 @@ export function ProgramEditPage() {
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-center gap-2 rounded-2xl bg-zinc-50 py-1 pr-1 pl-3 dark:bg-zinc-800/50">
+    <div className="flex items-center gap-2 glass-inset rounded-2xl py-1 pr-1 pl-3">
       <span className="w-16 shrink-0 text-sm font-bold text-zinc-500">{label}</span>
       {children}
     </div>
@@ -233,7 +233,7 @@ function IconButton({
       disabled={disabled}
       onClick={onClick}
       className={`grid size-10 shrink-0 place-items-center rounded-full disabled:opacity-25 ${
-        danger ? 'text-rose-500 active:bg-rose-500/10' : 'text-zinc-500 active:bg-zinc-100 dark:active:bg-zinc-800'
+        danger ? 'text-rose-500 active:bg-rose-500/10' : 'text-zinc-500 active:bg-white/50 dark:active:bg-white/10'
       }`}
     >
       {children}
