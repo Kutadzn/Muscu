@@ -72,7 +72,7 @@ export function ExerciseProgressPage() {
             {RECORD_TYPES_BY_KIND[kind].map((type) => {
               const value = records[type]
               return (
-                <div key={type} className="glass rounded-2xl px-2 py-3 text-center ring-2 ring-amber-400/60">
+                <div key={type} className="glass rounded-2xl px-2 py-3 text-center ring-1 ring-gold/50">
                   <p className="tabular text-lg leading-tight font-black">
                     {value === null ? '—' : formatRecordValue(type, kind, value)}
                   </p>

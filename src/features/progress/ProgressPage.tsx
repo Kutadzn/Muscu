@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, TrendingUp } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { MuscleChip } from '../../components/MuscleChip'
@@ -44,7 +44,7 @@ export function ProgressPage() {
       <PageHeader title="Progrès" subtitle="Choisis un exercice" />
       <div className="flex flex-col gap-2 px-4 pb-6">
         {sessions !== undefined && usages.length === 0 && (
-          <EmptyState emoji="📈" title="Pas encore de données">
+          <EmptyState icon={TrendingUp} title="Pas encore de données">
             Termine ta première séance pour voir tes courbes et tes records ici.
           </EmptyState>
         )}

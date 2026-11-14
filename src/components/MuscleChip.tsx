@@ -17,6 +17,24 @@ export function MuscleChip({ group, size = 'sm' }: { group: MuscleGroup; size?: 
   )
 }
 
+/**
+ * Tuile carrée pleine de la couleur du groupe, avec son abréviation (« Pe », « Do »…),
+ * à la manière des icônes d'apps : la couleur porte l'identité, le texte la confirme.
+ */
+export function MuscleTile({ group, size = 40 }: { group: MuscleGroup; size?: number }) {
+  const { short, color, label } = MUSCLE_GROUP_INFO[group]
+  return (
+    <span
+      className="inline-grid shrink-0 place-items-center rounded-xl font-bold text-white shadow-sm shadow-black/20"
+      style={{ backgroundColor: color, width: size, height: size, fontSize: size * 0.36 }}
+      title={label}
+      aria-hidden
+    >
+      {short}
+    </span>
+  )
+}
+
 /** Petite pastille ronde de la couleur du groupe. */
 export function MuscleDot({ group, className = 'size-2.5' }: { group: MuscleGroup; className?: string }) {
   return (

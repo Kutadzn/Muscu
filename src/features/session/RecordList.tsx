@@ -7,7 +7,7 @@ import type { Exercise } from '../../domain/types'
 export function RecordList({ records, byId }: { records: readonly RecordBroken[]; byId: ReadonlyMap<number, Exercise> }) {
   if (records.length === 0) return null
   return (
-    <section className="glass rounded-3xl p-4 shadow-lg shadow-amber-500/20 ring-2 ring-amber-400/70">
+    <section className="glass rounded-3xl p-4 ring-1 ring-gold/60">
         <h2 className="mb-2 flex items-center gap-2 text-lg font-black">
           <Trophy className="text-gold" /> Records battus
         </h2>
@@ -23,7 +23,7 @@ export function RecordList({ records, byId }: { records: readonly RecordBroken[]
                 </span>
                 <span className="tabular shrink-0 text-right">
                   <span className="text-sm text-zinc-400 line-through">{formatRecordValue(r.type, kind, r.previous)}</span>{' '}
-                  <span className="font-black text-amber-500">{formatRecordValue(r.type, kind, r.value)}</span>
+                  <span className="font-black text-gold">{formatRecordValue(r.type, kind, r.value)}</span>
                 </span>
               </li>
             )

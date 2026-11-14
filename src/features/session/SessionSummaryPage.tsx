@@ -21,9 +21,8 @@ export function SessionSummaryPage() {
 
   return (
     <>
-      <PageHeader title="Bien joué ! 🎉" subtitle={`${session.programName ?? 'Séance libre'} · ${formatDateLong(session.startedAt)}`} />
+      <PageHeader title="Séance terminée" subtitle={`${session.programName ?? 'Séance libre'} · ${formatDateLong(session.startedAt)}`} />
       <div className="flex flex-col gap-4 px-4 pb-6">
-        {records.length > 0 && <div className="animate-pop text-center text-7xl">🏆</div>}
         <SessionStats session={session} kinds={kinds} records={records} />
         <RecordList records={records} byId={byId} />
 
@@ -43,15 +42,15 @@ export function SessionSummaryPage() {
           </ul>
         </section>
 
-        {session.note && <p className={`${card} whitespace-pre-wrap text-zinc-600 dark:text-zinc-300`}>📝 {session.note}</p>}
+        {session.note && <p className={`${card} whitespace-pre-wrap text-zinc-600 dark:text-zinc-300`}>{session.note}</p>}
 
         <Link
           to="/"
-          className="flex h-16 items-center justify-center rounded-3xl bg-accent text-xl font-bold text-white shadow-lg shadow-accent/30"
+          className="flex h-14 items-center justify-center rounded-2xl bg-accent text-lg font-semibold text-white"
         >
           Retour à l'accueil
         </Link>
-        <Link to={`/historique/${session.id}`} className="py-2 text-center font-semibold text-accent">
+        <Link to={`/historique/${session.id}`} className="py-2 text-center font-semibold text-accent-ink">
           Voir dans l'historique
         </Link>
       </div>

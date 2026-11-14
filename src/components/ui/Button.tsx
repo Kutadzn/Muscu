@@ -10,10 +10,10 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'border border-white/25 bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/35 active:brightness-95',
+  primary: 'bg-accent text-white shadow-sm shadow-black/20 active:bg-accent-strong',
   secondary: 'glass text-zinc-900 active:bg-white/70 dark:text-zinc-100 dark:active:bg-white/15',
-  danger: 'bg-rose-500 text-white active:bg-rose-600',
-  success: 'border border-white/25 bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-lg shadow-emerald-500/35 active:brightness-95',
+  danger: 'bg-[#d4534f] text-white active:brightness-95',
+  success: 'bg-accent text-white shadow-sm shadow-black/20 active:bg-accent-strong',
   ghost: 'text-zinc-600 active:bg-white/50 dark:text-zinc-300 dark:active:bg-white/10',
 }
 
@@ -29,7 +29,7 @@ export function Button({ variant = 'primary', size = 'md', block = false, classN
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-2 font-bold transition active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100 ${VARIANTS[variant]} ${SIZES[size]} ${block ? 'w-full' : ''} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 font-semibold transition active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100 ${VARIANTS[variant]} ${SIZES[size]} ${block ? 'w-full' : ''} ${className}`}
       {...rest}
     />
   )

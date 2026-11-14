@@ -1,13 +1,15 @@
+import { Trophy } from 'lucide-react'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { MUSCLE_GROUP_INFO } from '../../domain/muscleGroups'
 import { CelebrationContext, type Celebration } from './celebrationContext'
 
-const DURATION_MS = 2800
+const DURATION_MS = 2600
 
-/** Couleurs des confettis : celles des groupes musculaires, pour rester dans le thème. */
-const CONFETTI_COLORS = Object.values(MUSCLE_GROUP_INFO).map((g) => g.color)
-
+/**
+ * Affiche « Nouveau record » par-dessus l'écran pendant quelques secondes.
+ * Volontairement sobre : un panneau de verre qui apparaît avec un léger rebond,
+ * une vibration courte, et c'est tout. Un tap le ferme.
+ */
 export function CelebrationProvider({ children }: { children: ReactNode }) {
   const [current, setCurrent] = useState<(Celebration & { key: number }) | null>(null)
 
@@ -30,61 +32,25 @@ export function CelebrationProvider({ children }: { children: ReactNode }) {
         createPortal(
           <div
             key={current.key}
-            className="pointer-events-auto fixed inset-0 z-[60] flex items-center justify-center p-6"
+            className="animate-fade-in fixed inset-0 z-[60] flex items-center justify-center bg-black/25 p-6"
             onClick={() => setCurrent(null)}
+            role="status"
           >
-            <Confetti />
-            <div className="animate-pop relative w-full max-w-xs rounded-3xl bg-gradient-to-br from-amber-300 via-gold to-orange-500 p-1 shadow-2xl shadow-amber-500/40">
-              <div className="glass-strong rounded-[22px] px-5 py-6 text-center">
-                <div className="animate-shine text-7xl">🏆</div>
-                <p className="mt-2 text-sm font-black tracking-widest text-amber-500 uppercase">Nouveau record !</p>
-                <p className="mt-1 text-xl font-black">{current.exerciseName}</p>
-                {current.lines.map((line) => (
-                  <p key={line} className="tabular mt-1 font-semibold text-zinc-600 dark:text-zinc-300">
-                    {line}
-                  </p>
-                ))}
-              </div>
+            <div className="glass-strong animate-pop w-full max-w-xs rounded-3xl px-5 py-6 text-center">
+              <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-gold text-white shadow-sm shadow-black/20">
+                <Trophy size={28} strokeWidth={2} />
+              </span>
+              <p className="mt-3 text-xs font-semibold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">Nouveau record</p>
+              <p className="mt-1 text-xl font-black">{current.exerciseName}</p>
+              {current.lines.map((line) => (
+                <p key={line} className="tabular mt-1 font-semibold text-zinc-600 dark:text-zinc-300">
+                  {line}
+                </p>
+              ))}
             </div>
           </div>,
           document.body,
         )}
     </CelebrationContext.Provider>
-  )
-}
-
-/**
- * Confettis en CSS pur : des petits carrés qui tombent avec l'API Web Animations.
- * Les positions sont tirées au hasard une seule fois, à l'initialisation de l'état.
- */
-function Confetti() {
-  const [pieces] = useState(() =>
-    Array.from({ length: 36 }, (_, i) => ({
-      left: Math.random() * 100,
-      delay: Math.random() * 300,
-      duration: 1400 + Math.random() * 1200,
-      rotate: Math.random() * 720 - 360,
-      color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-    })),
-  )
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      {pieces.map((p, i) => (
-        <span
-          key={i}
-          className="absolute -top-4 block h-3 w-2 rounded-sm"
-          style={{ left: `${p.left}%`, backgroundColor: p.color }}
-          ref={(el) => {
-            el?.animate(
-              [
-                { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
-                { transform: `translateY(105vh) rotate(${p.rotate}deg)`, opacity: 0.8 },
-              ],
-              { duration: p.duration, delay: p.delay, easing: 'cubic-bezier(.25,.6,.5,1)', fill: 'forwards' },
-            )
-          }}
-        />
-      ))}
-    </div>
   )
 }

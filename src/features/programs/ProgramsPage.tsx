@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ChevronRight, Plus } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronRight, LayoutList, Plus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { MuscleDot } from '../../components/MuscleChip'
@@ -37,7 +37,7 @@ export function ProgramsPage() {
       />
       <div className="flex flex-col gap-3 px-4 pb-6">
         {programs?.length === 0 && (
-          <EmptyState emoji="📋" title="Aucun programme">
+          <EmptyState icon={LayoutList} title="Aucun programme">
             Crée une séance type (ex. « Pecs-Triceps ») pour la lancer en un tap.
           </EmptyState>
         )}

@@ -1,4 +1,4 @@
-import { Trophy } from 'lucide-react'
+import { History, Trophy } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { MuscleDot } from '../../components/MuscleChip'
@@ -38,7 +38,7 @@ export function HistoryPage() {
       <PageHeader title="Historique" />
       <div className="flex flex-col gap-5 px-4 pb-6">
         {sessions?.length === 0 && (
-          <EmptyState emoji="🗓️" title="Aucune séance terminée">
+          <EmptyState icon={History} title="Aucune séance terminée">
             Tes séances apparaîtront ici.
           </EmptyState>
         )}
@@ -62,7 +62,7 @@ export function HistoryPage() {
                           </p>
                         </div>
                         {recordCount > 0 && (
-                          <span className="flex shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-2.5 py-1 text-xs font-black text-white">
+                          <span className="flex shrink-0 items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-xs font-bold text-white">
                             <Trophy size={13} /> {recordCount}
                           </span>
                         )}

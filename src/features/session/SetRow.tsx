@@ -23,7 +23,7 @@ export function SetRow({ label, set, kind, onChange, onToggleDone }: SetRowProps
   return (
     <div
       className={`flex items-center gap-2 rounded-2xl py-1 pr-1 transition-colors ${
-        set.done ? 'bg-success/15' : ''
+        set.done ? 'bg-accent/15' : ''
       }`}
     >
       <button
@@ -63,7 +63,7 @@ export function SetRow({ label, set, kind, onChange, onToggleDone }: SetRowProps
         aria-pressed={set.done}
         className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl transition active:scale-90 ${
           set.done
-            ? 'bg-success text-white shadow-md shadow-success/40'
+            ? 'bg-accent text-white'
             : 'glass-inset text-zinc-400 dark:text-zinc-500'
         }`}
       >

@@ -168,7 +168,7 @@ function BodyForm() {
       </div>
 
       <details>
-        <summary className="cursor-pointer text-sm font-bold text-accent">Mensurations (optionnel)</summary>
+        <summary className="cursor-pointer text-sm font-bold text-accent-ink">Mensurations (optionnel)</summary>
         <div className="mt-3 grid grid-cols-3 gap-2">
           {field('armCm', 'Bras', 'cm')}
           {field('chestCm', 'Poitrine', 'cm')}

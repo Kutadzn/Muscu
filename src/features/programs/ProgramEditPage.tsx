@@ -1,7 +1,8 @@
-import { ArrowDown, ArrowUp, Copy, Pencil, Play, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Copy, ListPlus, Pencil, Play, Plus, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { MuscleChip } from '../../components/MuscleChip'
+import { MuscleTile } from '../../components/MuscleChip'
+import { MUSCLE_GROUP_INFO } from '../../domain/muscleGroups'
 import { NameSheet } from '../../components/NameSheet'
 import { Button } from '../../components/ui/Button'
 import { useConfirm } from '../../components/ui/confirmContext'
@@ -10,7 +11,6 @@ import { PageHeader } from '../../components/ui/PageHeader'
 import { Stepper } from '../../components/ui/Stepper'
 import { deleteProgram, duplicateProgram, renameProgram, setProgramItems } from '../../data/programsRepo'
 import { getActiveSession, startSession } from '../../data/sessionsRepo'
-import { MUSCLE_GROUP_INFO } from '../../domain/muscleGroups'
 import { moveItem } from '../../domain/sessionOps'
 import type { ProgramItem } from '../../domain/types'
 import { newUid } from '../../domain/uid'
@@ -84,24 +84,23 @@ export function ProgramEditPage() {
 
       <div className="flex flex-col gap-3 px-3 pb-6">
         {program.items.length === 0 && (
-          <EmptyState emoji="🏗️" title="Programme vide">
+          <EmptyState icon={ListPlus} title="Programme vide">
             Ajoute les exercices de cette séance type.
           </EmptyState>
         )}
 
         {program.items.map((item, i) => {
           const ex = byId.get(item.exerciseId)
-          const color = ex ? MUSCLE_GROUP_INFO[ex.muscleGroup].color : '#a1a1aa'
           const repsLabel = ex?.kind === 'timed' ? 'Secondes' : 'Reps'
           return (
             <article key={item.uid} className="overflow-hidden glass rounded-3xl">
-              <div className="h-1.5" style={{ backgroundColor: color }} />
               <div className="p-3">
                 <div className="flex items-start gap-2">
+                  {ex && <MuscleTile group={ex.muscleGroup} />}
                   <div className="min-w-0 flex-1 px-1">
                     <p className="text-lg leading-tight font-black">{ex?.name ?? 'Exercice supprimé'}</p>
                     <div className="mt-1 flex items-center gap-2">
-                      {ex && <MuscleChip group={ex.muscleGroup} />}
+                      {ex && <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">{MUSCLE_GROUP_INFO[ex.muscleGroup].label}</span>}
                       <span className="tabular text-sm font-bold text-zinc-500">
                         {item.sets} × {item.repMin}
                         {item.repMax !== item.repMin && `-${item.repMax}`}

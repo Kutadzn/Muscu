@@ -1,7 +1,7 @@
 import { Check, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { MuscleChip } from '../../components/MuscleChip'
+import { MuscleTile } from '../../components/MuscleChip'
 import { Button } from '../../components/ui/Button'
 import { useConfirm } from '../../components/ui/confirmContext'
 import { PageHeader } from '../../components/ui/PageHeader'
@@ -9,7 +9,6 @@ import { card } from '../../components/ui/styles'
 import { addExerciseToSession, deleteSession, updateSession } from '../../data/sessionsRepo'
 import { summarizeSets } from '../../domain/calc/lastPerformance'
 import { formatDateLong, formatKg, formatNumber, formatSeconds, formatTime } from '../../domain/format'
-import { MUSCLE_GROUP_INFO } from '../../domain/muscleGroups'
 import { setNote } from '../../domain/sessionOps'
 import type { RecordBroken } from '../../domain/calc/records'
 import type { Exercise, ExerciseKind, SetEntry } from '../../domain/types'
@@ -99,7 +98,7 @@ export function SessionDetailPage() {
             {session.exercises.map((e) => (
               <ExerciseSummary key={e.uid} exercise={byId.get(e.exerciseId)} sets={e.sets} />
             ))}
-            {session.note && <p className={`${card} whitespace-pre-wrap text-zinc-600 dark:text-zinc-300`}>📝 {session.note}</p>}
+            {session.note && <p className={`${card} whitespace-pre-wrap text-zinc-600 dark:text-zinc-300`}>{session.note}</p>}
           </>
         )}
 
@@ -116,17 +115,17 @@ export function SessionDetailPage() {
 /** Lecture seule : une carte par exercice avec la liste de ses séries. */
 function ExerciseSummary({ exercise, sets }: { exercise: Exercise | undefined; sets: readonly SetEntry[] }) {
   const kind = exercise?.kind ?? 'weighted'
-  const color = exercise ? MUSCLE_GROUP_INFO[exercise.muscleGroup].color : '#a1a1aa'
   const labels = setLabels(sets)
   return (
     <article className="overflow-hidden glass rounded-3xl">
-      <div className="h-1.5" style={{ backgroundColor: color }} />
       <div className="p-4">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="text-lg font-black">{exercise?.name ?? 'Exercice supprimé'}</h3>
-          {exercise && <MuscleChip group={exercise.muscleGroup} />}
+        <div className="flex items-center gap-3">
+          {exercise && <MuscleTile group={exercise.muscleGroup} />}
+          <div className="min-w-0">
+            <h3 className="text-lg leading-tight font-black">{exercise?.name ?? 'Exercice supprimé'}</h3>
+            <p className="text-sm text-zinc-500">{summarizeSets(sets, kind)}</p>
+          </div>
         </div>
-        <p className="text-sm text-zinc-500">{summarizeSets(sets, kind)}</p>
         <ol className="mt-2 flex flex-col gap-1">
           {sets.map((s, i) => (
             <li key={i} className="tabular flex items-center gap-3">

@@ -44,13 +44,13 @@ export function SessionStart() {
 
   return (
     <>
-      <PageHeader title="Séance" subtitle="Prêt à soulever ? 💪" />
+      <PageHeader title="Séance" />
       <div className="flex flex-col gap-5 px-4 pb-6">
         <BackupReminder />
 
         <div className="grid grid-cols-2 gap-3">
-          <StatTile icon={<Flame className="text-orange-500" />} value={stats.streak} label={stats.streak > 1 ? 'semaines d’affilée' : 'semaine d’affilée'} />
-          <StatTile icon={<CalendarDays className="text-sky-500" />} value={stats.thisMonth} label={stats.thisMonth > 1 ? 'séances ce mois' : 'séance ce mois'} />
+          <StatTile icon={<Flame className="text-zinc-500 dark:text-zinc-400" />} value={stats.streak} label={stats.streak > 1 ? 'semaines d’affilée' : 'semaine d’affilée'} />
+          <StatTile icon={<CalendarDays className="text-zinc-500 dark:text-zinc-400" />} value={stats.thisMonth} label={stats.thisMonth > 1 ? 'séances ce mois' : 'séance ce mois'} />
         </div>
 
         <Button size="xl" block onClick={() => void startSession()}>
@@ -63,7 +63,7 @@ export function SessionStart() {
             <Link to="/programmes" className={`${card} block text-center text-zinc-500`}>
               Aucun programme pour l'instant.
               <br />
-              <span className="font-bold text-accent">Créer mon premier programme →</span>
+              <span className="font-bold text-accent-ink">Créer mon premier programme →</span>
             </Link>
           )}
           <ul className="flex flex-col gap-3">
@@ -89,7 +89,7 @@ export function SessionStart() {
                         </span>
                       </p>
                     </div>
-                    <span className="grid size-12 shrink-0 place-items-center rounded-full border border-white/25 bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/35">
+                    <span className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-white">
                       <Play size={22} fill="currentColor" />
                     </span>
                   </button>

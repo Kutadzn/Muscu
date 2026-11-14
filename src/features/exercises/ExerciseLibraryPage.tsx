@@ -1,6 +1,6 @@
 import { ChevronRight, Plus } from 'lucide-react'
 import { useState } from 'react'
-import { MuscleDot } from '../../components/MuscleChip'
+import { MuscleDot, MuscleTile } from '../../components/MuscleChip'
 import { BottomSheet } from '../../components/ui/BottomSheet'
 import { Button } from '../../components/ui/Button'
 import { useConfirm } from '../../components/ui/confirmContext'
@@ -50,14 +50,15 @@ export function ExerciseLibraryPage() {
         {MUSCLE_GROUPS.map((group) => {
           const items = active.filter((e) => e.muscleGroup === group)
           if (items.length === 0) return null
-          const { label, color } = MUSCLE_GROUP_INFO[group]
+          const { label } = MUSCLE_GROUP_INFO[group]
           return (
             <section key={group} className="overflow-hidden glass rounded-3xl">
-              <h2 className="flex items-center gap-2 px-4 py-2.5 font-black text-white" style={{ backgroundColor: color }}>
+              <h2 className="flex items-center gap-3 px-4 pt-3 pb-1 font-black">
+                <MuscleTile group={group} size={32} />
                 {label}
-                <span className="ml-auto text-sm font-bold opacity-80">{items.length}</span>
+                <span className="ml-auto text-sm font-semibold text-zinc-500">{items.length}</span>
               </h2>
-              <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
+              <ul className="divide-y divide-black/5 dark:divide-white/5">
                 {items.map((e) => (
                   <li key={e.id}>
                     <button
@@ -67,7 +68,7 @@ export function ExerciseLibraryPage() {
                     >
                       <span className="flex-1 font-semibold">{e.name}</span>
                       {e.kind !== 'weighted' && <span className="text-xs text-zinc-400">{EXERCISE_KIND_LABEL[e.kind]}</span>}
-                      {e.isCustom && <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-bold text-accent">perso</span>}
+                      {e.isCustom && <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-bold text-accent-ink">perso</span>}
                       <ChevronRight size={18} className="text-zinc-300" />
                     </button>
                   </li>

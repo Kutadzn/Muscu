@@ -61,14 +61,14 @@ export function CalendarPage() {
       <div className="flex flex-col gap-4 px-4 pb-6">
         <div className="grid grid-cols-2 gap-3">
           <div className={`${card} flex items-center gap-3`}>
-            <Flame className="text-orange-500" size={28} />
+            <Flame className="text-zinc-500 dark:text-zinc-400" size={26} />
             <div>
               <p className="tabular text-3xl leading-none font-black">{streak}</p>
               <p className="text-xs font-semibold text-zinc-500">{streak > 1 ? 'semaines d’affilée' : 'semaine d’affilée'}</p>
             </div>
           </div>
           <div className={`${card} flex items-center gap-3`}>
-            <CalendarDays className="text-sky-500" size={28} />
+            <CalendarDays className="text-zinc-500 dark:text-zinc-400" size={26} />
             <div>
               <p className="tabular text-3xl leading-none font-black">{monthCount}</p>
               <p className="text-xs font-semibold text-zinc-500">{monthCount > 1 ? 'séances ce mois' : 'séance ce mois'}</p>

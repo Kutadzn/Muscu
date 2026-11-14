@@ -134,10 +134,15 @@ src/
 
 Quelques choix à connaître :
 
-- **Design « verre »** : un fond de taches colorées floues (`body::before` dans `src/index.css`) et des surfaces
-  semi-transparentes avec `backdrop-filter: blur()`. Trois classes suffisent : `glass` (cartes),
-  `glass-strong` (barres et panneaux, plus opaques) et `glass-inset` (boutons et champs dans une carte).
-  Leurs couleurs sont des variables CSS redéfinies pour le thème sombre.
+- **Design « verre » sobre** (inspiré de visionOS) : panneaux gris semi-transparents avec
+   sur un fond neutre légèrement texturé, sans dégradés décoratifs ni emojis.
+  Trois classes suffisent :  (cartes),  (barres et panneaux, plus opaques) et
+   (boutons et champs dans une carte). Leurs couleurs sont des variables CSS redéfinies
+  pour le thème sombre. La couleur est réservée à l'information : une tuile par groupe musculaire
+  (« Pe », « Do »…) et un seul vert sauge pour l'accent.
+- **Barre d'onglets** : une pilule de verre dont le contour (un  SVG calculé dans
+  ) forme une bosse autour de l'onglet actif, affiché dans une bulle. Le même tracé
+  découpe le verre (), dessine le liseré et l'ombre portée.
 
 - **La séance en cours est en base** (`status: 'active'`), enregistrée à chaque tap : elle survit à
   un rechargement ou à la fermeture de l'app.

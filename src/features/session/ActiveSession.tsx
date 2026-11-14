@@ -96,7 +96,7 @@ export function ActiveSession({ session }: { session: Session }) {
           : pendingSets === 1
             ? '1 série non validée sera retirée.'
             : `${pendingSets} séries non validées seront retirées.`,
-      confirmLabel: 'Terminer 🎉',
+      confirmLabel: 'Terminer',
     })
     if (!ok) return
     await finish(session.id)
@@ -121,7 +121,7 @@ export function ActiveSession({ session }: { session: Session }) {
     <>
       <PageHeader
         title={session.programName ?? 'Séance libre'}
-        subtitle={<span className="tabular font-semibold">⏱ {formatClock(now - session.startedAt)}</span>}
+        subtitle={<span className="tabular font-semibold">{formatClock(now - session.startedAt)}</span>}
         actions={
           <>
             <button
@@ -141,7 +141,7 @@ export function ActiveSession({ session }: { session: Session }) {
 
       <div className="flex flex-col gap-4 px-2 pb-6">
         {session.exercises.length === 0 && (
-          <p className="px-2 pt-6 text-center text-zinc-500">C'est parti ! Ajoute ton premier exercice 👇</p>
+          <p className="px-2 pt-6 text-center text-zinc-500">Ajoute ton premier exercice.</p>
         )}
 
         <SessionExerciseList

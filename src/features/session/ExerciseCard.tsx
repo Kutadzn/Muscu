@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp, History, MoreHorizontal, Plus, Trash2, Trophy } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { MuscleChip } from '../../components/MuscleChip'
+import { MuscleTile } from '../../components/MuscleChip'
 import { MUSCLE_GROUP_INFO } from '../../domain/muscleGroups'
 import { summarizeSets, type LastPerformance } from '../../domain/calc/lastPerformance'
 import type { RecordBroken } from '../../domain/calc/records'
@@ -31,21 +31,19 @@ export function ExerciseCard(props: ExerciseCardProps) {
   const { entry, exercise, lastPerf, broken } = props
   const [menuOpen, setMenuOpen] = useState(false)
   const kind = exercise?.kind ?? 'weighted'
-  const color = exercise ? MUSCLE_GROUP_INFO[exercise.muscleGroup].color : '#a1a1aa'
 
   // Numérotation : les séries d'échauffement s'affichent « É » et ne comptent pas.
   const labels = setLabels(entry.sets)
 
   return (
     <article className="overflow-hidden glass rounded-3xl">
-      {/* Bandeau de couleur du groupe musculaire */}
-      <div className="h-1.5" style={{ backgroundColor: color }} />
       <div className="p-2.5">
-        <header className="flex items-start gap-2 px-1">
+        <header className="flex items-start gap-3 px-1 pt-1">
+          {exercise && <MuscleTile group={exercise.muscleGroup} />}
           <div className="min-w-0 flex-1">
             <h2 className="text-lg leading-tight font-black">{exercise?.name ?? 'Exercice supprimé'}</h2>
             <div className="mt-1 flex flex-wrap items-center gap-1.5">
-              {exercise && <MuscleChip group={exercise.muscleGroup} />}
+              {exercise && <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">{MUSCLE_GROUP_INFO[exercise.muscleGroup].label}</span>}
               {entry.target && (
                 <span className="text-xs font-bold text-zinc-500">
                   Objectif {entry.target.sets} × {entry.target.repMin}
@@ -98,7 +96,7 @@ export function ExerciseCard(props: ExerciseCardProps) {
             {broken.map((r) => (
               <span
                 key={r.type}
-                className="animate-pop inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-2.5 py-1 text-xs font-black text-white shadow-sm"
+                className="animate-pop inline-flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-xs font-bold text-white"
               >
                 <Trophy size={13} /> {recordLabel(r.type, kind)} {formatRecordValue(r.type, kind, r.value)}
               </span>
@@ -131,7 +129,7 @@ export function ExerciseCard(props: ExerciseCardProps) {
           <button
             type="button"
             onClick={props.onAddSet}
-            className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-accent/10 font-bold text-accent active:bg-accent/20"
+            className="flex h-12 flex-1 items-center justify-center gap-1.5 glass-inset rounded-2xl font-semibold text-accent-ink active:bg-white/40 dark:active:bg-white/10"
           >
             <Plus size={20} strokeWidth={3} /> Série
           </button>

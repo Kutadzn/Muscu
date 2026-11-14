@@ -17,14 +17,14 @@ export function SessionStats({ session, kinds, records }: SessionStatsProps) {
   const duration = (session.endedAt ?? session.startedAt) - session.startedAt
   return (
     <div className="grid grid-cols-2 gap-3">
-      <Tile icon={<Clock className="text-sky-500" />} value={formatDuration(duration)} label="Durée" />
+      <Tile icon={<Clock className="text-zinc-500 dark:text-zinc-400" />} value={formatDuration(duration)} label="Durée" />
       <Tile
-        icon={<Dumbbell className="text-accent" />}
+        icon={<Dumbbell className="text-zinc-500 dark:text-zinc-400" />}
         value={`${formatNumber(sessionTonnage(session, kinds))}`}
         unit="kg"
         label="Volume total"
       />
-      <Tile icon={<Layers className="text-emerald-500" />} value={String(countWorkingSets(session))} label="Séries" />
+      <Tile icon={<Layers className="text-zinc-500 dark:text-zinc-400" />} value={String(countWorkingSets(session))} label="Séries" />
       <Tile
         icon={<Trophy className="text-gold" />}
         value={String(records.length)}
@@ -49,7 +49,7 @@ function Tile({
   highlight?: boolean
 }) {
   return (
-    <div className={`${card} ${highlight ? 'ring-2 ring-gold' : ''}`}>
+    <div className={`${card} ${highlight ? 'ring-1 ring-gold/60' : ''}`}>
       {icon}
       <p className="tabular mt-2 text-3xl leading-none font-black">
         {value}
