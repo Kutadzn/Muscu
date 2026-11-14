@@ -7,6 +7,7 @@ import type { RecordBroken } from '../../domain/calc/records'
 import { formatRelativeDay } from '../../domain/format'
 import { formatRecordValue, recordLabel } from '../../domain/recordLabels'
 import type { Exercise, SessionExercise, SetEntry } from '../../domain/types'
+import { setLabels } from './setLabels'
 import { SetRow } from './SetRow'
 
 export interface ExerciseCardProps {
@@ -147,17 +148,6 @@ export function ExerciseCard(props: ExerciseCardProps) {
       </div>
     </article>
   )
-}
-
-/** Libellés des séries : [É, 1, 2, 3] pour un échauffement suivi de 3 séries de travail. */
-function setLabels(sets: readonly SetEntry[]): string[] {
-  const labels: string[] = []
-  let n = 0
-  for (const s of sets) {
-    if (s.warmup) labels.push('É')
-    else labels.push(String(++n))
-  }
-  return labels
 }
 
 function MenuButton({
