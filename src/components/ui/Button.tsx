@@ -10,18 +10,18 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-accent text-white shadow-sm shadow-black/20 active:bg-accent-strong',
+  primary: 'glass-tint bg-accent/90 text-white active:bg-accent-strong',
   secondary: 'glass text-zinc-900 active:bg-white/70 dark:text-zinc-100 dark:active:bg-white/15',
-  danger: 'bg-[#d4534f] text-white active:brightness-95',
-  success: 'bg-accent text-white shadow-sm shadow-black/20 active:bg-accent-strong',
+  danger: 'glass-tint bg-[#d4534f]/90 text-white active:brightness-95',
+  success: 'glass-tint bg-accent/90 text-white active:bg-accent-strong',
   ghost: 'text-zinc-600 active:bg-white/50 dark:text-zinc-300 dark:active:bg-white/10',
 }
 
 const SIZES: Record<Size, string> = {
-  sm: 'h-9 px-3 text-sm rounded-xl',
-  md: 'h-12 px-4 text-base rounded-2xl',
-  lg: 'h-14 px-5 text-lg rounded-2xl',
-  xl: 'h-16 px-6 text-xl rounded-3xl',
+  sm: 'h-10 px-4 text-sm rounded-full',
+  md: 'h-12 px-5 text-base rounded-full',
+  lg: 'h-14 px-6 text-lg rounded-full',
+  xl: 'h-16 px-6 text-xl rounded-full',
 }
 
 /** Bouton de base. Par défaut : grand (h-12), facile à viser avec le pouce. */

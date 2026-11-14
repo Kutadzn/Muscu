@@ -32,15 +32,15 @@ export function BottomSheet({ open, onClose, title, children, tall = false }: Bo
   if (!open) return null
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true">
-      <div className="animate-fade-in absolute inset-0 bg-black/35 backdrop-blur-sm" onClick={onClose} />
+    <div className="fixed inset-0 z-50 flex items-end justify-center p-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]" role="dialog" aria-modal="true">
+      <div className="animate-fade-in absolute inset-0 bg-black/25" onClick={onClose} />
       <div
-        className={`animate-slide-up pb-safe relative flex w-full max-w-xl flex-col glass-strong rounded-t-3xl border-b-0 ${
-          tall ? 'h-[88dvh]' : 'max-h-[88dvh]'
+        className={`animate-slide-up relative flex w-full max-w-xl flex-col glass-strong rounded-[2.25rem] ${
+          tall ? 'h-[86dvh]' : 'max-h-[86dvh]'
         }`}
       >
         <div className="flex items-center gap-2 px-5 pt-4 pb-2">
-          <h2 className="flex-1 text-xl font-black">{title}</h2>
+          <h2 className="flex-1 text-xl font-bold">{title}</h2>
           <button
             type="button"
             onClick={onClose}

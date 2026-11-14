@@ -1,6 +1,7 @@
 import { ChevronLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
+import { LiquidGlass } from '../liquid/LiquidGlass'
 
 interface PageHeaderProps {
   title: ReactNode
@@ -11,27 +12,43 @@ interface PageHeaderProps {
   actions?: ReactNode
 }
 
-/** En-tête de page collant en haut de l'écran. */
+/**
+ * En-tête collant façon iOS 26 : pas de barre opaque, le contenu passe dessous.
+ * Un calque flouté dont l'opacité décroît vers le bas (« scroll edge effect » d'Apple)
+ * garde le titre lisible ; les boutons sont des pastilles de Liquid Glass.
+ */
 export function PageHeader({ title, subtitle, back = false, backTo, actions }: PageHeaderProps) {
   const navigate = useNavigate()
   return (
-    <header className="pt-safe sticky top-0 z-20 glass-strong rounded-b-3xl border-t-0">
-      <div className="flex min-h-16 items-center gap-2 px-4 py-3">
+    <header className="pt-safe sticky top-0 z-20">
+      {/* Flou progressif : masque en dégradé = le flou s'estompe vers le bas */}
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 -bottom-6 backdrop-blur-md"
+        style={{
+          background: 'color-mix(in srgb, var(--page-bg) 70%, transparent)',
+          maskImage: 'linear-gradient(to bottom, black 55%, transparent)',
+          WebkitMaskImage: 'linear-gradient(to bottom, black 55%, transparent)',
+        }}
+        aria-hidden
+      />
+      <div className="relative flex min-h-16 items-center gap-3 px-4 py-3">
         {back && (
-          <button
-            type="button"
-            aria-label="Retour"
-            onClick={() => (backTo ? navigate(backTo) : navigate(-1))}
-            className="-ml-2 grid size-10 shrink-0 place-items-center rounded-full active:bg-white/50 dark:active:bg-white/10"
-          >
-            <ChevronLeft size={28} />
-          </button>
+          <LiquidGlass radius="pill" bezel={12} strength={20} className="size-11 shrink-0">
+            <button
+              type="button"
+              aria-label="Retour"
+              onClick={() => (backTo ? navigate(backTo) : navigate(-1))}
+              className="grid size-full place-items-center rounded-full active:bg-white/30 dark:active:bg-white/10"
+            >
+              <ChevronLeft size={26} />
+            </button>
+          </LiquidGlass>
         )}
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-2xl font-black tracking-tight">{title}</h1>
-          {subtitle && <p className="truncate text-sm text-zinc-500 dark:text-zinc-400">{subtitle}</p>}
+          <h1 className="truncate text-[1.7rem] leading-tight font-bold tracking-tight">{title}</h1>
+          {subtitle && <div className="truncate text-sm text-zinc-500 dark:text-zinc-400">{subtitle}</div>}
         </div>
-        {actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>}
+        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
       </div>
     </header>
   )

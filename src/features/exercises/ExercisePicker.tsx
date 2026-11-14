@@ -64,7 +64,7 @@ export function ExercisePicker({ open, onClose, onPick }: ExercisePickerProps) {
 
   return (
     <BottomSheet open={open} onClose={close} title="Ajouter un exercice" tall>
-      <div className="sticky top-0 z-10 -mx-5 bg-[var(--glass-strong-bg)] px-5 pb-3">
+      <div className="sticky top-0 z-10 -mx-5 bg-[var(--lg-fill-strong)] px-5 pb-3 backdrop-blur-xl">
         <div className="relative">
           <Search size={20} className="absolute top-3.5 left-4 text-zinc-400" />
           <input
@@ -75,7 +75,7 @@ export function ExercisePicker({ open, onClose, onPick }: ExercisePickerProps) {
           />
         </div>
         <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1">
-          <FilterChip label="Tous" active={group === null} color="#6366f1" onClick={() => setGroup(null)} />
+          <FilterChip label="Tous" active={group === null} color="#557f63" onClick={() => setGroup(null)} />
           {MUSCLE_GROUPS.map((g) => (
             <FilterChip
               key={g}

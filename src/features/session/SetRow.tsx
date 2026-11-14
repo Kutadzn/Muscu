@@ -63,7 +63,7 @@ export function SetRow({ label, set, kind, onChange, onToggleDone }: SetRowProps
         aria-pressed={set.done}
         className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl transition active:scale-90 ${
           set.done
-            ? 'bg-accent text-white'
+            ? 'glass-tint bg-accent/90 text-white'
             : 'glass-inset text-zinc-400 dark:text-zinc-500'
         }`}
       >

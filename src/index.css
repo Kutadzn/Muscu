@@ -41,87 +41,133 @@ html {
 }
 
 /* ---------------------------------------------------------------------------
- * Design « verre » (glassmorphism sobre, inspiré de visionOS)
+ * « Liquid Glass » (inspiré du matériau d'Apple, iOS 26)
  *
- * Principe : des panneaux gris semi-transparents posés sur un fond neutre.
- * `backdrop-filter: blur()` floute ce qui se trouve DERRIÈRE l'élément, ce qui
- * donne l'effet de verre dépoli. Un liseré fin et un reflet en haut (ombre
- * « inset ») imitent la tranche d'une plaque de verre.
+ * Trois ingrédients :
+ * 1. Un remplissage presque transparent + `backdrop-filter` (flou léger, couleurs
+ *    ravivées) : on voit nettement ce qui passe derrière.
+ * 2. Des arêtes qui accrochent la lumière : plusieurs ombres « inset » de 1 px,
+ *    plus claires en haut qu'en bas, comme la tranche d'un verre épais éclairé d'en haut.
+ *    (Pas de bordure CSS : les ombres suivent mieux les coins arrondis.)
+ * 3. La réfraction des bords (le verre « aspire » le fond près de ses bords) :
+ *    composant <LiquidGlass>, via un filtre SVG. Voir src/components/liquid/.
  *
- * Volontairement : pas de couleurs vives en fond, pas de dégradés décoratifs.
- * La couleur est réservée aux informations (groupes musculaires, validation).
- *
- * Toutes les valeurs sont des variables CSS, redéfinies pour le thème sombre :
- * les composants n'utilisent que les classes `glass`, `glass-strong`, `glass-inset`.
+ * Toutes les valeurs sont des variables CSS, redéfinies pour le thème sombre.
  * ------------------------------------------------------------------------- */
 :root {
-  --page-bg: #d9d6d0; /* gris chaud, comme un mur clair */
-  --light-pool: rgb(255 255 255 / 0.55); /* « flaques » de lumière que le verre floute */
-  --shade-pool: rgb(120 110 100 / 0.18);
+  --page-bg: #e9e9ee;
+  --light-pool: rgb(255 255 255 / 0.7);
+  --shade-pool: rgb(60 60 80 / 0.12);
 
-  --glass-bg: rgb(255 255 255 / 0.42);
-  --glass-strong-bg: rgb(246 245 242 / 0.72);
-  --glass-inset-bg: rgb(255 255 255 / 0.38);
-  --glass-border: rgb(255 255 255 / 0.6);
-  --glass-highlight: rgb(255 255 255 / 0.75);
-  --glass-shadow: 0 10px 30px -14px rgb(40 35 30 / 0.35);
-  /* Contour et ombre de la barre d'onglets (dessinés en SVG) */
-  --bar-stroke: rgb(0 0 0 / 0.1);
-  --bar-shadow: rgb(40 35 30 / 0.28);
+  --lg-fill: rgb(255 255 255 / 0.3); /* cartes */
+  --lg-fill-strong: rgb(250 250 252 / 0.66); /* panneaux avec beaucoup de texte */
+  --lg-fill-inset: rgb(255 255 255 / 0.36); /* boutons dans une carte */
+  --lg-fill-float: rgb(255 255 255 / 0.18); /* barre d'onglets, boutons flottants */
+  --lg-rim-top: rgb(255 255 255 / 0.95);
+  --lg-rim-bottom: rgb(255 255 255 / 0.4);
+  --lg-rim-side: rgb(255 255 255 / 0.55);
+  --lg-outline: rgb(0 0 0 / 0.06);
+  --lg-glow: rgb(255 255 255 / 0.35);
+  --lg-shadow: 0 8px 28px -10px rgb(30 30 50 / 0.22);
+  --lg-lens: rgb(120 120 130 / 0.16); /* goutte sous l'onglet actif */
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --page-bg: #1b1b1d;
-    --light-pool: rgb(255 255 255 / 0.07);
-    --shade-pool: rgb(0 0 0 / 0.35);
+    --page-bg: #0f0f12;
+    --light-pool: rgb(255 255 255 / 0.06);
+    --shade-pool: rgb(0 0 0 / 0.4);
 
-    --glass-bg: rgb(128 128 136 / 0.2);
-    --glass-strong-bg: rgb(52 52 58 / 0.7);
-    --glass-inset-bg: rgb(160 160 170 / 0.16);
-    --glass-border: rgb(255 255 255 / 0.09);
-    --glass-highlight: rgb(255 255 255 / 0.1);
-    --glass-shadow: 0 12px 32px -14px rgb(0 0 0 / 0.7);
+    --lg-fill: rgb(255 255 255 / 0.07);
+    --lg-fill-strong: rgb(36 36 42 / 0.7);
+    --lg-fill-inset: rgb(255 255 255 / 0.09);
+    --lg-fill-float: rgb(255 255 255 / 0.06);
+    --lg-rim-top: rgb(255 255 255 / 0.32);
+    --lg-rim-bottom: rgb(255 255 255 / 0.08);
+    --lg-rim-side: rgb(255 255 255 / 0.14);
+    --lg-outline: rgb(0 0 0 / 0.5);
+    --lg-glow: rgb(255 255 255 / 0.04);
+    --lg-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.75);
     --color-accent-ink: #9cc5a9;
-    --bar-stroke: rgb(255 255 255 / 0.12);
-    --bar-shadow: rgb(0 0 0 / 0.6);
+    --lg-lens: rgb(255 255 255 / 0.12);
   }
 }
 
-/* Surface standard : cartes */
+/* Les « arêtes lumineuses » partagées par toutes les variantes */
+@utility lg-rims {
+  box-shadow:
+    var(--lg-shadow),
+    0 0 0 0.5px var(--lg-outline),
+    inset 0 1px 0.5px var(--lg-rim-top),
+    inset 0 -1px 0.5px var(--lg-rim-bottom),
+    inset 1px 0 0.5px var(--lg-rim-side),
+    inset -1px 0 0.5px var(--lg-rim-side),
+    inset 0 0 18px var(--lg-glow);
+}
+
+/* Cartes */
 @utility glass {
-  background-color: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
-  backdrop-filter: blur(24px) saturate(140%);
-  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  background-color: var(--lg-fill);
+  border: none;
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  @apply lg-rims;
 }
 
-/* Surface plus opaque : barres, panneaux du bas (le texte passe par-dessus du contenu) */
+/* Panneaux avec beaucoup de texte (panneaux du bas, infobulles) : plus opaques */
 @utility glass-strong {
-  background-color: var(--glass-strong-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
-  backdrop-filter: blur(32px) saturate(150%);
-  -webkit-backdrop-filter: blur(32px) saturate(150%);
+  background-color: var(--lg-fill-strong);
+  border: none;
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  @apply lg-rims;
 }
 
-/* Remplissage léger à l'intérieur d'une carte : boutons −/+, champs, puces */
+/* Boutons et champs à l'intérieur d'une carte : arêtes seulement, pas d'ombre portée */
 @utility glass-inset {
-  background-color: var(--glass-inset-bg);
-  border: 1px solid var(--glass-border);
+  background-color: var(--lg-fill-inset);
+  border: none;
+  box-shadow:
+    0 0 0 0.5px var(--lg-outline),
+    inset 0 1px 0.5px var(--lg-rim-top),
+    inset 0 -1px 0.5px var(--lg-rim-bottom);
 }
 
-/* Navigateurs sans backdrop-filter : surfaces plus opaques pour rester lisibles */
+/* Verre teinté (boutons principaux) : la couleur vient d'une classe bg-…, on ajoute les arêtes */
+@utility glass-tint {
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  box-shadow:
+    0 6px 18px -8px rgb(0 0 0 / 0.35),
+    inset 0 1px 0.5px rgb(255 255 255 / 0.5),
+    inset 0 -1px 0.5px rgb(0 0 0 / 0.12),
+    inset 0 0 12px rgb(255 255 255 / 0.12);
+}
+
+/*
+ * Verre « flottant » (composant <LiquidGlass>) : très transparent. Le flou ci-dessous
+ * sert de repli ; sur Chromium, le composant le remplace par flou + réfraction.
+ */
+@utility liquid {
+  position: relative;
+  background-color: var(--lg-fill-float);
+  backdrop-filter: blur(10px) saturate(180%) brightness(1.04);
+  -webkit-backdrop-filter: blur(10px) saturate(180%) brightness(1.04);
+  @apply lg-rims;
+}
+
+/* Navigateurs sans backdrop-filter : surfaces opaques pour rester lisibles */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
-    --glass-bg: rgb(240 238 234 / 0.92);
-    --glass-strong-bg: rgb(246 245 242 / 0.96);
+    --lg-fill: rgb(250 250 252 / 0.94);
+    --lg-fill-strong: rgb(250 250 252 / 0.97);
+    --lg-fill-float: rgb(250 250 252 / 0.92);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --glass-bg: rgb(44 44 48 / 0.94);
-      --glass-strong-bg: rgb(52 52 58 / 0.97);
+      --lg-fill: rgb(36 36 42 / 0.95);
+      --lg-fill-strong: rgb(36 36 42 / 0.97);
+      --lg-fill-float: rgb(36 36 42 / 0.92);
     }
   }
 }
@@ -134,9 +180,8 @@ body {
 }
 
 /*
- * Fond : quelques zones plus claires et plus sombres, en gris uniquement,
- * pour que le flou du verre ait quelque chose à « attraper », plus un grain
- * très léger (bruit SVG) qui donne de la matière et évite l'aspect plastique.
+ * Fond : quelques zones un peu plus claires ou plus sombres (gris uniquement) et un
+ * grain très léger, pour que le verre ait de la matière à travers laquelle se lire.
  * Le fond est fixe : il ne défile pas avec la page.
  */
 body::before {
@@ -146,7 +191,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
     radial-gradient(30rem 22rem at 20% 8%, var(--light-pool), transparent 70%),
     radial-gradient(26rem 30rem at 95% 55%, var(--light-pool), transparent 70%),
     radial-gradient(34rem 26rem at 10% 95%, var(--shade-pool), transparent 70%);

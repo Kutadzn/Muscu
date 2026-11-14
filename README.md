@@ -134,15 +134,21 @@ src/
 
 Quelques choix à connaître :
 
-- **Design « verre » sobre** (inspiré de visionOS) : panneaux gris semi-transparents avec
-  `backdrop-filter: blur()` sur un fond neutre légèrement texturé, sans dégradés décoratifs ni emojis.
-  Trois classes suffisent : `glass` (cartes), `glass-strong` (barres et panneaux, plus opaques) et
-  `glass-inset` (boutons et champs dans une carte). Leurs couleurs sont des variables CSS redéfinies
-  pour le thème sombre. La couleur est réservée à l'information : une tuile par groupe musculaire
-  (« Pe », « Do »…) et un seul vert sauge pour l'accent.
-- **Barre d'onglets** : une pilule de verre dont le contour (un `path` SVG calculé dans
-  `TabBar.tsx`) forme une bosse autour de l'onglet actif, affiché dans une bulle. Le même tracé
-  découpe le verre (`clip-path`), dessine le liseré et l'ombre portée.
+- **Liquid Glass** (inspiré du matériau d'Apple, iOS 26) :
+  - un remplissage presque transparent + `backdrop-filter`, et des arêtes lumineuses faites
+    d'ombres `inset` de 1 px (classes `glass`, `glass-strong`, `glass-inset`, `glass-tint` dans `src/index.css`) ;
+  - la **réfraction des bords** sur les éléments flottants (barre d'onglets, bouton retour, minuteur) :
+    le composant `<LiquidGlass>` calcule une carte de déplacement à la taille de l'élément
+    (`src/components/liquid/displacementMap.ts`, testé) et l'applique au fond avec un filtre SVG
+    `feDisplacementMap` via `backdrop-filter: url(#…)`. Cette partie ne fonctionne que sur les
+    navigateurs Chromium (Chrome, Edge, Samsung Internet) ; **Safari et Firefox gardent le verre
+    flouté sans réfraction** (le reste du design est identique).
+  - La couleur est réservée à l'information : une tuile par groupe musculaire (« Pe », « Do »…)
+    et un seul vert sauge pour l'accent. Ni dégradés décoratifs ni emojis.
+- **Barre d'onglets façon iOS 26** (`TabBar.tsx`) : une capsule de verre et une « goutte » sous
+  l'onglet actif. Appuie et fais glisser le doigt : la goutte suit (ressort physique), s'étire
+  avec la vitesse, passe au-dessus des icônes pour les déformer comme une loupe, puis se pose
+  sur l'onglet le plus proche.
 - **La séance en cours est en base** (`status: 'active'`), enregistrée à chaque tap : elle survit à
   un rechargement ou à la fermeture de l'app.
 - **Les records ne sont jamais stockés** : ils sont recalculés à partir de l'historique

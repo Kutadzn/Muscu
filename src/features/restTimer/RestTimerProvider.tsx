@@ -1,6 +1,7 @@
 import { Timer, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { SETTINGS } from '../../data/settingsRepo'
+import { LiquidGlass } from '../../components/liquid/LiquidGlass'
 import { formatClock } from '../../domain/format'
 import { useSetting } from '../../hooks/useData'
 import { useNow } from '../../hooks/useNow'
@@ -94,22 +95,25 @@ function RestTimerPill({ endsAt, api }: { endsAt: number; api: RestTimerApi }) {
   }, [finished, stop])
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+7.25rem)] z-30 flex justify-center px-4">
-      <div
-        className={`animate-pop pointer-events-auto flex items-center gap-1 rounded-full py-1.5 pr-1.5 pl-4 text-white shadow-xl transition-colors ${
-          finished ? 'bg-success/85 border border-white/30 backdrop-blur-xl' : 'border border-white/15 bg-zinc-900/75 backdrop-blur-xl'
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.75rem)] z-30 flex justify-center px-4">
+      {/* Capsule de Liquid Glass ; teintée de l'accent quand le repos est terminé */}
+      <LiquidGlass
+        radius="pill"
+        bezel={14}
+        strength={28}
+        className={`animate-pop pointer-events-auto flex items-center gap-1 py-1.5 pr-1.5 pl-4 transition-colors ${
+          finished ? 'text-white' : ''
         }`}
+        style={finished ? { backgroundColor: 'color-mix(in srgb, var(--color-accent) 88%, transparent)' } : undefined}
       >
-        <Timer size={20} className={finished ? '' : 'animate-pulse'} />
-        <span className="tabular w-24 text-center text-xl font-black">
-          {finished ? 'Go !' : formatClock(remaining + 999)}
-        </span>
+        <Timer size={20} className={finished ? '' : 'text-accent-ink'} />
+        <span className="tabular w-24 text-center text-xl font-bold">{finished ? 'Go !' : formatClock(remaining + 999)}</span>
         {!finished && (
           <>
-            <button type="button" onClick={() => api.add(-15)} className="h-10 rounded-full px-3 text-sm font-bold active:bg-white/20">
+            <button type="button" onClick={() => api.add(-15)} className="h-10 rounded-full px-3 text-sm font-semibold active:bg-white/30">
               −15
             </button>
-            <button type="button" onClick={() => api.add(15)} className="h-10 rounded-full px-3 text-sm font-bold active:bg-white/20">
+            <button type="button" onClick={() => api.add(15)} className="h-10 rounded-full px-3 text-sm font-semibold active:bg-white/30">
               +15
             </button>
           </>
@@ -118,11 +122,11 @@ function RestTimerPill({ endsAt, api }: { endsAt: number; api: RestTimerApi }) {
           type="button"
           onClick={api.stop}
           aria-label="Arrêter le minuteur"
-          className="grid size-10 place-items-center rounded-full bg-white/15 active:bg-white/30"
+          className="glass-inset grid size-10 place-items-center rounded-full active:bg-white/40"
         >
           <X size={20} />
         </button>
-      </div>
+      </LiquidGlass>
     </div>
   )
 }
