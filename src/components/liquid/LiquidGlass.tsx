@@ -1,35 +1,5 @@
 import { forwardRef, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes } from 'react'
-import { displacementPixels } from './displacementMap'
-
-/**
- * La réfraction passe par `backdrop-filter: url(#filtre-svg)`. Seuls les navigateurs
- * basés sur Chromium (Chrome, Edge, Samsung Internet, Chrome Android) l'appliquent.
- * Safari (donc tous les navigateurs sur iPhone) et Firefox ignorent la règle entière :
- * on ne l'active donc que sur Chromium, les autres gardent le flou classique du CSS.
- */
-const SUPPORTS_REFRACTION = (() => {
-  if (typeof navigator === 'undefined') return false
-  const brands = (navigator as Navigator & { userAgentData?: { brands?: { brand: string }[] } }).userAgentData?.brands
-  return brands?.some((b) => /Chromium/i.test(b.brand)) ?? false
-})()
-
-/** Les cartes de déplacement sont mises en cache : une par taille de forme. */
-const mapCache = new Map<string, string>()
-
-function displacementDataUrl(width: number, height: number, radius: number, bezel: number): string {
-  const key = `${width}x${height}r${radius}b${bezel}`
-  const cached = mapCache.get(key)
-  if (cached) return cached
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return ''
-  ctx.putImageData(new ImageData(displacementPixels(width, height, radius, bezel), width, height), 0, 0)
-  const url = canvas.toDataURL('image/png')
-  mapCache.set(key, url)
-  return url
-}
+import { displacementDataUrl, SUPPORTS_REFRACTION } from './refraction'
 
 export interface LiquidGlassProps extends HTMLAttributes<HTMLDivElement> {
   /** Rayon des coins en px, ou 'pill' pour une capsule (rayon = demi-hauteur). */

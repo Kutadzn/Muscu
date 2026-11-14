@@ -5,6 +5,7 @@ interface SettingTypes {
   lastExportAt: number
   restSeconds: number
   autoRestTimer: boolean
+  wallpaper: string
 }
 
 /** Valeurs par défaut des réglages. */
@@ -15,6 +16,8 @@ export const SETTINGS: SettingTypes = {
   restSeconds: 90,
   /** Démarrer le minuteur de repos automatiquement à la validation d'une série. */
   autoRestTimer: true,
+  /** Photo de fond d'écran (data URL JPEG réduite), vide = fond neutre. */
+  wallpaper: '',
 }
 
 export type SettingKey = keyof SettingTypes

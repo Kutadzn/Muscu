@@ -16,6 +16,7 @@ import { ProgressPage } from './features/progress/ProgressPage'
 import { RestTimerProvider } from './features/restTimer/RestTimerProvider'
 import { SessionPage } from './features/session/SessionPage'
 import { SessionSummaryPage } from './features/session/SessionSummaryPage'
+import { Wallpaper } from './features/wallpaper/Wallpaper'
 
 /*
  * Les écrans avec graphiques sont chargés à la demande (« lazy loading ») : la librairie
@@ -51,6 +52,7 @@ function Layout() {
   const { due } = useBackupReminder()
   return (
     <>
+      <Wallpaper />
       {/* pb-40 : laisse de la place pour la barre d'onglets et le minuteur de repos */}
       <main className="mx-auto min-h-dvh max-w-xl pb-40">
         <Suspense fallback={null}>

@@ -15,7 +15,7 @@ const ENTRIES: readonly Entry[] = [
   { to: '/plus/calendrier', label: 'Calendrier', hint: 'Régularité et série de semaines', icon: CalendarDays, color: '#2563eb' },
   { to: '/plus/poids', label: 'Poids de corps', hint: 'Poids et mensurations', icon: Scale, color: '#059669' },
   { to: '/plus/exercices', label: 'Exercices', hint: 'Bibliothèque et exercices perso', icon: Dumbbell, color: '#e11d48' },
-  { to: '/plus/sauvegarde', label: 'Sauvegarde & réglages', hint: 'Export / import JSON, minuteur', icon: HardDriveDownload, color: '#7c3aed' },
+  { to: '/plus/sauvegarde', label: 'Sauvegarde & réglages', hint: 'Export / import, fond d’écran, minuteur', icon: HardDriveDownload, color: '#7c3aed' },
 ]
 
 /** Onglet « Plus » : accès aux écrans secondaires. */

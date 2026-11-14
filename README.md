@@ -143,6 +143,13 @@ Quelques choix à connaître :
     `feDisplacementMap` via `backdrop-filter: url(#…)`. Cette partie ne fonctionne que sur les
     navigateurs Chromium (Chrome, Edge, Samsung Internet) ; **Safari et Firefox gardent le verre
     flouté sans réfraction** (le reste du design est identique).
+  - la même réfraction est posée **automatiquement sur toutes les cartes et panneaux**
+    (`autoRefraction.ts` : un MutationObserver repère les `.glass`, calcule leur carte en
+    demi-résolution et la branche via la variable CSS `--lg-refraction`) ;
+  - les cartes sont **quasi transparentes** (remplissage de 2 à 6 %, flou de 1,5 px) : on voit
+    à travers. Un **fond d'écran perso** (Plus → Sauvegarde & réglages) donne quelque chose à voir
+    derrière ; la photo est réduite (1600 px, JPEG) et stockée dans IndexedDB. Avec une photo, un
+    voile léger et une ombre douce autour du texte gardent la lecture confortable.
   - La couleur est réservée à l'information : une tuile par groupe musculaire (« Pe », « Do »…)
     et un seul vert sauge pour l'accent. Ni dégradés décoratifs ni emojis.
 - **Barre d'onglets façon iOS 26** (`TabBar.tsx`) : une capsule de verre et une « goutte » sous

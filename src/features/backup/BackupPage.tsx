@@ -10,6 +10,7 @@ import { SETTINGS, setSetting } from '../../data/settingsRepo'
 import { BackupError } from '../../domain/backup'
 import { formatDateLong, formatSeconds, plural } from '../../domain/format'
 import { useSetting } from '../../hooks/useData'
+import { WallpaperSettings } from '../wallpaper/WallpaperSettings'
 
 type Status = { kind: 'ok' | 'error'; text: string } | null
 
@@ -86,6 +87,8 @@ export function BackupPage() {
             </p>
           )}
         </section>
+
+        <WallpaperSettings />
 
         <section className={`${card} flex flex-col gap-4`}>
           <h2 className="text-lg font-black">Minuteur de repos</h2>

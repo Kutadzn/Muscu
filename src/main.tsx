@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import { installAutoRefraction } from './components/liquid/autoRefraction'
 import { installTouchGlow } from './components/liquid/touchGlow'
 
 /*
@@ -11,6 +12,7 @@ import { installTouchGlow } from './components/liquid/touchGlow'
 void navigator.storage?.persist?.()
 
 installTouchGlow()
+installAutoRefraction()
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Élément #root introuvable dans index.html')
