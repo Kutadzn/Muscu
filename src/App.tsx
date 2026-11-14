@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { HashRouter, Route, Routes } from 'react-router'
 import { TabBar } from './components/TabBar'
 import { ConfirmProvider } from './components/ui/ConfirmProvider'
@@ -7,16 +8,23 @@ import { CelebrationProvider } from './features/celebration/CelebrationProvider'
 import { ExerciseLibraryPage } from './features/exercises/ExerciseLibraryPage'
 import { HistoryPage } from './features/history/HistoryPage'
 import { SessionDetailPage } from './features/history/SessionDetailPage'
-import { BodyPage } from './features/more/BodyPage'
 import { CalendarPage } from './features/more/CalendarPage'
 import { MorePage } from './features/more/MorePage'
 import { ProgramEditPage } from './features/programs/ProgramEditPage'
 import { ProgramsPage } from './features/programs/ProgramsPage'
-import { ExerciseProgressPage } from './features/progress/ExerciseProgressPage'
 import { ProgressPage } from './features/progress/ProgressPage'
 import { RestTimerProvider } from './features/restTimer/RestTimerProvider'
 import { SessionPage } from './features/session/SessionPage'
 import { SessionSummaryPage } from './features/session/SessionSummaryPage'
+
+/*
+ * Les écrans avec graphiques sont chargés à la demande (« lazy loading ») : la librairie
+ * Recharts est lourde, inutile de la télécharger pour ouvrir l'écran de séance.
+ */
+const ExerciseProgressPage = lazy(() =>
+  import('./features/progress/ExerciseProgressPage').then((m) => ({ default: m.ExerciseProgressPage })),
+)
+const BodyPage = lazy(() => import('./features/more/BodyPage').then((m) => ({ default: m.BodyPage })))
 
 /**
  * HashRouter : les URL ressemblent à `/#/historique`. Le serveur ne voit que `/`,
@@ -45,22 +53,24 @@ function Layout() {
     <>
       {/* pb-40 : laisse de la place pour la barre d'onglets et le minuteur de repos */}
       <main className="mx-auto min-h-dvh max-w-xl pb-40">
-        <Routes>
-          <Route path="/" element={<SessionPage />} />
-          <Route path="/seance/resume/:id" element={<SessionSummaryPage />} />
-          <Route path="/programmes" element={<ProgramsPage />} />
-          <Route path="/programmes/:id" element={<ProgramEditPage />} />
-          <Route path="/progres" element={<ProgressPage />} />
-          <Route path="/progres/:exerciseId" element={<ExerciseProgressPage />} />
-          <Route path="/historique" element={<HistoryPage />} />
-          <Route path="/historique/:id" element={<SessionDetailPage />} />
-          <Route path="/plus" element={<MorePage />} />
-          <Route path="/plus/poids" element={<BodyPage />} />
-          <Route path="/plus/calendrier" element={<CalendarPage />} />
-          <Route path="/plus/exercices" element={<ExerciseLibraryPage />} />
-          <Route path="/plus/sauvegarde" element={<BackupPage />} />
-          <Route path="*" element={<SessionPage />} />
-        </Routes>
+        <Suspense fallback={null}>
+          <Routes>
+            <Route path="/" element={<SessionPage />} />
+            <Route path="/seance/resume/:id" element={<SessionSummaryPage />} />
+            <Route path="/programmes" element={<ProgramsPage />} />
+            <Route path="/programmes/:id" element={<ProgramEditPage />} />
+            <Route path="/progres" element={<ProgressPage />} />
+            <Route path="/progres/:exerciseId" element={<ExerciseProgressPage />} />
+            <Route path="/historique" element={<HistoryPage />} />
+            <Route path="/historique/:id" element={<SessionDetailPage />} />
+            <Route path="/plus" element={<MorePage />} />
+            <Route path="/plus/poids" element={<BodyPage />} />
+            <Route path="/plus/calendrier" element={<CalendarPage />} />
+            <Route path="/plus/exercices" element={<ExerciseLibraryPage />} />
+            <Route path="/plus/sauvegarde" element={<BackupPage />} />
+            <Route path="*" element={<SessionPage />} />
+          </Routes>
+        </Suspense>
       </main>
       <TabBar moreBadge={due} />
     </>
