@@ -1,18 +1,25 @@
 import { db } from './db'
 
-/** Clés de réglages connues, avec leur type et leur valeur par défaut. */
-export const SETTINGS = {
+/** Réglages connus et leur type. */
+interface SettingTypes {
+  lastExportAt: number
+  restSeconds: number
+  autoRestTimer: boolean
+}
+
+/** Valeurs par défaut des réglages. */
+export const SETTINGS: SettingTypes = {
   /** Timestamp du dernier export JSON (0 = jamais). */
   lastExportAt: 0,
   /** Durée de repos par défaut entre deux séries, en secondes. */
   restSeconds: 90,
   /** Démarrer le minuteur de repos automatiquement à la validation d'une série. */
   autoRestTimer: true,
-} satisfies Record<string, number | boolean>
+}
 
-export type SettingKey = keyof typeof SETTINGS
+export type SettingKey = keyof SettingTypes
 /** Type de la valeur d'un réglage (number pour lastExportAt, boolean pour autoRestTimer…). */
-export type SettingValue<K extends SettingKey> = (typeof SETTINGS)[K]
+export type SettingValue<K extends SettingKey> = SettingTypes[K]
 
 export async function getSetting<K extends SettingKey>(key: K): Promise<SettingValue<K>> {
   const row = await db.settings.get(key)
