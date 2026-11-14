@@ -21,15 +21,19 @@ export const MUSCLE_GROUPS: readonly MuscleGroup[] = [
 /**
  * Les couleurs sont des valeurs hexadécimales (et pas des classes Tailwind) car elles
  * sont choisies dynamiquement : Tailwind ne génère que les classes écrites en dur dans le code.
+ *
+ * Palette vérifiée (luminosité homogène, voisins bien distincts en vision normale).
+ * Sept teintes ne peuvent pas toutes rester distinctes pour un daltonien : c'est pourquoi
+ * une couleur de groupe est TOUJOURS accompagnée de son nom (étiquette, titre, légende).
  */
 export const MUSCLE_GROUP_INFO: Record<MuscleGroup, MuscleGroupInfo> = {
-  pecs: { label: 'Pecs', color: '#f43f5e', emoji: '🛡️' },
-  dos: { label: 'Dos', color: '#0ea5e9', emoji: '🦅' },
-  epaules: { label: 'Épaules', color: '#f97316', emoji: '🏔️' },
-  biceps: { label: 'Biceps', color: '#8b5cf6', emoji: '💪' },
-  triceps: { label: 'Triceps', color: '#d946ef', emoji: '🦾' },
-  jambes: { label: 'Jambes', color: '#10b981', emoji: '🦵' },
-  abdos: { label: 'Abdos', color: '#eab308', emoji: '🍫' },
+  pecs: { label: 'Pecs', color: '#e11d48', emoji: '🛡️' },
+  dos: { label: 'Dos', color: '#2563eb', emoji: '🦅' },
+  epaules: { label: 'Épaules', color: '#ea580c', emoji: '🏔️' },
+  biceps: { label: 'Biceps', color: '#7c3aed', emoji: '💪' },
+  triceps: { label: 'Triceps', color: '#db2777', emoji: '🦾' },
+  jambes: { label: 'Jambes', color: '#059669', emoji: '🦵' },
+  abdos: { label: 'Abdos', color: '#ca8a04', emoji: '🍫' },
 }
 
 export const EXERCISE_KIND_LABEL: Record<ExerciseKind, string> = {

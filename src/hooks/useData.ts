@@ -39,8 +39,9 @@ export function usePrograms() {
   return useLiveQuery(listPrograms)
 }
 
+/** Un programme par id. `null` = introuvable. */
 export function useProgram(id: number) {
-  return useLiveQuery(() => db.programs.get(id), [id])
+  return useLiveQuery(async () => (await db.programs.get(id)) ?? null, [id])
 }
 
 /** La séance en cours. `null` = aucune (pour distinguer de `undefined` = chargement). */
