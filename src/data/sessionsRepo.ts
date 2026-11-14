@@ -1,5 +1,5 @@
 import { findLastPerformance } from '../domain/calc/lastPerformance'
-import { createSession, finishSession } from '../domain/sessionOps'
+import { addExercise, createSession, finishSession } from '../domain/sessionOps'
 import type { Program, Session } from '../domain/types'
 import { db } from './db'
 
@@ -49,6 +49,15 @@ export async function updateSession(id: number, op: (s: Session) => Session): Pr
     const session = await db.sessions.get(id)
     if (session) await db.sessions.put(op(session))
   })
+}
+
+/**
+ * Ajoute un exercice à une séance, avec ses séries pré-remplies d'après la dernière fois.
+ */
+export async function addExerciseToSession(sessionId: number, exerciseId: number): Promise<void> {
+  const history = await sessionsWithExercises([exerciseId])
+  const last = findLastPerformance(history, exerciseId, sessionId)?.sets ?? null
+  await updateSession(sessionId, (s) => addExercise(s, exerciseId, last))
 }
 
 export async function finish(id: number): Promise<void> {
