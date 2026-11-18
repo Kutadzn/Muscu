@@ -61,7 +61,7 @@ export function SetRow({ label, set, kind, onChange, onToggleDone }: SetRowProps
         onClick={onToggleDone}
         aria-label={set.done ? 'Annuler la validation' : 'Valider la série'}
         aria-pressed={set.done}
-        className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl transition active:scale-90 ${
+        className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl transition active:scale-[0.96] ${
           set.done
             ? 'glass-tint bg-accent/90 text-white'
             : 'glass-inset text-zinc-400 dark:text-zinc-500'

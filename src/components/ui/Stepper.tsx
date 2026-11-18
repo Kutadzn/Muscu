@@ -32,7 +32,7 @@ export function Stepper({ value, onChange, step, normalize, min = 0, label, comp
   }
 
   const bump = (delta: number) => onChange(Math.max(min, normalize(value + delta)))
-  const btn = `grid shrink-0 place-items-center glass-inset rounded-xl active:scale-90 active:bg-white/70 dark:active:bg-white/15 transition ${
+  const btn = `grid shrink-0 place-items-center glass-inset rounded-xl active:scale-[0.96] active:bg-white/70 dark:active:bg-white/15 transition ${
     compact ? 'h-12 w-8' : 'size-14'
   }`
 

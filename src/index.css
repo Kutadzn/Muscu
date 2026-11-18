@@ -16,17 +16,12 @@
   /* Accent utilisé comme couleur de TEXTE : plus foncé en clair, plus clair en sombre (lisibilité) */
   --color-accent-ink: #476b53;
 
-  --animate-pop: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-  --animate-slide-up: slide-up 0.25s ease-out;
+  --animate-pop: pop 0.22s cubic-bezier(0.23, 1, 0.32, 1);
   --animate-fade-in: fade-in 0.2s ease-out;
 
   @keyframes pop {
-    0% { transform: scale(0.4); opacity: 0; }
+    0% { transform: scale(0.95); opacity: 0; }
     100% { transform: scale(1); opacity: 1; }
-  }
-  @keyframes slide-up {
-    from { transform: translateY(100%); }
-    to { transform: translateY(0); }
   }
   @keyframes fade-in {
     from { opacity: 0; }
@@ -38,6 +33,30 @@ html {
   /* Indique au navigateur que les deux thèmes sont gérés (barres de défilement, champs natifs…) */
   color-scheme: light dark;
   -webkit-tap-highlight-color: transparent;
+  /* Pas de grossissement automatique du texte en paysage */
+  -webkit-text-size-adjust: 100%;
+  /* Pas d'effet élastique ni de « tirer pour rafraîchir » sur la page entière (iOS fait défiler <html>) */
+  overscroll-behavior: none;
+}
+
+/*
+ * Contrôles tactiles : clic immédiat (pas d'attente du double-tap, pas de zoom si on tape
+ * « + » deux fois vite) et pas de sélection du libellé ni de menu « Copier » à l'appui long.
+ * Le texte de contenu, lui, reste sélectionnable.
+ */
+button,
+a,
+[role="button"],
+summary,
+label {
+  touch-action: manipulation;
+}
+button,
+[role="button"],
+summary {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* ---------------------------------------------------------------------------
@@ -250,7 +269,7 @@ body {
   @apply text-zinc-900 antialiased dark:text-zinc-100;
   background-color: var(--page-bg);
   /* Empêche le "rebond" de la page entière sur iOS qui gêne la saisie */
-  overscroll-behavior-y: none;
+  overscroll-behavior: none;
   /* Le flou de l'en-tête fait toute la largeur d'écran : on évite tout défilement horizontal */
   overflow-x: clip;
 }
@@ -300,10 +319,10 @@ body::before {
   padding-top: env(safe-area-inset-top);
 }
 
+/* Mouvement réduit : moins de mouvement, pas zéro. Les apparitions deviennent de simples fondus. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+  :root {
+    --animate-pop: fade-in 0.2s ease-out;
   }
 }
 
