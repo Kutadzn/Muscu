@@ -68,8 +68,8 @@ export function ExerciseLibraryPage() {
                     >
                       <span className="flex-1 font-semibold">{e.name}</span>
                       {e.kind !== 'weighted' && <span className="text-footnote text-label-3">{EXERCISE_KIND_LABEL[e.kind]}</span>}
-                      {e.isCustom && <span className="rounded-full bg-accent/10 px-2 py-0.5 text-footnote font-bold text-accent-ink">perso</span>}
-                      <ChevronRight size={18} className="text-zinc-300" />
+                      {e.isCustom && <span className="rounded-full bg-accent/10 px-2 py-0.5 text-footnote font-bold text-accent">perso</span>}
+                      <ChevronRight size={18} strokeWidth={2.4} className="text-label-3" aria-hidden />
                     </button>
                   </li>
                 ))}

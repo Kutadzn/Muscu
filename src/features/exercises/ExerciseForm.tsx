@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button } from '../../components/ui/Button'
+import { Segmented } from '../../components/ui/Segmented'
 import { input, label, withAlpha } from '../../components/ui/styles'
 import type { ExerciseInput } from '../../data/exercisesRepo'
 import { EXERCISE_KIND_LABEL, MUSCLE_GROUP_INFO, MUSCLE_GROUPS } from '../../domain/muscleGroups'
@@ -52,7 +53,8 @@ export function ExerciseForm({ initial, submitLabel, onSubmit }: ExerciseFormPro
                 key={g}
                 type="button"
                 onClick={() => setMuscleGroup(g)}
-                className="h-10 rounded-full border-2 px-4 font-bold transition"
+                className="h-9 rounded-full px-4 text-subhead font-semibold transition-[transform,background-color,color] duration-150 active:scale-[0.96]"
+                aria-pressed={selected}
                 style={{
                   borderColor: color,
                   backgroundColor: selected ? color : withAlpha(color, 0.1),
@@ -68,21 +70,13 @@ export function ExerciseForm({ initial, submitLabel, onSubmit }: ExerciseFormPro
 
       <div>
         <span className={label}>Type</span>
-        <div className="grid grid-cols-3 gap-2">
-          {KINDS.map((k) => (
-            <button
-              key={k}
-              type="button"
-              onClick={() => setKind(k)}
-              className={`h-12 rounded-2xl px-2 text-subhead font-bold transition ${
-                k === kind ? 'bg-accent text-white' : 'fill'
-              }`}
-            >
-              {EXERCISE_KIND_LABEL[k]}
-            </button>
-          ))}
-        </div>
-        <p className="mt-2 text-footnote text-label-2">
+        <Segmented
+          label="Type d'exercice"
+          value={kind}
+          options={KINDS.map((k) => ({ value: k, label: EXERCISE_KIND_LABEL[k] }))}
+          onChange={setKind}
+        />
+        <p className="mt-2 px-1 text-footnote text-label-2">
           {kind === 'bodyweight' && 'Le champ « poids » servira au lest (0 = sans lest).'}
           {kind === 'timed' && 'Le champ « reps » servira à noter des secondes.'}
           {kind === 'weighted' && 'Poids en kg × répétitions.'}

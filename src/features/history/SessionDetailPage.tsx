@@ -2,7 +2,9 @@ import { Check, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { MuscleTile } from '../../components/MuscleChip'
+import { LiquidGlass } from '../../components/liquid/LiquidGlass'
 import { Button } from '../../components/ui/Button'
+import { List, ListRow, Section } from '../../components/ui/List'
 import { useConfirm } from '../../components/ui/confirmContext'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { card } from '../../components/ui/styles'
@@ -59,52 +61,61 @@ export function SessionDetailPage() {
   return (
     <>
       <PageHeader
-        title={<span className="first-letter:uppercase">{formatDateLong(session.startedAt)}</span>}
+        title={formatDateLong(session.startedAt)}
         subtitle={`${session.programName ?? 'Séance libre'} · ${formatTime(session.startedAt)}`}
         back
         backTo="/historique"
         actions={
           editing ? (
-            <Button size="sm" variant="success" onClick={() => setEditing(false)}>
-              <Check size={18} /> OK
+            <Button onClick={() => setEditing(false)}>
+              <Check size={18} strokeWidth={2.8} aria-hidden /> OK
             </Button>
           ) : (
-            <button
-              type="button"
-              aria-label="Modifier la séance"
-              onClick={() => setEditing(true)}
-              className="grid size-10 place-items-center rounded-full active:bg-fill"
-            >
-              <Pencil size={20} />
-            </button>
+            <LiquidGlass radius="pill" bezel={12} strength={18} className="size-11">
+              <button type="button" aria-label="Modifier la séance" onClick={() => setEditing(true)} className="grid size-full place-items-center rounded-full text-accent">
+                <Pencil size={19} aria-hidden />
+              </button>
+            </LiquidGlass>
           )
         }
       />
 
-      <div className="flex flex-col gap-4 px-4 pb-6">
+      <div className="flex flex-col gap-8 px-4">
         <SessionStats session={session} kinds={kinds} records={records} />
         <RecordList records={records} byId={byId} />
 
         {editing ? (
-          <div className="-mx-2 flex flex-col gap-4">
+          <div className="flex flex-col gap-4">
             <SessionExerciseList session={session} byId={byId} lastPerf={history.lastPerf} brokenByExercise={brokenByExercise} />
             <Button variant="secondary" size="lg" block onClick={() => setPickerOpen(true)}>
-              <Plus size={22} /> Ajouter un exercice
+              <Plus size={20} strokeWidth={2.6} aria-hidden /> Ajouter un exercice
             </Button>
             <NoteField value={session.note} onSave={(note) => void updateSession(id, (s) => setNote(s, note))} />
           </div>
         ) : (
           <>
-            {session.exercises.map((e) => (
-              <ExerciseSummary key={e.uid} exercise={byId.get(e.exerciseId)} sets={e.sets} />
-            ))}
-            {session.note && <p className={`${card} whitespace-pre-wrap text-label-2`}>{session.note}</p>}
+            <Section title="Exercices">
+              <div className="flex flex-col gap-3">
+                {session.exercises.map((e) => (
+                  <ExerciseSummary key={e.uid} exercise={byId.get(e.exerciseId)} sets={e.sets} />
+                ))}
+              </div>
+            </Section>
+            {session.note && (
+              <Section title="Note">
+                <p className={`${card} whitespace-pre-wrap text-body`}>{session.note}</p>
+              </Section>
+            )}
           </>
         )}
 
-        <Button variant="ghost" block className="text-danger" onClick={() => void remove()}>
-          <Trash2 size={18} /> Supprimer la séance
-        </Button>
+        <List inset={52}>
+          <ListRow
+            onClick={() => void remove()}
+            leading={<Trash2 size={20} className="text-danger" aria-hidden />}
+            title={<span className="text-danger">Supprimer la séance</span>}
+          />
+        </List>
       </div>
 
       <ExercisePicker open={pickerOpen} onClose={() => setPickerOpen(false)} onPick={(exId) => void addExerciseToSession(id, exId)} />

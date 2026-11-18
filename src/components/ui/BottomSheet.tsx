@@ -138,7 +138,7 @@ export function BottomSheet({ open, onClose, title, children, tall = false }: Bo
           onPointerCancel={onPointerUp}
         >
           {/* Poignée : indique qu'on peut faire glisser le panneau */}
-          <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-zinc-400/50" aria-hidden />
+          <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-label-3" aria-hidden />
           <div className="flex items-center gap-2">
             <h2 className="flex-1 text-title-2">{content.title}</h2>
             <button type="button" onClick={onClose} aria-label="Fermer" className="grid size-10 place-items-center rounded-full fill">

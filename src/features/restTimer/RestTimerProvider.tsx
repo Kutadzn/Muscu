@@ -104,16 +104,16 @@ function RestTimerPill({ endsAt, api }: { endsAt: number; api: RestTimerApi }) {
         className={`animate-pop pointer-events-auto flex items-center gap-1 py-1.5 pr-1.5 pl-4 transition-colors ${
           finished ? 'text-white' : ''
         }`}
-        style={finished ? { backgroundColor: 'color-mix(in srgb, var(--color-accent) 88%, transparent)' } : undefined}
+        style={finished ? { backgroundColor: 'color-mix(in srgb, var(--success) 90%, transparent)' } : undefined}
       >
-        <Timer size={20} className={finished ? '' : 'text-accent-ink'} />
-        <span className="tabular w-24 text-center text-title-2">{finished ? 'Go !' : formatClock(remaining + 999)}</span>
+        <Timer size={20} className={finished ? '' : 'text-accent'} aria-hidden />
+        <span className="tabular w-24 text-center font-rounded text-title-2" role="timer" aria-live="off">{finished ? 'Go !' : formatClock(remaining + 999)}</span>
         {!finished && (
           <>
-            <button type="button" onClick={() => api.add(-15)} className="h-10 rounded-full px-3 text-subhead font-semibold active:bg-white/30">
+            <button type="button" onClick={() => api.add(-15)} className="tabular h-10 rounded-full px-3 text-subhead font-semibold transition-colors active:bg-fill">
               −15
             </button>
-            <button type="button" onClick={() => api.add(15)} className="h-10 rounded-full px-3 text-subhead font-semibold active:bg-white/30">
+            <button type="button" onClick={() => api.add(15)} className="tabular h-10 rounded-full px-3 text-subhead font-semibold transition-colors active:bg-fill">
               +15
             </button>
           </>
@@ -122,9 +122,9 @@ function RestTimerPill({ endsAt, api }: { endsAt: number; api: RestTimerApi }) {
           type="button"
           onClick={api.stop}
           aria-label="Arrêter le minuteur"
-          className="fill grid size-10 place-items-center rounded-full active:bg-white/40"
+          className="fill grid size-10 place-items-center rounded-full transition-colors active:bg-fill-2"
         >
-          <X size={20} />
+          <X size={19} strokeWidth={2.4} aria-hidden />
         </button>
       </LiquidGlass>
     </div>

@@ -134,28 +134,15 @@ src/
 
 Quelques choix à connaître :
 
-- **Liquid Glass** (inspiré du matériau d'Apple, iOS 26) :
-  - un remplissage presque transparent + `backdrop-filter`, et des arêtes lumineuses faites
-    d'ombres `inset` de 1 px (classes `glass`, `glass-strong`, `glass-inset`, `glass-tint` dans `src/index.css`) ;
-  - la **réfraction des bords** sur les éléments flottants (barre d'onglets, bouton retour, minuteur) :
-    le composant `<LiquidGlass>` calcule une carte de déplacement à la taille de l'élément
-    (`src/components/liquid/displacementMap.ts`, testé) et l'applique au fond avec un filtre SVG
-    `feDisplacementMap` via `backdrop-filter: url(#…)`. Cette partie ne fonctionne que sur les
-    navigateurs Chromium (Chrome, Edge, Samsung Internet) ; **Safari et Firefox gardent le verre
-    flouté sans réfraction** (le reste du design est identique).
-  - la même réfraction est posée **automatiquement sur toutes les cartes et panneaux**
-    (`autoRefraction.ts` : un MutationObserver repère les `.glass`, calcule leur carte en
-    demi-résolution et la branche via la variable CSS `--lg-refraction`) ;
-  - les cartes sont **quasi transparentes** (remplissage de 2 à 6 %, flou de 1,5 px) : on voit
-    à travers. Un **fond d'écran perso** (Plus → Sauvegarde & réglages) donne quelque chose à voir
-    derrière ; la photo est réduite (1600 px, JPEG) et stockée dans IndexedDB. Avec une photo, un
-    voile léger et une ombre douce autour du texte gardent la lecture confortable.
-  - La couleur est réservée à l'information : une tuile par groupe musculaire (« Pe », « Do »…)
-    et un seul vert sauge pour l'accent. Ni dégradés décoratifs ni emojis.
-- **Barre d'onglets façon iOS 26** (`TabBar.tsx`) : une capsule de verre et une « goutte » sous
-  l'onglet actif. Appuie et fais glisser le doigt : la goutte suit (ressort physique), s'étire
-  avec la vitesse, passe au-dessus des icônes pour les déformer comme une loupe, puis se pose
-  sur l'onglet le plus proche.
+- **Design** : tout le design system (couleurs, typographie, surfaces, mouvement) est décrit dans
+  [DESIGN.md](DESIGN.md) et centralisé en variables CSS dans `src/index.css`. Inspiration iOS 26 :
+  contenu sur des surfaces opaques en listes groupées, **Liquid Glass réservé à la couche flottante**
+  (barre d'onglets, boutons d'en-tête, minuteur, bannière de record, panneaux). La réfraction des bords
+  (`src/components/liquid/`) ne fonctionne que sur Chrome / Edge / Samsung Internet ; Safari et Firefox
+  gardent le verre flouté. Les réglages système « Réduire la transparence », « Augmenter le contraste »
+  et « Réduire les animations » sont respectés.
+- **Barre d'onglets façon iOS 26** (`TabBar.tsx`) : capsule de verre, goutte sous l'onglet actif qu'on
+  peut faire glisser (ressort physique), repli automatique quand on fait défiler vers le bas.
 - **La séance en cours est en base** (`status: 'active'`), enregistrée à chaque tap : elle survit à
   un rechargement ou à la fermeture de l'app.
 - **Les records ne sont jamais stockés** : ils sont recalculés à partir de l'historique
