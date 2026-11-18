@@ -4,6 +4,7 @@ import './index.css'
 import App from './App.tsx'
 import { installAutoRefraction } from './components/liquid/autoRefraction'
 import { installTouchGlow } from './components/liquid/touchGlow'
+import { installTheme } from './theme'
 
 /*
  * Demande au navigateur de ne pas effacer nos données s'il manque de place
@@ -11,6 +12,7 @@ import { installTouchGlow } from './components/liquid/touchGlow'
  */
 void navigator.storage?.persist?.()
 
+installTheme()
 installTouchGlow()
 installAutoRefraction()
 

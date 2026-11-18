@@ -18,7 +18,7 @@ const SUIVI: readonly Entry[] = [
 ]
 const APP: readonly Entry[] = [
   { to: '/plus/exercices', label: 'Exercices', hint: 'Bibliothèque et exercices perso', icon: Dumbbell, color: '#ff9500' },
-  { to: '/plus/sauvegarde', label: 'Sauvegarde et réglages', hint: 'Export, fond d’écran, minuteur', icon: HardDriveDownload, color: '#8e8e93' },
+  { to: '/plus/sauvegarde', label: 'Sauvegarde et réglages', hint: 'Thème, export, fond d’écran, minuteur', icon: HardDriveDownload, color: '#8e8e93' },
 ]
 
 /** Onglet « Plus » : écrans secondaires, en listes groupées façon Réglages. */

@@ -10,6 +10,7 @@ import { SETTINGS, setSetting } from '../../data/settingsRepo'
 import { BackupError } from '../../domain/backup'
 import { formatDateShort, formatSeconds, plural } from '../../domain/format'
 import { useSetting } from '../../hooks/useData'
+import { AppearanceSettings } from '../more/AppearanceSettings'
 import { WallpaperSettings } from '../wallpaper/WallpaperSettings'
 
 type Status = { kind: 'ok' | 'error'; text: string } | null
@@ -55,6 +56,8 @@ export function BackupPage() {
     <>
       <PageHeader title="Sauvegarde et réglages" back backTo="/plus" />
       <div className="flex flex-col gap-8 px-4">
+        <AppearanceSettings />
+
         <Section
           title="Sauvegarde"
           footer="Tes données ne sont stockées que dans ce navigateur. Si tu effaces ses données ou changes de téléphone, elles sont perdues : exporte régulièrement un fichier (Drive, mail…)."

@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Les classes dark:… suivent le thème choisi dans l'app (attribut data-theme), pas directement le système */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 /*
  * Design system Muscu — voir DESIGN.md pour les règles d'usage.
  *
@@ -130,8 +133,13 @@
   --wallpaper-dim: rgb(255 255 255 / 0.42); /* voile sur la photo de fond, pour lire le texte */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+/*
+ * Thème sombre. Il ne dépend pas directement du réglage du téléphone : c'est l'attribut
+ * data-theme posé sur <html> par src/theme.ts (choix Automatique / Clair / Sombre dans
+ * les réglages ; « Automatique » le pose d'après prefers-color-scheme).
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
     /* Noir pur : salle souvent sombre, écrans OLED (économie de batterie) */
     --bg: #000000;
     --surface: #1c1c1e;
@@ -166,14 +174,14 @@
     --glass-touch: rgb(255 255 255 / 0.14);
     --lg-lens: rgb(255 255 255 / 0.12);
     --wallpaper-dim: rgb(0 0 0 / 0.45);
-  }
 }
 
 /* ---------------------------------------------------------------------------
  * Base
  * ------------------------------------------------------------------------- */
 html {
-  color-scheme: light dark;
+  /* Contrôles natifs (date, barres de défilement) : clair par défaut, sombre via data-theme */
+  color-scheme: light;
   -webkit-tap-highlight-color: transparent;
   /* Pas de grossissement automatique du texte en paysage */
   -webkit-text-size-adjust: 100%;
@@ -397,12 +405,10 @@ summary {
     --glass-floating: rgb(250 250 252 / 0.94);
     --surface-glass: var(--surface);
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --glass-thin: rgb(44 44 46 / 0.97);
-      --glass-strong: rgb(30 30 32 / 0.98);
-      --glass-floating: rgb(36 36 40 / 0.95);
-    }
+  :root[data-theme='dark'] {
+    --glass-thin: rgb(44 44 46 / 0.97);
+    --glass-strong: rgb(30 30 32 / 0.98);
+    --glass-floating: rgb(36 36 40 / 0.95);
   }
 }
 
@@ -435,10 +441,8 @@ summary {
 [data-wallpaper] body {
   text-shadow: 0 0 6px rgb(255 255 255 / 0.6);
 }
-@media (prefers-color-scheme: dark) {
-  [data-wallpaper] body {
-    text-shadow: 0 0 6px rgb(0 0 0 / 0.55);
-  }
+[data-theme='dark'][data-wallpaper] body {
+  text-shadow: 0 0 6px rgb(0 0 0 / 0.55);
 }
 
 /* ---------------------------------------------------------------------------
