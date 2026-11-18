@@ -13,7 +13,7 @@ export interface LiquidGlassProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Plaque de « Liquid Glass » : matériau translucide (classe CSS `liquid`) +
+ * Plaque de « Liquid Glass » : matériau translucide (classe CSS `glass-floating`) +
  * réfraction des bords via un filtre SVG généré à la taille exacte de l'élément.
  *
  * Utilisé pour les éléments flottants (barre d'onglets, boutons de l'en-tête,
@@ -63,7 +63,7 @@ export const LiquidGlass = forwardRef<HTMLDivElement, LiquidGlassProps>(function
         if (typeof forwardedRef === 'function') forwardedRef(el)
         else if (forwardedRef) forwardedRef.current = el
       }}
-      className={`liquid ${className}`}
+      className={`glass-floating ${className}`}
       style={{ borderRadius: radius === 'pill' ? 9999 : radius, ...refraction, ...style }}
       {...rest}
     >

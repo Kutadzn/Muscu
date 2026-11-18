@@ -1,6 +1,7 @@
 import { Dumbbell, History, LayoutList, Menu, TrendingUp, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
+import { haptic } from './haptics'
 import { LiquidGlass } from './liquid/LiquidGlass'
 
 interface Tab {
@@ -43,6 +44,28 @@ interface SpringState {
   last: number
 }
 
+/**
+ * Comme sur iOS 26 : la barre se replie quand on fait défiler vers le bas (le contenu prend
+ * la place) et revient dès qu'on remonte ou qu'on arrive en haut de la page.
+ */
+function useMinimizeOnScroll(): [boolean, (v: boolean) => void] {
+  const [minimized, setMinimized] = useState(false)
+  useEffect(() => {
+    let last = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      const delta = y - last
+      // Un peu d'hystérésis : les micro-mouvements ne font pas clignoter la barre
+      if (Math.abs(delta) < 6) return
+      setMinimized(delta > 0 && y > 96)
+      last = y
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  return [minimized, setMinimized]
+}
+
 interface TabBarProps {
   /** Affiche une pastille sur l'onglet « Plus » (rappel de sauvegarde). */
   moreBadge?: boolean
@@ -64,6 +87,7 @@ export function TabBar({ moreBadge = false }: TabBarProps) {
   const [pressed, setPressed] = useState(false)
   // Onglet survolé pendant un glisser (pour colorer son icône en direct)
   const [hover, setHover] = useState<number | null>(null)
+  const [minimized, setMinimized] = useMinimizeOnScroll()
 
   const cell = (width - 2 * PAD) / TABS.length
   const centerOf = useCallback((i: number) => PAD + cell * (i + 0.5), [cell])
@@ -157,6 +181,7 @@ export function TabBar({ moreBadge = false }: TabBarProps) {
     } catch {
       /* pointeur déjà relâché : sans importance */
     }
+    setMinimized(false)
     const s = spring.current
     s.pressed = true
     s.target = localX(e)
@@ -183,7 +208,10 @@ export function TabBar({ moreBadge = false }: TabBarProps) {
     setHover(null)
     animate()
     const tab = TABS[i]
-    if (navigateTo && tab && i !== active) navigate(tab.to)
+    if (navigateTo && tab && i !== active) {
+      haptic('light')
+      navigate(tab.to)
+    }
   }
 
   const highlighted = hover ?? active
@@ -191,7 +219,9 @@ export function TabBar({ moreBadge = false }: TabBarProps) {
   return (
     <nav
       aria-label="Navigation principale"
-      className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+0.625rem)] z-30 mx-auto max-w-md"
+      className={`fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+0.625rem)] z-30 mx-auto max-w-md origin-bottom transition-transform duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none ${
+        minimized ? 'translate-y-1.5 scale-[0.86]' : ''
+      }`}
     >
       <LiquidGlass ref={barRef} radius="pill" bezel={20} strength={44} style={{ height: BAR_H }}>
         {/*
@@ -234,14 +264,18 @@ export function TabBar({ moreBadge = false }: TabBarProps) {
               // Au doigt / à la souris, c'est onPointerUp qui navigue. Le clic « normal »
               // (detail > 0) est donc annulé ; le clavier (Entrée, detail = 0) fonctionne.
               onClick={(e) => e.detail > 0 && e.preventDefault()}
-              className={`relative flex flex-1 flex-col items-center justify-center gap-0.5 transition-colors duration-200 ${
-                i === highlighted ? 'text-accent-ink' : 'text-zinc-700 dark:text-zinc-200'
+              className={`relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full transition-colors duration-200 focus-visible:-outline-offset-4 ${
+                i === highlighted ? 'text-accent' : 'text-label'
               }`}
             >
-              <Icon size={23} strokeWidth={i === highlighted ? 2.2 : 1.8} />
-              <span className="text-[10px] font-semibold tracking-tight">{label}</span>
+              <Icon size={23} strokeWidth={i === highlighted ? 2.2 : 1.8} aria-hidden />
+              <span
+                className={`text-[10px] font-semibold tracking-tight transition-opacity duration-200 ${minimized ? 'opacity-0' : ''}`}
+              >
+                {label}
+              </span>
               {to === '/plus' && moreBadge && (
-                <span className="absolute top-2.5 right-[calc(50%-15px)] size-2 rounded-full bg-[#e5484d]" aria-label="Sauvegarde conseillée" />
+                <span className="absolute top-2.5 right-[calc(50%-15px)] size-2 rounded-full bg-danger" aria-label="Sauvegarde conseillée" />
               )}
             </NavLink>
           ))}

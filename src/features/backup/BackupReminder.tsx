@@ -9,15 +9,17 @@ export function BackupReminder() {
   return (
     <Link
       to="/plus/sauvegarde"
-      className="flex items-center gap-3 rounded-2xl bg-amber-400/15 px-4 py-3 text-sm text-amber-700 dark:text-amber-300"
+      className="surface press flex items-center gap-3 rounded-[22px] px-4 py-3 text-subhead"
     >
-      <HardDriveDownload size={20} className="shrink-0" />
+      <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-gold text-white" aria-hidden>
+        <HardDriveDownload size={18} />
+      </span>
       <span className="flex-1">
         {daysSinceExport === null
           ? 'Pense à sauvegarder tes données (elles ne sont stockées que sur ce téléphone).'
           : `Dernière sauvegarde il y a ${daysSinceExport} jours. Un petit export ?`}
       </span>
-      <span className="font-bold">Exporter</span>
+      <span className="font-semibold text-accent">Exporter</span>
     </Link>
   )
 }

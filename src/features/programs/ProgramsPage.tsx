@@ -1,24 +1,28 @@
-import { ArrowDown, ArrowUp, ChevronRight, LayoutList, Plus } from 'lucide-react'
+import { ArrowDown, ArrowUp, LayoutList, Plus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { MuscleDot } from '../../components/MuscleChip'
+import { useNavigate } from 'react-router'
+import { LiquidGlass } from '../../components/liquid/LiquidGlass'
+import { MUSCLE_GROUP_INFO } from '../../domain/muscleGroups'
 import { NameSheet } from '../../components/NameSheet'
+import { ProgramGlyph } from '../../components/ProgramGlyph'
 import { Button } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { List, ListRow } from '../../components/ui/List'
 import { PageHeader } from '../../components/ui/PageHeader'
-import { card } from '../../components/ui/styles'
+import { SkeletonList } from '../../components/ui/Skeleton'
 import { createProgram, reorderPrograms } from '../../data/programsRepo'
 import { plural } from '../../domain/format'
 import { moveItem } from '../../domain/sessionOps'
 import type { MuscleGroup } from '../../domain/types'
 import { useExerciseMaps, usePrograms } from '../../hooks/useData'
 
-/** Liste des programmes (séances types). */
+/** Liste des programmes (séances types). « Modifier » fait apparaître les flèches d'ordre. */
 export function ProgramsPage() {
   const programs = usePrograms()
   const { byId } = useExerciseMaps()
   const navigate = useNavigate()
   const [creating, setCreating] = useState(false)
+  const [reordering, setReordering] = useState(false)
 
   const move = (index: number, direction: -1 | 1) => {
     if (!programs) return
@@ -30,49 +34,62 @@ export function ProgramsPage() {
       <PageHeader
         title="Programmes"
         actions={
-          <Button size="sm" onClick={() => setCreating(true)}>
-            <Plus size={18} /> Nouveau
-          </Button>
+          <>
+            {programs && programs.length > 1 && (
+              <Button variant="plain" size="sm" onClick={() => setReordering((r) => !r)}>
+                {reordering ? 'OK' : 'Modifier'}
+              </Button>
+            )}
+            <LiquidGlass radius="pill" bezel={12} strength={18} className="size-11">
+              <button type="button" aria-label="Nouveau programme" onClick={() => setCreating(true)} className="grid size-full place-items-center rounded-full text-accent">
+                <Plus size={22} strokeWidth={2.4} aria-hidden />
+              </button>
+            </LiquidGlass>
+          </>
         }
       />
-      <div className="flex flex-col gap-3 px-4 pb-6">
+      <div className="px-4">
+        {programs === undefined && <SkeletonList rows={3} />}
         {programs?.length === 0 && (
           <EmptyState icon={LayoutList} title="Aucun programme">
-            Crée une séance type (ex. « Pecs-Triceps ») pour la lancer en un tap.
+            Crée une séance type (ex. « Pecs-Triceps ») pour la lancer en un tap depuis l'onglet Séance.
+            <Button className="mt-5" onClick={() => setCreating(true)}>
+              Créer un programme
+            </Button>
           </EmptyState>
         )}
 
-        {programs?.map((p, i) => {
-          const groups = [...new Set(p.items.map((it) => byId.get(it.exerciseId)?.muscleGroup))].filter(
-            (g): g is MuscleGroup => g !== undefined,
-          )
-          return (
-            <div key={p.id} className="flex items-stretch gap-2">
-              <Link to={`/programmes/${p.id}`} className={`${card} flex min-w-0 flex-1 items-center gap-3 active:scale-[0.98] transition`}>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-lg font-black">{p.name}</p>
-                  <p className="mt-0.5 flex items-center gap-1.5 text-sm text-zinc-500">
-                    {groups.map((g) => (
-                      <MuscleDot key={g} group={g} />
-                    ))}
-                    <span className="ml-0.5">{plural(p.items.length, 'exercice')}</span>
-                  </p>
-                </div>
-                <ChevronRight className="shrink-0 text-zinc-400" />
-              </Link>
-              {programs.length > 1 && (
-                <div className="flex flex-col gap-1">
-                  <ReorderButton label="Monter" disabled={i === 0} onClick={() => move(i, -1)}>
-                    <ArrowUp size={18} />
-                  </ReorderButton>
-                  <ReorderButton label="Descendre" disabled={i === programs.length - 1} onClick={() => move(i, 1)}>
-                    <ArrowDown size={18} />
-                  </ReorderButton>
-                </div>
-              )}
-            </div>
-          )
-        })}
+        {programs && programs.length > 0 && (
+          <List inset={64}>
+            {programs.map((p, i) => {
+              const groups = [...new Set(p.items.map((it) => byId.get(it.exerciseId)?.muscleGroup))].filter(
+                (g): g is MuscleGroup => g !== undefined,
+              )
+              const groupNames = groups.map((g) => MUSCLE_GROUP_INFO[g].label).join(', ')
+              return (
+                <ListRow
+                  key={p.id}
+                  to={reordering ? undefined : `/programmes/${p.id}`}
+                  leading={<ProgramGlyph groups={groups} />}
+                  title={<span className="font-semibold">{p.name}</span>}
+                  subtitle={[groupNames, plural(p.items.length, 'exercice')].filter(Boolean).join(' · ')}
+                  trailing={
+                    reordering && (
+                      <span className="flex gap-1.5">
+                        <ReorderButton label={`Monter ${p.name}`} disabled={i === 0} onClick={() => move(i, -1)}>
+                          <ArrowUp size={17} strokeWidth={2.4} />
+                        </ReorderButton>
+                        <ReorderButton label={`Descendre ${p.name}`} disabled={i === programs.length - 1} onClick={() => move(i, 1)}>
+                          <ArrowDown size={17} strokeWidth={2.4} />
+                        </ReorderButton>
+                      </span>
+                    )
+                  }
+                />
+              )
+            })}
+          </List>
+        )}
       </div>
 
       <NameSheet
@@ -98,7 +115,7 @@ function ReorderButton({ label, disabled, onClick, children }: { label: string; 
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="grid w-10 flex-1 place-items-center glass rounded-2xl text-zinc-500 disabled:opacity-30"
+      className="fill grid size-9 place-items-center rounded-full text-accent transition-[transform,background-color] duration-150 active:scale-[0.94] active:bg-fill-2 disabled:text-label-3"
     >
       {children}
     </button>

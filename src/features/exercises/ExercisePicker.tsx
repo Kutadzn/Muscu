@@ -66,7 +66,7 @@ export function ExercisePicker({ open, onClose, onPick }: ExercisePickerProps) {
     <BottomSheet open={open} onClose={close} title="Ajouter un exercice" tall>
       <div className="sticky top-0 z-10 -mx-5 bg-[var(--lg-fill-strong)] px-5 pb-3 backdrop-blur-xl">
         <div className="relative">
-          <Search size={20} className="absolute top-3.5 left-4 text-zinc-400" />
+          <Search size={20} className="absolute top-3.5 left-4 text-label-3" />
           <input
             className={`${input} pl-12`}
             placeholder="Rechercher…"
@@ -90,7 +90,7 @@ export function ExercisePicker({ open, onClose, onPick }: ExercisePickerProps) {
 
       {grouped.map((section) => (
         <section key={section.group} className="mb-4">
-          <h3 className="mb-1 flex items-center gap-2 text-sm font-black uppercase" style={{ color: MUSCLE_GROUP_INFO[section.group].color }}>
+          <h3 className="mb-1 flex items-center gap-2 text-subhead font-bold uppercase" style={{ color: MUSCLE_GROUP_INFO[section.group].color }}>
             <MuscleDot group={section.group} />
             {MUSCLE_GROUP_INFO[section.group].label}
           </h3>
@@ -100,7 +100,7 @@ export function ExercisePicker({ open, onClose, onPick }: ExercisePickerProps) {
                 <button
                   type="button"
                   onClick={() => pick(e.id)}
-                  className="flex h-13 w-full items-center rounded-xl px-2 text-left text-lg font-semibold active:bg-white/50 dark:active:bg-white/10"
+                  className="flex h-13 w-full items-center rounded-xl px-2 text-left text-headline font-semibold active:bg-fill"
                 >
                   {e.name}
                 </button>
@@ -110,12 +110,12 @@ export function ExercisePicker({ open, onClose, onPick }: ExercisePickerProps) {
         </section>
       ))}
 
-      {grouped.length === 0 && <p className="py-6 text-center text-zinc-500">Aucun exercice trouvé.</p>}
+      {grouped.length === 0 && <p className="py-6 text-center text-label-2">Aucun exercice trouvé.</p>}
 
       <button
         type="button"
         onClick={() => setCreating(true)}
-        className="mt-2 flex h-14 items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-zinc-300 font-bold text-zinc-500 dark:border-zinc-700"
+        className="mt-2 flex h-14 items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-zinc-300 font-bold text-label-2 dark:border-zinc-700"
       >
         <Plus size={20} /> Créer un exercice{query.trim() && ` « ${query.trim()} »`}
       </button>
@@ -128,7 +128,7 @@ function FilterChip({ label, color, active, onClick }: { label: string; color: s
     <button
       type="button"
       onClick={onClick}
-      className="h-9 shrink-0 rounded-full px-4 text-sm font-bold transition"
+      className="h-9 shrink-0 rounded-full px-4 text-subhead font-bold transition"
       style={{ backgroundColor: active ? color : withAlpha(color, 0.12), color: active ? 'white' : color }}
     >
       {label}

@@ -52,23 +52,23 @@ export function ExerciseLibraryPage() {
           if (items.length === 0) return null
           const { label } = MUSCLE_GROUP_INFO[group]
           return (
-            <section key={group} className="overflow-hidden glass rounded-3xl">
-              <h2 className="flex items-center gap-3 px-4 pt-3 pb-1 font-black">
+            <section key={group} className="overflow-hidden surface rounded-[22px]">
+              <h2 className="flex items-center gap-3 px-4 pt-3 pb-1 font-bold">
                 <MuscleTile group={group} size={32} />
                 {label}
-                <span className="ml-auto text-sm font-semibold text-zinc-500">{items.length}</span>
+                <span className="ml-auto text-subhead font-semibold text-label-2">{items.length}</span>
               </h2>
-              <ul className="divide-y divide-black/5 dark:divide-white/5">
+              <ul className="divide-y divide-separator">
                 {items.map((e) => (
                   <li key={e.id}>
                     <button
                       type="button"
                       onClick={() => setEditing(e)}
-                      className="lg-press flex min-h-13 w-full items-center gap-2 px-4 py-2 text-left"
+                      className="press flex min-h-13 w-full items-center gap-2 px-4 py-2 text-left"
                     >
                       <span className="flex-1 font-semibold">{e.name}</span>
-                      {e.kind !== 'weighted' && <span className="text-xs text-zinc-400">{EXERCISE_KIND_LABEL[e.kind]}</span>}
-                      {e.isCustom && <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-bold text-accent-ink">perso</span>}
+                      {e.kind !== 'weighted' && <span className="text-footnote text-label-3">{EXERCISE_KIND_LABEL[e.kind]}</span>}
+                      {e.isCustom && <span className="rounded-full bg-accent/10 px-2 py-0.5 text-footnote font-bold text-accent-ink">perso</span>}
                       <ChevronRight size={18} className="text-zinc-300" />
                     </button>
                   </li>
@@ -80,7 +80,7 @@ export function ExerciseLibraryPage() {
 
         {archived.length > 0 && (
           <details className={card}>
-            <summary className="cursor-pointer font-bold text-zinc-500">Exercices archivés ({archived.length})</summary>
+            <summary className="cursor-pointer font-bold text-label-2">Exercices archivés ({archived.length})</summary>
             <ul className="mt-2 flex flex-col gap-1">
               {archived.map((e) => (
                 <li key={e.id} className="flex items-center gap-2">
@@ -114,7 +114,7 @@ export function ExerciseLibraryPage() {
               }}
             />
             {editing !== 'new' && (
-              <Button variant="ghost" block className="mt-3 text-rose-500!" onClick={() => void remove(editing)}>
+              <Button variant="ghost" block className="mt-3 text-danger" onClick={() => void remove(editing)}>
                 Supprimer cet exercice
               </Button>
             )}

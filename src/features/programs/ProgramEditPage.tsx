@@ -1,7 +1,10 @@
 import { ArrowDown, ArrowUp, Copy, ListPlus, Pencil, Play, Plus, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import { LiquidGlass } from '../../components/liquid/LiquidGlass'
 import { MuscleTile } from '../../components/MuscleChip'
+import { List, ListRow } from '../../components/ui/List'
+import { sectionTitle } from '../../components/ui/styles'
 import { MUSCLE_GROUP_INFO } from '../../domain/muscleGroups'
 import { NameSheet } from '../../components/NameSheet'
 import { Button } from '../../components/ui/Button'
@@ -71,18 +74,20 @@ export function ProgramEditPage() {
         back
         backTo="/programmes"
         actions={
-          <button
-            type="button"
-            aria-label="Renommer"
-            onClick={() => setRenaming(true)}
-            className="grid size-10 place-items-center rounded-full active:bg-white/50 dark:active:bg-white/10"
-          >
-            <Pencil size={20} />
-          </button>
+          <LiquidGlass radius="pill" bezel={12} strength={18} className="size-11">
+            <button type="button" aria-label="Renommer" onClick={() => setRenaming(true)} className="grid size-full place-items-center rounded-full text-accent">
+              <Pencil size={19} aria-hidden />
+            </button>
+          </LiquidGlass>
         }
       />
 
-      <div className="flex flex-col gap-3 px-3 pb-6">
+      <div className="flex flex-col gap-4 px-4">
+        <Button size="xl" block disabled={program.items.length === 0} onClick={() => void launch()}>
+          <Play size={18} fill="currentColor" aria-hidden /> Lancer la séance
+        </Button>
+
+        <h2 className={`${sectionTitle} mt-4 mb-0`}>Exercices</h2>
         {program.items.length === 0 && (
           <EmptyState icon={ListPlus} title="Programme vide">
             Ajoute les exercices de cette séance type.
@@ -93,19 +98,17 @@ export function ProgramEditPage() {
           const ex = byId.get(item.exerciseId)
           const repsLabel = ex?.kind === 'timed' ? 'Secondes' : 'Reps'
           return (
-            <article key={item.uid} className="overflow-hidden glass rounded-3xl">
-              <div className="p-3">
-                <div className="flex items-start gap-2">
-                  {ex && <MuscleTile group={ex.muscleGroup} />}
-                  <div className="min-w-0 flex-1 px-1">
-                    <p className="text-lg leading-tight font-black">{ex?.name ?? 'Exercice supprimé'}</p>
-                    <div className="mt-1 flex items-center gap-2">
-                      {ex && <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">{MUSCLE_GROUP_INFO[ex.muscleGroup].label}</span>}
-                      <span className="tabular text-sm font-bold text-zinc-500">
-                        {item.sets} × {item.repMin}
-                        {item.repMax !== item.repMin && `-${item.repMax}`}
-                      </span>
-                    </div>
+            <article key={item.uid} className="surface overflow-hidden rounded-[22px]">
+              <div className="p-4 pb-2">
+                <div className="flex items-center gap-3">
+                  {ex && <MuscleTile group={ex.muscleGroup} size={36} />}
+                  <div className="min-w-0 flex-1">
+                    <p className="line-clamp-2 text-headline leading-tight">{ex?.name ?? 'Exercice supprimé'}</p>
+                    <p className="tabular text-footnote text-label-2">
+                      {ex && `${MUSCLE_GROUP_INFO[ex.muscleGroup].label} · `}
+                      {item.sets} × {item.repMin}
+                      {item.repMax !== item.repMin && `–${item.repMax}`}
+                    </p>
                   </div>
                   <IconButton label="Monter" disabled={i === 0} onClick={() => save(moveItem(program.items, i, -1))}>
                     <ArrowUp size={18} />
@@ -118,7 +121,7 @@ export function ProgramEditPage() {
                   </IconButton>
                 </div>
 
-                <div className="mt-3 flex flex-col gap-2">
+                <div className="mt-3 flex flex-col">
                   <Field label="Séries">
                     <Stepper compact label="Nombre de séries" value={item.sets} step={1} min={1} normalize={roundInt} onChange={(sets) => patchItem(item.uid, { sets })} />
                   </Field>
@@ -133,7 +136,7 @@ export function ProgramEditPage() {
                       // Si le minimum dépasse le maximum, on pousse le maximum avec lui.
                       onChange={(repMin) => patchItem(item.uid, { repMin, repMax: Math.max(repMin, item.repMax) })}
                     />
-                    <span className="px-1 text-sm font-bold text-zinc-400">à</span>
+                    <span className="px-0.5 text-subhead text-label-3">à</span>
                     <Stepper
                       compact
                       label={`${repsLabel} maximum`}
@@ -151,28 +154,24 @@ export function ProgramEditPage() {
         })}
 
         <Button variant="secondary" size="lg" block onClick={() => setPickerOpen(true)}>
-          <Plus size={22} /> Ajouter un exercice
+          <Plus size={20} strokeWidth={2.6} aria-hidden /> Ajouter un exercice
         </Button>
 
-        <Button size="xl" block disabled={program.items.length === 0} onClick={() => void launch()}>
-          <Play size={24} fill="currentColor" /> Lancer la séance
-        </Button>
-
-        <div className="mt-2 flex gap-3">
-          <Button
-            variant="ghost"
-            className="flex-1"
+        <List className="mt-6" inset={52}>
+          <ListRow
             onClick={async () => {
               const copyId = await duplicateProgram(id)
               if (copyId !== undefined) navigate(`/programmes/${copyId}`)
             }}
-          >
-            <Copy size={18} /> Dupliquer
-          </Button>
-          <Button variant="ghost" className="flex-1 text-rose-500!" onClick={() => void remove()}>
-            <Trash2 size={18} /> Supprimer
-          </Button>
-        </div>
+            leading={<Copy size={20} className="text-accent" aria-hidden />}
+            title={<span className="text-accent">Dupliquer le programme</span>}
+          />
+          <ListRow
+            onClick={() => void remove()}
+            leading={<Trash2 size={20} className="text-danger" aria-hidden />}
+            title={<span className="text-danger">Supprimer le programme</span>}
+          />
+        </List>
       </div>
 
       <ExercisePicker
@@ -205,8 +204,8 @@ export function ProgramEditPage() {
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-center gap-2 glass-inset rounded-2xl py-1 pr-1 pl-3">
-      <span className="w-16 shrink-0 text-sm font-bold text-zinc-500">{label}</span>
+    <div className="flex items-center gap-2 border-t-[0.5px] border-separator py-2">
+      <span className="w-14 shrink-0 text-subhead text-label-2">{label}</span>
       {children}
     </div>
   )
@@ -231,8 +230,8 @@ function IconButton({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className={`grid size-10 shrink-0 place-items-center rounded-full disabled:opacity-25 ${
-        danger ? 'text-rose-500 active:bg-rose-500/10' : 'text-zinc-500 active:bg-white/50 dark:active:bg-white/10'
+      className={`grid size-9 shrink-0 place-items-center rounded-full transition-[transform,background-color] duration-150 active:scale-[0.94] disabled:opacity-30 ${
+        danger ? 'bg-danger/12 text-danger' : 'fill text-accent'
       }`}
     >
       {children}

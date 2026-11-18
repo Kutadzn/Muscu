@@ -1,11 +1,10 @@
-import { Trophy } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
-import { Link, useParams } from 'react-router'
-import { MuscleChip } from '../../components/MuscleChip'
+import { useParams } from 'react-router'
+import { List, ListRow, Section } from '../../components/ui/List'
 import { TrendChart, type TrendPoint } from '../../components/TrendChart'
 import { PageHeader } from '../../components/ui/PageHeader'
-import { card } from '../../components/ui/styles'
+import { sectionTitle } from '../../components/ui/styles'
 import { sessionsWithExercises } from '../../data/sessionsRepo'
 import { summarizeSets } from '../../domain/calc/lastPerformance'
 import { computeRecords, RECORD_TYPES_BY_KIND, setsOfExercise, type RecordType } from '../../domain/calc/records'
@@ -62,26 +61,25 @@ export function ExerciseProgressPage() {
 
   return (
     <>
-      <PageHeader title={exercise.name} subtitle={<MuscleChip group={exercise.muscleGroup} />} back backTo="/progres" />
-      <div className="flex flex-col gap-4 px-4 pb-6">
-        <section>
-          <h2 className="mb-2 flex items-center gap-2 px-1 text-sm font-black tracking-wide text-zinc-500 uppercase">
-            <Trophy size={16} className="text-gold" /> Mes records
-          </h2>
-          <div className="grid grid-cols-3 gap-2">
-            {RECORD_TYPES_BY_KIND[kind].map((type) => {
+      <PageHeader title={exercise.name} subtitle={MUSCLE_GROUP_INFO[exercise.muscleGroup].label} back backTo="/progres" />
+      <div className="flex flex-col gap-4 px-4">
+        <Section title="Records">
+          <dl className="surface grid grid-flow-col auto-cols-fr overflow-hidden rounded-[22px]">
+            {RECORD_TYPES_BY_KIND[kind].map((type, i) => {
               const value = records[type]
               return (
-                <div key={type} className="glass rounded-2xl px-2 py-3 text-center ring-1 ring-gold/50">
-                  <p className="tabular text-lg leading-tight font-black">
+                <div key={type} className={`px-3 py-4 text-center ${i > 0 ? 'border-l-[0.5px] border-separator' : ''}`}>
+                  <dd className="tabular font-rounded text-title-3 text-gold">
                     {value === null ? '—' : formatRecordValue(type, kind, value)}
-                  </p>
-                  <p className="mt-1 text-[11px] leading-tight font-semibold text-zinc-500">{recordLabel(type, kind)}</p>
+                  </dd>
+                  <dt className="mt-1 text-caption text-label-2">{recordLabel(type, kind)}</dt>
                 </div>
               )
             })}
-          </div>
-        </section>
+          </dl>
+        </Section>
+
+        <h2 className={`${sectionTitle} mt-4 mb-0`}>Évolution</h2>
 
         {CHARTS_BY_KIND[kind].map(({ type, title }) => {
           const data = series(timeline, type)
@@ -91,19 +89,18 @@ export function ExerciseProgressPage() {
         })}
 
         {/* Vue « tableau » des dernières séances : les données des courbes, en clair */}
-        <section className={card}>
-          <h3 className="mb-2 font-black">Dernières séances</h3>
-          <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
+        <Section title="Dernières séances" className="mt-4">
+          <List>
             {recent.map((s) => (
-              <li key={s.id}>
-                <Link to={`/historique/${s.id}`} className="flex items-center gap-3 py-2.5">
-                  <span className="w-16 shrink-0 text-sm text-zinc-500">{formatDateShort(s.startedAt)}</span>
-                  <span className="tabular flex-1 font-semibold">{summarizeSets(setsOfExercise(s, exerciseId), kind)}</span>
-                </Link>
-              </li>
+              <ListRow
+                key={s.id}
+                to={`/historique/${s.id}`}
+                title={<span className="tabular">{summarizeSets(setsOfExercise(s, exerciseId), kind)}</span>}
+                subtitle={formatDateShort(s.startedAt)}
+              />
             ))}
-          </ul>
-        </section>
+          </List>
+        </Section>
       </div>
     </>
   )

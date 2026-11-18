@@ -73,7 +73,7 @@ export function SessionDetailPage() {
               type="button"
               aria-label="Modifier la séance"
               onClick={() => setEditing(true)}
-              className="grid size-10 place-items-center rounded-full active:bg-white/50 dark:active:bg-white/10"
+              className="grid size-10 place-items-center rounded-full active:bg-fill"
             >
               <Pencil size={20} />
             </button>
@@ -98,11 +98,11 @@ export function SessionDetailPage() {
             {session.exercises.map((e) => (
               <ExerciseSummary key={e.uid} exercise={byId.get(e.exerciseId)} sets={e.sets} />
             ))}
-            {session.note && <p className={`${card} whitespace-pre-wrap text-zinc-600 dark:text-zinc-300`}>{session.note}</p>}
+            {session.note && <p className={`${card} whitespace-pre-wrap text-label-2`}>{session.note}</p>}
           </>
         )}
 
-        <Button variant="ghost" block className="text-rose-500!" onClick={() => void remove()}>
+        <Button variant="ghost" block className="text-danger" onClick={() => void remove()}>
           <Trash2 size={18} /> Supprimer la séance
         </Button>
       </div>
@@ -117,19 +117,19 @@ function ExerciseSummary({ exercise, sets }: { exercise: Exercise | undefined; s
   const kind = exercise?.kind ?? 'weighted'
   const labels = setLabels(sets)
   return (
-    <article className="overflow-hidden glass rounded-3xl">
+    <article className="overflow-hidden surface rounded-[22px]">
       <div className="p-4">
         <div className="flex items-center gap-3">
           {exercise && <MuscleTile group={exercise.muscleGroup} />}
           <div className="min-w-0">
-            <h3 className="text-lg leading-tight font-black">{exercise?.name ?? 'Exercice supprimé'}</h3>
-            <p className="text-sm text-zinc-500">{summarizeSets(sets, kind)}</p>
+            <h3 className="text-headline leading-tight font-bold">{exercise?.name ?? 'Exercice supprimé'}</h3>
+            <p className="text-subhead text-label-2">{summarizeSets(sets, kind)}</p>
           </div>
         </div>
         <ol className="mt-2 flex flex-col gap-1">
           {sets.map((s, i) => (
             <li key={i} className="tabular flex items-center gap-3">
-              <span className={`w-6 text-center font-black ${s.warmup ? 'text-amber-500' : 'text-zinc-400'}`}>
+              <span className={`w-6 text-center font-bold ${s.warmup ? 'text-gold' : 'text-label-3'}`}>
                 {labels[i]}
               </span>
               <span className="font-semibold">{formatSet(s, kind)}</span>

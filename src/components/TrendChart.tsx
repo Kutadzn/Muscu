@@ -1,3 +1,4 @@
+import { TrendingDown, TrendingUp } from 'lucide-react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { formatDateLong, formatDateShort } from '../domain/format'
 import { card } from './ui/styles'
@@ -28,14 +29,20 @@ export function TrendChart({ title, data, color, format }: TrendChartProps) {
 
   return (
     <section className={card}>
-      <header className="mb-2 flex items-baseline justify-between gap-2">
-        <h3 className="font-black">{title}</h3>
+      <header className="mb-3">
+        <h3 className="text-footnote text-label-2">{title}</h3>
         {last && (
-          <p className="tabular text-right">
-            <span className="text-xl font-black">{format(last.value)}</span>
+          <p className="tabular mt-0.5 flex items-baseline gap-2">
+            <span className="font-rounded text-title-1">{format(last.value)}</span>
             {delta !== null && delta !== 0 && (
-              <span className={`ml-1.5 text-sm font-bold ${delta > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-500'}`}>
-                {delta > 0 ? '▲' : '▼'} {format(Math.abs(delta))}
+              <span
+                className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-footnote font-semibold ${
+                  delta > 0 ? 'bg-success/12 text-success' : 'fill text-label-2'
+                }`}
+              >
+                {delta > 0 ? <TrendingUp size={13} strokeWidth={2.6} aria-hidden /> : <TrendingDown size={13} strokeWidth={2.6} aria-hidden />}
+                {format(Math.abs(delta))}
+                <span className="sr-only">{delta > 0 ? 'de plus qu’au début' : 'de moins qu’au début'}</span>
               </span>
             )}
           </p>
@@ -43,10 +50,10 @@ export function TrendChart({ title, data, color, format }: TrendChartProps) {
       </header>
 
       {data.length < 2 ? (
-        <p className="py-8 text-center text-sm text-zinc-500">Il faut au moins deux séances pour tracer une courbe.</p>
+        <p className="py-8 text-center text-subhead text-label-2">Il faut au moins deux séances pour tracer une courbe.</p>
       ) : (
-        // `text-zinc-400` + fill="currentColor" : axes lisibles en thème clair comme sombre
-        <div className="h-52 text-zinc-400 dark:text-zinc-500">
+        // `text-label-3` + fill="currentColor" : axes lisibles en thème clair comme sombre
+        <div className="h-52 text-label-3">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={[...data]} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
               <CartesianGrid stroke="currentColor" strokeOpacity={0.2} vertical={false} />
@@ -78,8 +85,8 @@ export function TrendChart({ title, data, color, format }: TrendChartProps) {
                   if (!active || !point) return null
                   return (
                     <div className="glass-strong rounded-xl px-3 py-2">
-                      <p className="text-xs opacity-70">{formatDateLong(point.date)}</p>
-                      <p className="tabular font-black">{format(point.value)}</p>
+                      <p className="text-footnote opacity-70">{formatDateLong(point.date)}</p>
+                      <p className="tabular font-bold">{format(point.value)}</p>
                     </div>
                   )
                 }}

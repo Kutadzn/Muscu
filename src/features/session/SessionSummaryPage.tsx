@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router'
-import { MuscleDot } from '../../components/MuscleChip'
+import { MuscleTile } from '../../components/MuscleChip'
+import { List, ListRow, Section } from '../../components/ui/List'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { card } from '../../components/ui/styles'
 import { summarizeSets } from '../../domain/calc/lastPerformance'
@@ -22,37 +23,43 @@ export function SessionSummaryPage() {
   return (
     <>
       <PageHeader title="Séance terminée" subtitle={`${session.programName ?? 'Séance libre'} · ${formatDateLong(session.startedAt)}`} />
-      <div className="flex flex-col gap-4 px-4 pb-6">
+      <div className="flex flex-col gap-8 px-4">
         <SessionStats session={session} kinds={kinds} records={records} />
         <RecordList records={records} byId={byId} />
 
-        <section className={card}>
-          <h2 className="mb-2 text-lg font-black">Exercices</h2>
-          <ul className="flex flex-col gap-2">
+        <Section title="Exercices">
+          <List inset={64}>
             {session.exercises.map((e) => {
               const ex = byId.get(e.exerciseId)
               return (
-                <li key={e.uid} className="flex items-center gap-2">
-                  {ex && <MuscleDot group={ex.muscleGroup} />}
-                  <span className="flex-1 font-semibold">{ex?.name ?? 'Exercice supprimé'}</span>
-                  <span className="tabular text-sm text-zinc-500">{summarizeSets(e.sets, ex?.kind ?? 'weighted')}</span>
-                </li>
+                <ListRow
+                  key={e.uid}
+                  leading={ex ? <MuscleTile group={ex.muscleGroup} size={36} /> : undefined}
+                  title={ex?.name ?? 'Exercice supprimé'}
+                  subtitle={<span className="tabular">{summarizeSets(e.sets, ex?.kind ?? 'weighted')}</span>}
+                />
               )
             })}
-          </ul>
-        </section>
+          </List>
+        </Section>
 
-        {session.note && <p className={`${card} whitespace-pre-wrap text-zinc-600 dark:text-zinc-300`}>{session.note}</p>}
+        {session.note && (
+          <Section title="Note">
+            <p className={`${card} whitespace-pre-wrap text-body`}>{session.note}</p>
+          </Section>
+        )}
 
-        <Link
-          to="/"
-          className="flex h-14 items-center justify-center rounded-2xl bg-accent text-lg font-semibold text-white"
-        >
-          Retour à l'accueil
-        </Link>
-        <Link to={`/historique/${session.id}`} className="py-2 text-center font-semibold text-accent-ink">
-          Voir dans l'historique
-        </Link>
+        <div className="flex flex-col items-center gap-2">
+          <Link
+            to="/"
+            className="tinted flex h-14 w-full items-center justify-center rounded-full bg-accent text-headline text-white transition-transform duration-150 active:scale-[0.97]"
+          >
+            Terminé
+          </Link>
+          <Link to={`/historique/${session.id}`} className="flex h-11 items-center px-4 text-headline text-accent active:opacity-50">
+            Voir dans l'historique
+          </Link>
+        </div>
       </div>
     </>
   )

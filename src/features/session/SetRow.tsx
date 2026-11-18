@@ -22,16 +22,16 @@ export function SetRow({ label, set, kind, onChange, onToggleDone }: SetRowProps
   const showWeight = kind !== 'timed'
   return (
     <div
-      className={`flex items-center gap-2 rounded-2xl py-1 pr-1 transition-colors ${
-        set.done ? 'bg-accent/15' : ''
+      className={`flex items-center gap-2 rounded-[14px] py-1 pr-1 transition-colors duration-200 ${
+        set.done ? 'bg-success/12' : ''
       }`}
     >
       <button
         type="button"
         onClick={() => onChange({ warmup: !set.warmup })}
         aria-label={set.warmup ? 'Série d’échauffement (taper pour en faire une série de travail)' : 'Marquer comme échauffement'}
-        className={`grid h-12 w-8 shrink-0 place-items-center rounded-lg text-lg font-black ${
-          set.warmup ? 'bg-amber-400/20 text-amber-500' : 'text-zinc-400'
+        className={`tabular grid h-11 w-8 shrink-0 place-items-center rounded-[10px] font-rounded text-headline ${
+          set.warmup ? 'bg-gold/15 text-gold' : set.done ? 'text-success' : 'text-label-3'
         }`}
       >
         {label}
@@ -61,13 +61,11 @@ export function SetRow({ label, set, kind, onChange, onToggleDone }: SetRowProps
         onClick={onToggleDone}
         aria-label={set.done ? 'Annuler la validation' : 'Valider la série'}
         aria-pressed={set.done}
-        className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl transition active:scale-[0.96] ${
-          set.done
-            ? 'glass-tint bg-accent/90 text-white'
-            : 'glass-inset text-zinc-400 dark:text-zinc-500'
+        className={`grid h-11 w-11 shrink-0 place-items-center rounded-full transition-[transform,background-color,color] duration-150 active:scale-[0.94] ${
+          set.done ? 'bg-success text-white' : 'fill text-label-3 active:bg-fill-2'
         }`}
       >
-        <Check size={28} strokeWidth={3.5} />
+        <Check size={24} strokeWidth={3.2} aria-hidden />
       </button>
     </div>
   )

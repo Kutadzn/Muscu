@@ -1,13 +1,13 @@
-import { CalendarDays, Flame, Play, Zap } from 'lucide-react'
-import { useMemo, type ReactNode } from 'react'
-import { Link } from 'react-router'
-import { MuscleDot } from '../../components/MuscleChip'
+import { Play, Plus } from 'lucide-react'
+import { useMemo } from 'react'
+import { ProgramGlyph } from '../../components/ProgramGlyph'
 import { Button } from '../../components/ui/Button'
+import { List, ListRow, Section } from '../../components/ui/List'
 import { PageHeader } from '../../components/ui/PageHeader'
-import { card } from '../../components/ui/styles'
+import { SkeletonList } from '../../components/ui/Skeleton'
 import { startSession } from '../../data/sessionsRepo'
 import { countInMonth, weekStreak } from '../../domain/calc/streak'
-import { formatRelativeDay, plural } from '../../domain/format'
+import { formatDateLong, formatRelativeDay, plural } from '../../domain/format'
 import type { MuscleGroup, Program } from '../../domain/types'
 import { useDoneSessions, useExerciseMaps, usePrograms } from '../../hooks/useData'
 import { useNow } from '../../hooks/useNow'
@@ -44,73 +44,69 @@ export function SessionStart() {
 
   return (
     <>
-      <PageHeader title="Séance" />
-      <div className="flex flex-col gap-5 px-4 pb-6">
+      <PageHeader title="Séance" subtitle={<span className="first-letter:uppercase">{formatDateLong(nowTs, nowTs)}</span>} />
+      <div className="flex flex-col gap-8 px-4">
         <BackupReminder />
 
-        <div className="grid grid-cols-2 gap-3">
-          <StatTile icon={<Flame className="text-zinc-500 dark:text-zinc-400" />} value={stats.streak} label={stats.streak > 1 ? 'semaines d’affilée' : 'semaine d’affilée'} />
-          <StatTile icon={<CalendarDays className="text-zinc-500 dark:text-zinc-400" />} value={stats.thisMonth} label={stats.thisMonth > 1 ? 'séances ce mois' : 'séance ce mois'} />
+        {/* Régularité : deux chiffres côte à côte dans une même surface */}
+        <div className="surface grid grid-cols-2 rounded-[22px]">
+          <Figure value={stats.streak} label={stats.streak > 1 ? 'semaines d’affilée' : 'semaine d’affilée'} />
+          <Figure value={stats.thisMonth} label={stats.thisMonth > 1 ? 'séances ce mois-ci' : 'séance ce mois-ci'} divider />
         </div>
 
         <Button size="xl" block onClick={() => void startSession()}>
-          <Zap size={26} /> Séance libre
+          Commencer une séance libre
         </Button>
 
-        <section>
-          <h2 className="mb-2 px-1 text-sm font-black tracking-wide text-zinc-500 uppercase">Depuis un programme</h2>
-          {programs?.length === 0 && (
-            <Link to="/programmes" className={`${card} block text-center text-zinc-500`}>
-              Aucun programme pour l'instant.
-              <br />
-              <span className="font-bold text-accent-ink">Créer mon premier programme →</span>
-            </Link>
-          )}
-          <ul className="flex flex-col gap-3">
-            {programs?.map((p) => {
-              const last = lastByProgram.get(p.id)
-              return (
-                <li key={p.id}>
-                  <button
-                    type="button"
-                    onClick={() => void startSession(p)}
-                    disabled={p.items.length === 0}
-                    className={`${card} flex w-full items-center gap-3 text-left transition active:scale-[0.98] disabled:opacity-50`}
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-lg font-black">{p.name}</p>
-                      <p className="mt-0.5 flex items-center gap-1.5 text-sm text-zinc-500">
-                        {groupsOf(p).map((g) => (
-                          <MuscleDot key={g} group={g} />
-                        ))}
-                        <span className="ml-0.5">
-                          {plural(p.items.length, 'exercice')}
-                          {last !== undefined && ` · ${formatRelativeDay(last)}`}
+        <Section title="Programmes" footer={programs && programs.length > 0 ? 'Touche un programme pour lancer la séance.' : undefined}>
+          {programs === undefined ? (
+            <SkeletonList rows={2} />
+          ) : (
+            <List inset={programs.length > 0 ? 64 : 16}>
+              {programs.length === 0 && (
+                <ListRow
+                  to="/programmes"
+                  leading={<Plus size={20} className="text-accent" aria-hidden />}
+                  title={<span className="text-accent">Créer mon premier programme</span>}
+                />
+              )}
+              {programs.map((p) => {
+                const last = lastByProgram.get(p.id)
+                return (
+                  <ListRow
+                    key={p.id}
+                    onClick={p.items.length > 0 ? () => void startSession(p) : undefined}
+                    leading={<ProgramGlyph groups={groupsOf(p)} />}
+                    title={<span className="font-semibold">{p.name}</span>}
+                    subtitle={
+                      p.items.length === 0
+                        ? 'Programme vide'
+                        : `${plural(p.items.length, 'exercice')}${last !== undefined ? ` · ${formatRelativeDay(last, nowTs)}` : ''}`
+                    }
+                    trailing={
+                      p.items.length > 0 && (
+                        <span className="grid size-9 place-items-center rounded-full bg-accent text-white" aria-hidden>
+                          <Play size={15} fill="currentColor" className="ml-0.5" />
                         </span>
-                      </p>
-                    </div>
-                    <span className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-white">
-                      <Play size={22} fill="currentColor" />
-                    </span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        </section>
+                      )
+                    }
+                  />
+                )
+              })}
+            </List>
+          )}
+        </Section>
       </div>
     </>
   )
 }
 
-function StatTile({ icon, value, label }: { icon: ReactNode; value: number; label: string }) {
+/** Un grand chiffre arrondi et son libellé. */
+function Figure({ value, label, divider = false }: { value: number; label: string; divider?: boolean }) {
   return (
-    <div className={`${card} flex items-center gap-3`}>
-      {icon}
-      <div>
-        <p className="tabular text-3xl leading-none font-black">{value}</p>
-        <p className="text-xs font-semibold text-zinc-500">{label}</p>
-      </div>
+    <div className={`px-5 py-4 ${divider ? 'border-l-[0.5px] border-separator' : ''}`}>
+      <p className="tabular font-rounded text-title-1 leading-none">{value}</p>
+      <p className="mt-1.5 text-footnote text-label-2">{label}</p>
     </div>
   )
 }

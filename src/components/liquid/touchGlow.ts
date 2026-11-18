@@ -5,7 +5,7 @@
  * la plus proche sous le doigt et on lui donne la position du doigt dans deux variables
  * CSS (--px, --py). Le CSS (`::after` dans index.css) dessine la lueur à cet endroit.
  */
-const GLASS_SELECTOR = '.glass, .glass-strong, .glass-inset, .glass-tint, .lg-press'
+const GLASS_SELECTOR = '.glass-thin, .glass-floating, .tinted'
 
 export function installTouchGlow(): void {
   document.addEventListener(

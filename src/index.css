@@ -1,23 +1,78 @@
 @import "tailwindcss";
 
 /*
- * Tailwind v4 : la config se fait en CSS. Les variables de @theme
- * deviennent des classes utilitaires (ex. --color-accent → bg-accent).
- * Le variant `dark:` suit par défaut le réglage du téléphone
- * (prefers-color-scheme), c'est exactement ce qu'on veut.
+ * Design system Muscu — voir DESIGN.md pour les règles d'usage.
+ *
+ * Tailwind v4 : la config se fait en CSS. Les variables de @theme deviennent des classes
+ * utilitaires (--color-accent → bg-accent, --text-headline → text-headline…).
+ * `@theme inline` : la classe pointe vers la variable CSS (var(--label)) au lieu de copier
+ * sa valeur, ce qui permet de la redéfinir pour le thème sombre plus bas.
  */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fill: var(--fill);
+  --color-fill-2: var(--fill-2);
+  --color-separator: var(--separator);
+  --color-label: var(--label);
+  --color-label-2: var(--label-2);
+  --color-label-3: var(--label-3);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-ink: var(--accent);
+  --color-success: var(--success);
+  --color-gold: var(--gold);
+  --color-danger: var(--danger);
+}
+
 @theme {
-  --font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
-  /* Une seule couleur d'accent, un vert sauge sobre ; le vert « validé » est le même. */
-  --color-accent: #557f63;
-  --color-accent-strong: #476b53;
-  --color-success: #557f63;
-  --color-gold: #d99a1e;
-  /* Accent utilisé comme couleur de TEXTE : plus foncé en clair, plus clair en sombre (lisibilité) */
-  --color-accent-ink: #476b53;
+  /* SF Pro sur les appareils Apple (police système), Roboto / Segoe ailleurs */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  /* SF Pro Rounded pour les chiffres (poids, reps, chrono), comme l'app Forme d'Apple */
+  --font-rounded: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+
+  /* Échelle typographique iOS, en rem (suit la taille de texte choisie par l'utilisateur) */
+  --text-large-title: 2.125rem;
+  --text-large-title--line-height: 1.2;
+  --text-large-title--letter-spacing: -0.022em;
+  --text-large-title--font-weight: 700;
+  --text-title-1: 1.75rem;
+  --text-title-1--line-height: 1.2;
+  --text-title-1--letter-spacing: -0.02em;
+  --text-title-1--font-weight: 700;
+  --text-title-2: 1.375rem;
+  --text-title-2--line-height: 1.27;
+  --text-title-2--letter-spacing: -0.016em;
+  --text-title-2--font-weight: 700;
+  --text-title-3: 1.25rem;
+  --text-title-3--line-height: 1.25;
+  --text-title-3--letter-spacing: -0.012em;
+  --text-title-3--font-weight: 600;
+  --text-headline: 1.0625rem;
+  --text-headline--line-height: 1.3;
+  --text-headline--letter-spacing: -0.006em;
+  --text-headline--font-weight: 600;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.3;
+  --text-body--letter-spacing: -0.006em;
+  --text-subhead: 0.9375rem;
+  --text-subhead--line-height: 1.33;
+  --text-footnote: 0.8125rem;
+  --text-footnote--line-height: 1.38;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.33;
+  --text-caption--letter-spacing: 0.01em;
+  --text-caption--font-weight: 500;
+
+  /* Courbes de mouvement */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
   --animate-pop: pop 0.22s cubic-bezier(0.23, 1, 0.32, 1);
   --animate-fade-in: fade-in 0.2s ease-out;
+  --animate-page-in: page-in 0.22s cubic-bezier(0.23, 1, 0.32, 1);
 
   @keyframes pop {
     0% { transform: scale(0.95); opacity: 0; }
@@ -27,16 +82,133 @@
     from { opacity: 0; }
     to { opacity: 1; }
   }
+  /* Changement de page : la nouvelle page monte de 8 px en apparaissant */
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
 }
 
+/* ---------------------------------------------------------------------------
+ * Couleurs (couleurs système d'Apple). Clair par défaut, sombre plus bas.
+ * ------------------------------------------------------------------------- */
+:root {
+  --bg: #f2f2f7;
+  --surface: #ffffff;
+  --surface-2: #f2f2f7;
+  --fill: rgb(120 120 128 / 0.12);
+  --fill-2: rgb(120 120 128 / 0.2);
+  --separator: rgb(60 60 67 / 0.18);
+  --label: #000000;
+  --label-2: rgb(60 60 67 / 0.62);
+  --label-3: rgb(60 60 67 / 0.32);
+  --accent: #007aff;
+  --accent-strong: #0063d1;
+  --success: #34c759;
+  --gold: #ff9500;
+  --danger: #ff3b30;
+
+  /* Surfaces de contenu : ombre courte et douce (en clair seulement, comme iOS) */
+  --surface-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 6px 20px -12px rgb(0 0 0 / 0.1);
+  /* Contenu posé sur un fond d'écran perso : verre « medium » lisible */
+  --surface-glass: rgb(255 255 255 / 0.72);
+
+  /* Liquid Glass */
+  --glass-thin: rgb(255 255 255 / 0.5);
+  --glass-strong: rgb(246 246 248 / 0.8);
+  --glass-floating: rgb(255 255 255 / 0.3);
+  --glass-rim-top: rgb(255 255 255 / 0.95);
+  --glass-rim-bottom: rgb(255 255 255 / 0.35);
+  --glass-rim-side: rgb(255 255 255 / 0.5);
+  --glass-outline: rgb(0 0 0 / 0.07);
+  --glass-glow: rgb(255 255 255 / 0.3);
+  --glass-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.18), 0 2px 6px -2px rgb(0 0 0 / 0.06);
+  --glass-sheen-a: rgb(255 255 255 / 1);
+  --glass-sheen-b: rgb(255 255 255 / 0.7);
+  --glass-touch: rgb(255 255 255 / 0.6);
+  --lg-lens: rgb(120 120 128 / 0.16); /* goutte sous l'onglet actif */
+  --wallpaper-dim: rgb(255 255 255 / 0.42); /* voile sur la photo de fond, pour lire le texte */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Noir pur : salle souvent sombre, écrans OLED (économie de batterie) */
+    --bg: #000000;
+    --surface: #1c1c1e;
+    --surface-2: #2c2c2e;
+    --fill: rgb(120 120 128 / 0.24);
+    --fill-2: rgb(120 120 128 / 0.32);
+    --separator: rgb(84 84 88 / 0.6);
+    --label: #ffffff;
+    --label-2: rgb(235 235 245 / 0.62);
+    --label-3: rgb(235 235 245 / 0.32);
+    --accent: #0a84ff;
+    --accent-strong: #0070e0;
+    --success: #30d158;
+    --gold: #ff9f0a;
+    --danger: #ff453a;
+
+    /* En sombre, la séparation vient de la couleur de la surface, pas de l'ombre */
+    --surface-shadow: none;
+    --surface-glass: rgb(28 28 30 / 0.72);
+
+    --glass-thin: rgb(44 44 46 / 0.55);
+    --glass-strong: rgb(30 30 32 / 0.78);
+    --glass-floating: rgb(40 40 44 / 0.34);
+    --glass-rim-top: rgb(255 255 255 / 0.28);
+    --glass-rim-bottom: rgb(255 255 255 / 0.06);
+    --glass-rim-side: rgb(255 255 255 / 0.12);
+    --glass-outline: rgb(0 0 0 / 0.6);
+    --glass-glow: rgb(255 255 255 / 0.04);
+    --glass-shadow: 0 14px 34px -12px rgb(0 0 0 / 0.8);
+    --glass-sheen-a: rgb(255 255 255 / 0.6);
+    --glass-sheen-b: rgb(255 255 255 / 0.22);
+    --glass-touch: rgb(255 255 255 / 0.14);
+    --lg-lens: rgb(255 255 255 / 0.12);
+    --wallpaper-dim: rgb(0 0 0 / 0.45);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Base
+ * ------------------------------------------------------------------------- */
 html {
-  /* Indique au navigateur que les deux thèmes sont gérés (barres de défilement, champs natifs…) */
   color-scheme: light dark;
   -webkit-tap-highlight-color: transparent;
   /* Pas de grossissement automatique du texte en paysage */
   -webkit-text-size-adjust: 100%;
   /* Pas d'effet élastique ni de « tirer pour rafraîchir » sur la page entière (iOS fait défiler <html>) */
   overscroll-behavior: none;
+  /* Barres de défilement (ordinateur) discrètes, aux couleurs de l'app */
+  scrollbar-color: var(--label-3) transparent;
+  scrollbar-width: thin;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--label);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior: none;
+  /* Le flou de l'en-tête fait toute la largeur d'écran : on évite tout défilement horizontal */
+  overflow-x: clip;
+  caret-color: var(--accent);
+  accent-color: var(--accent);
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+/* Focus clavier visible et cohérent ; jamais au doigt ni à la souris */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+:focus:not(:focus-visible) {
+  outline: none;
 }
 
 /*
@@ -59,254 +231,7 @@ summary {
   -webkit-touch-callout: none;
 }
 
-/* ---------------------------------------------------------------------------
- * « Liquid Glass » (inspiré du matériau d'Apple, iOS 26)
- *
- * Trois ingrédients :
- * 1. Un remplissage presque transparent + `backdrop-filter` (flou léger, couleurs
- *    ravivées) : on voit nettement ce qui passe derrière.
- * 2. Des arêtes qui accrochent la lumière : plusieurs ombres « inset » de 1 px,
- *    plus claires en haut qu'en bas, comme la tranche d'un verre épais éclairé d'en haut.
- *    (Pas de bordure CSS : les ombres suivent mieux les coins arrondis.)
- * 3. La réfraction des bords (le verre « aspire » le fond près de ses bords) :
- *    composant <LiquidGlass>, via un filtre SVG. Voir src/components/liquid/.
- *
- * Toutes les valeurs sont des variables CSS, redéfinies pour le thème sombre.
- * ------------------------------------------------------------------------- */
-:root {
-  --page-bg: #e9e9ee;
-  --light-pool: rgb(255 255 255 / 0.7);
-  --shade-pool: rgb(60 60 80 / 0.12);
-
-  --lg-fill: rgb(255 255 255 / 0.06); /* cartes : quasi transparentes */
-  --lg-fill-strong: rgb(250 250 252 / 0.4); /* panneaux du bas : un peu plus de matière pour lire */
-  --lg-fill-inset: rgb(255 255 255 / 0.14); /* boutons dans une carte */
-  --lg-fill-float: rgb(255 255 255 / 0.18); /* barre d'onglets, boutons flottants */
-  --lg-rim-top: rgb(255 255 255 / 0.95);
-  --lg-rim-bottom: rgb(255 255 255 / 0.4);
-  --lg-rim-side: rgb(255 255 255 / 0.55);
-  --lg-outline: rgb(0 0 0 / 0.06);
-  --lg-glow: rgb(255 255 255 / 0.35);
-  --lg-shadow: 0 8px 28px -10px rgb(30 30 50 / 0.22);
-  --lg-lens: rgb(120 120 130 / 0.16); /* goutte sous l'onglet actif */
-  --lg-sheen-a: rgb(255 255 255 / 1); /* reflet du coin haut-gauche */
-  --lg-sheen-b: rgb(255 255 255 / 0.85); /* reflet du coin bas-droit */
-  --lg-touch: rgb(255 255 255 / 0.65); /* lueur sous le doigt */
-  --lg-blur: 1.5px; /* flou des cartes : presque rien, on voit à travers */
-  --lg-tone: brightness(1.06); /* le verre éclaircit un peu ce qu'il y a derrière */
-  --wallpaper-dim: rgb(255 255 255 / 0.42); /* voile sur la photo de fond, pour lire le texte */
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page-bg: #0f0f12;
-    --light-pool: rgb(255 255 255 / 0.06);
-    --shade-pool: rgb(0 0 0 / 0.4);
-
-    --lg-fill: rgb(255 255 255 / 0.025);
-    --lg-fill-strong: rgb(22 22 26 / 0.45);
-    --lg-fill-inset: rgb(255 255 255 / 0.055);
-    --lg-fill-float: rgb(255 255 255 / 0.06);
-    --lg-rim-top: rgb(255 255 255 / 0.32);
-    --lg-rim-bottom: rgb(255 255 255 / 0.08);
-    --lg-rim-side: rgb(255 255 255 / 0.14);
-    --lg-outline: rgb(0 0 0 / 0.5);
-    --lg-glow: rgb(255 255 255 / 0.04);
-    --lg-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.75);
-    --color-accent-ink: #9cc5a9;
-    --lg-lens: rgb(255 255 255 / 0.12);
-    --lg-sheen-a: rgb(255 255 255 / 0.8);
-    --lg-sheen-b: rgb(255 255 255 / 0.35);
-    --lg-touch: rgb(255 255 255 / 0.16);
-    --lg-tone: brightness(1.12);
-    --wallpaper-dim: rgb(0 0 0 / 0.45);
-  }
-}
-
-/* Les « arêtes lumineuses » partagées par toutes les variantes */
-@utility lg-rims {
-  box-shadow:
-    var(--lg-shadow),
-    0 0 0 0.5px var(--lg-outline),
-    inset 0 1px 0.5px var(--lg-rim-top),
-    inset 0 -1px 0.5px var(--lg-rim-bottom),
-    inset 1px 0 0.5px var(--lg-rim-side),
-    inset -1px 0 0.5px var(--lg-rim-side),
-    inset 0 0 18px var(--lg-glow);
-}
-
-/* Cartes */
-@utility glass {
-  position: relative;
-  background-color: var(--lg-fill);
-  border: none;
-  /* var(--lg-refraction,) : le filtre de réfraction si disponible, sinon rien (virgule = valeur vide) */
-  /* Préfixe d'abord, règle standard ensuite : sinon l'outil de build garde la version préfixée */
-  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(170%) var(--lg-tone);
-  backdrop-filter: blur(var(--lg-blur)) var(--lg-refraction,) saturate(170%) var(--lg-tone);
-  @apply lg-rims;
-}
-
-/* Panneaux avec beaucoup de texte (panneaux du bas, infobulles) : plus opaques */
-@utility glass-strong {
-  position: relative;
-  background-color: var(--lg-fill-strong);
-  border: none;
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) var(--lg-refraction,) saturate(180%);
-  @apply lg-rims;
-}
-
-/* Boutons et champs à l'intérieur d'une carte : arêtes seulement, pas d'ombre portée */
-@utility glass-inset {
-  position: relative;
-  background-color: var(--lg-fill-inset);
-  border: none;
-  box-shadow:
-    0 0 0 0.5px var(--lg-outline),
-    inset 0 1px 0.5px var(--lg-rim-top),
-    inset 0 -1px 0.5px var(--lg-rim-bottom);
-}
-
-/* Verre teinté (boutons principaux) : la couleur vient d'une classe bg-…, on ajoute les arêtes */
-@utility glass-tint {
-  position: relative;
-  backdrop-filter: blur(12px) saturate(180%);
-  -webkit-backdrop-filter: blur(12px) saturate(180%);
-  box-shadow:
-    0 6px 18px -8px rgb(0 0 0 / 0.35),
-    inset 0 1px 0.5px rgb(255 255 255 / 0.5),
-    inset 0 -1px 0.5px rgb(0 0 0 / 0.12),
-    inset 0 0 12px rgb(255 255 255 / 0.12);
-}
-
-/*
- * Reflets spéculaires : un liseré de 1 px, éclatant aux coins haut-gauche et bas-droit
- * et invisible au milieu des côtés, comme la lumière qui glisse sur l'arête d'un verre
- * bombé. Technique : un pseudo-élément avec un fond en dégradé, dont on ne garde que
- * la bordure grâce à deux masques (« tout » moins « la zone de contenu »).
- */
-:is(.glass, .glass-strong, .glass-inset, .glass-tint)::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  pointer-events: none;
-  background: linear-gradient(
-    135deg,
-    var(--lg-sheen-a) 0%,
-    transparent 30%,
-    transparent 70%,
-    var(--lg-sheen-b) 100%
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-}
-
-/*
- * Lueur au toucher : comme le Liquid Glass d'Apple, le verre « s'illumine » là où
- * on appuie. La position du doigt (--px, --py) est fournie par touchGlow.ts.
- * Seulement sur les éléments interactifs (liens, boutons) : sinon une carte
- * s'allumerait aussi quand on appuie sur un bouton qu'elle contient.
- */
-:is(a, button, summary, label):is(.glass, .glass-strong, .glass-inset, .glass-tint)::after,
-.lg-press::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(circle 9rem at var(--px, 50%) var(--py, 50%), var(--lg-touch), transparent 70%);
-  opacity: 0;
-  transition: opacity 0.45s ease-out;
-}
-:is(a, button, summary, label):is(.glass, .glass-strong, .glass-inset, .glass-tint):active::after,
-.lg-press:active::after {
-  opacity: 1;
-  transition-duration: 0.06s;
-}
-
-/* Ligne cliquable à l'intérieur d'une plaque de verre (listes groupées) : lueur au toucher seule */
-@utility lg-press {
-  position: relative;
-}
-
-/*
- * Verre « flottant » (composant <LiquidGlass>) : très transparent. Le flou ci-dessous
- * sert de repli ; sur Chromium, le composant le remplace par flou + réfraction.
- */
-@utility liquid {
-  position: relative;
-  background-color: var(--lg-fill-float);
-  backdrop-filter: blur(10px) saturate(180%) brightness(1.04);
-  -webkit-backdrop-filter: blur(10px) saturate(180%) brightness(1.04);
-  @apply lg-rims;
-}
-
-/* Navigateurs sans backdrop-filter : surfaces opaques pour rester lisibles */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root {
-    --lg-fill: rgb(250 250 252 / 0.94);
-    --lg-fill-strong: rgb(250 250 252 / 0.97);
-    --lg-fill-float: rgb(250 250 252 / 0.92);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --lg-fill: rgb(36 36 42 / 0.95);
-      --lg-fill-strong: rgb(36 36 42 / 0.97);
-      --lg-fill-float: rgb(36 36 42 / 0.92);
-    }
-  }
-}
-
-body {
-  @apply text-zinc-900 antialiased dark:text-zinc-100;
-  background-color: var(--page-bg);
-  /* Empêche le "rebond" de la page entière sur iOS qui gêne la saisie */
-  overscroll-behavior: none;
-  /* Le flou de l'en-tête fait toute la largeur d'écran : on évite tout défilement horizontal */
-  overflow-x: clip;
-}
-
-/*
- * Fond : quelques zones un peu plus claires ou plus sombres (gris uniquement) et un
- * grain très léger, pour que le verre ait de la matière à travers laquelle se lire.
- * Le fond est fixe : il ne défile pas avec la page.
- */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    radial-gradient(30rem 22rem at 20% 8%, var(--light-pool), transparent 70%),
-    radial-gradient(26rem 30rem at 95% 55%, var(--light-pool), transparent 70%),
-    radial-gradient(34rem 26rem at 10% 95%, var(--shade-pool), transparent 70%);
-}
-
-/*
- * Avec une photo de fond, le verre très transparent laisse passer des zones chargées
- * derrière le texte. Une ombre douce autour des lettres (comme la « vibrancy » d'Apple)
- * les détache du fond sans rendre le verre opaque.
- */
-[data-wallpaper] body {
-  text-shadow: 0 0 6px rgb(255 255 255 / 0.7), 0 1px 1px rgb(255 255 255 / 0.5);
-}
-@media (prefers-color-scheme: dark) {
-  [data-wallpaper] body {
-    text-shadow: 0 0 6px rgb(0 0 0 / 0.6), 0 1px 2px rgb(0 0 0 / 0.55);
-  }
-}
-
-/* Chiffres à chasse fixe : les nombres ne "dansent" pas quand ils changent */
+/* Chiffres à chasse fixe : les nombres ne « dansent » pas quand ils changent */
 .tabular {
   font-variant-numeric: tabular-nums;
 }
@@ -319,10 +244,223 @@ body::before {
   padding-top: env(safe-area-inset-top);
 }
 
+/* ---------------------------------------------------------------------------
+ * Surfaces (voir DESIGN.md › Surfaces)
+ * ------------------------------------------------------------------------- */
+
+/* Contenu : opaque, calme, lisible. */
+@utility surface {
+  position: relative;
+  background-color: var(--surface);
+  box-shadow: var(--surface-shadow);
+}
+
+/* Avec une photo de fond, le contenu devient du verre « medium » pour la laisser deviner */
+[data-wallpaper] .surface {
+  background-color: var(--surface-glass);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+}
+
+/* Liste groupée : filet de 0,5 px entre les lignes, décalé de --row-inset (aligné sur le texte) */
+.grouped > li + li {
+  position: relative;
+}
+.grouped > li + li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: var(--row-inset, 16px);
+  border-top: 0.5px solid var(--separator);
+  z-index: 1;
+}
+
+/* Contrôle posé dans une surface (−/+, champs, puces) */
+@utility fill {
+  background-color: var(--fill);
+}
+
+/* Ligne de liste pressable : surbrillance iOS au toucher */
+@utility press {
+  position: relative;
+  transition: background-color 0.25s ease-out;
+  &:active {
+    background-color: var(--fill);
+    transition-duration: 0s;
+  }
+}
+
+/* Arêtes lumineuses du verre : plus claires en haut (lumière venant d'en haut) */
+@utility glass-rims {
+  box-shadow:
+    var(--glass-shadow),
+    0 0 0 0.5px var(--glass-outline),
+    inset 0 1px 0.5px var(--glass-rim-top),
+    inset 0 -1px 0.5px var(--glass-rim-bottom),
+    inset 1px 0 0.5px var(--glass-rim-side),
+    inset -1px 0 0.5px var(--glass-rim-side),
+    inset 0 0 18px var(--glass-glow);
+}
+
+/* Verre fin : puces et badges posés directement sur le fond */
+@utility glass-thin {
+  position: relative;
+  background-color: var(--glass-thin);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  @apply glass-rims;
+}
+
+/* Verre épais : panneaux du bas, dialogues, infobulles. Réfraction posée par autoRefraction.ts. */
+@utility glass-strong {
+  position: relative;
+  background-color: var(--glass-strong);
+  /* Préfixe d'abord, règle standard ensuite : sinon l'outil de build garde la version préfixée */
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) var(--lg-refraction,) saturate(180%);
+  @apply glass-rims;
+}
+
+/*
+ * Liquid Glass flottant (composant <LiquidGlass>) : très clair. Le flou ci-dessous sert de
+ * repli ; sur Chromium, le composant le remplace par flou + réfraction des bords.
+ */
+@utility glass-floating {
+  position: relative;
+  background-color: var(--glass-floating);
+  -webkit-backdrop-filter: blur(10px) saturate(180%) brightness(1.04);
+  backdrop-filter: blur(10px) saturate(180%) brightness(1.04);
+  @apply glass-rims;
+}
+
+/* Bouton teinté : couleur pleine (classe bg-…) + arêtes du verre */
+@utility tinted {
+  position: relative;
+  box-shadow:
+    0 6px 16px -8px color-mix(in srgb, var(--accent) 60%, transparent),
+    inset 0 1px 0.5px rgb(255 255 255 / 0.45),
+    inset 0 -1px 0.5px rgb(0 0 0 / 0.12);
+}
+
+/*
+ * Reflets spéculaires du verre : un liseré éclatant aux coins haut-gauche et bas-droit,
+ * invisible au milieu des côtés, comme la lumière sur l'arête d'un verre bombé.
+ * Un pseudo-élément en dégradé dont on ne garde que la bordure (masque « tout » moins « contenu »).
+ */
+:is(.glass-thin, .glass-strong, .glass-floating, .tinted)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(135deg, var(--glass-sheen-a) 0%, transparent 30%, transparent 70%, var(--glass-sheen-b) 100%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+.tinted::before {
+  opacity: 0.5;
+}
+
+/*
+ * Lueur au toucher du verre interactif : il « s'illumine » sous le doigt.
+ * Position du doigt (--px, --py) fournie par touchGlow.ts.
+ */
+:is(a, button):is(.glass-thin, .glass-floating, .tinted)::after,
+.glass-floating:has(> button)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle 7rem at var(--px, 50%) var(--py, 50%), var(--glass-touch), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.45s ease-out;
+}
+:is(a, button):is(.glass-thin, .glass-floating, .tinted):active::after,
+.glass-floating:has(> button:active)::after {
+  opacity: 1;
+  transition-duration: 0.06s;
+}
+
+/* Navigateurs sans backdrop-filter : verre remplacé par des surfaces opaques */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-thin: rgb(250 250 252 / 0.96);
+    --glass-strong: rgb(250 250 252 / 0.98);
+    --glass-floating: rgb(250 250 252 / 0.94);
+    --surface-glass: var(--surface);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --glass-thin: rgb(44 44 46 / 0.97);
+      --glass-strong: rgb(30 30 32 / 0.98);
+      --glass-floating: rgb(36 36 40 / 0.95);
+    }
+  }
+}
+
+/* Réglage « Réduire la transparence » du système : verre dépoli, presque plein */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-thin: var(--surface);
+    --glass-strong: var(--surface);
+    --glass-floating: var(--surface);
+    --surface-glass: var(--surface);
+  }
+}
+
+/* Réglage « Augmenter le contraste » : contours nets */
+@media (prefers-contrast: more) {
+  :root {
+    --separator: var(--label-2);
+    --glass-outline: var(--label-2);
+  }
+  .surface {
+    outline: 1px solid var(--separator);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Fond d'écran perso
+ * ------------------------------------------------------------------------- */
+
+/* Avec une photo, une ombre douce autour des lettres (la « vibrancy » d'Apple) garde le texte lisible */
+[data-wallpaper] body {
+  text-shadow: 0 0 6px rgb(255 255 255 / 0.6);
+}
+@media (prefers-color-scheme: dark) {
+  [data-wallpaper] body {
+    text-shadow: 0 0 6px rgb(0 0 0 / 0.55);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Chargement : squelettes. Ils n'apparaissent qu'après 150 ms, pour ne pas
+ * clignoter quand les données arrivent tout de suite (le cas normal, IndexedDB est rapide).
+ * ------------------------------------------------------------------------- */
+@utility skeleton {
+  background-color: var(--fill);
+  opacity: 0;
+  animation:
+    fade-in 0.2s ease-out 0.15s forwards,
+    skeleton-pulse 1.4s ease-in-out 0.35s infinite;
+}
+@keyframes skeleton-pulse {
+  50% { background-color: var(--fill-2); }
+}
+
 /* Mouvement réduit : moins de mouvement, pas zéro. Les apparitions deviennent de simples fondus. */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --animate-pop: fade-in 0.2s ease-out;
+    --animate-page-in: fade-in 0.2s ease-out;
   }
 }
 

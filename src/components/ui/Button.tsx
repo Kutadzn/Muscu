@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes } from 'react'
 
-type Variant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'success'
+type Variant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'success' | 'plain'
 type Size = 'sm' | 'md' | 'lg' | 'xl'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -9,27 +9,38 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   block?: boolean
 }
 
+/*
+ * Variantes (voir DESIGN.md) :
+ * - primary / success / danger : capsule teintée (couleur pleine + arêtes de verre)
+ * - secondary : remplissage gris, texte accent (bouton secondaire iOS)
+ * - plain : texte accent seul (bouton « lien » iOS)
+ * - ghost : texte neutre, discret
+ */
 const VARIANTS: Record<Variant, string> = {
-  primary: 'glass-tint bg-accent/90 text-white active:bg-accent-strong',
-  secondary: 'glass text-zinc-900 active:bg-white/70 dark:text-zinc-100 dark:active:bg-white/15',
-  danger: 'glass-tint bg-[#d4534f]/90 text-white active:brightness-95',
-  success: 'glass-tint bg-accent/90 text-white active:bg-accent-strong',
-  ghost: 'text-zinc-600 active:bg-white/50 dark:text-zinc-300 dark:active:bg-white/10',
+  primary: 'tinted bg-accent text-white',
+  success: 'tinted bg-success text-white',
+  danger: 'tinted bg-danger text-white',
+  secondary: 'fill text-accent active:bg-fill-2',
+  plain: 'text-accent active:opacity-50',
+  ghost: 'text-label-2 active:bg-fill',
 }
 
 const SIZES: Record<Size, string> = {
-  sm: 'h-10 px-4 text-sm rounded-full',
-  md: 'h-12 px-5 text-base rounded-full',
-  lg: 'h-14 px-6 text-lg rounded-full',
-  xl: 'h-16 px-6 text-xl rounded-full',
+  sm: 'h-9 px-4 text-subhead font-semibold',
+  md: 'h-11 px-5 text-headline',
+  lg: 'h-13 px-6 text-headline',
+  xl: 'h-14 px-6 text-headline',
 }
 
-/** Bouton de base. Par défaut : grand (h-12), facile à viser avec le pouce. */
+/**
+ * Bouton de base. Capsule, compression légère à l'appui (retour immédiat au doigt),
+ * états désactivé et focus clavier cohérents dans toute l'app.
+ */
 export function Button({ variant = 'primary', size = 'md', block = false, className = '', type = 'button', ...rest }: ButtonProps) {
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-2 font-semibold transition active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100 ${VARIANTS[variant]} ${SIZES[size]} ${block ? 'w-full' : ''} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full whitespace-nowrap transition-[transform,background-color,opacity] duration-150 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35 ${VARIANTS[variant]} ${SIZES[size]} ${block ? 'w-full' : ''} ${className}`}
       {...rest}
     />
   )

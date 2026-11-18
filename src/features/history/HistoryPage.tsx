@@ -1,19 +1,34 @@
 import { History, Trophy } from 'lucide-react'
 import { useMemo } from 'react'
-import { Link } from 'react-router'
 import { MuscleDot } from '../../components/MuscleChip'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { PageHeader } from '../../components/ui/PageHeader'
-import { card } from '../../components/ui/styles'
+import { List, ListRow, Section } from '../../components/ui/List'
+import { SkeletonList } from '../../components/ui/Skeleton'
 import { sessionTonnage } from '../../domain/calc/volume'
-import { formatDateLong, formatDuration, formatKg, formatTime } from '../../domain/format'
+import { formatDuration, formatKg } from '../../domain/format'
 import type { MuscleGroup, Session } from '../../domain/types'
 import { useDoneSessions, useExerciseMaps } from '../../hooks/useData'
 import { useRecordsBySession } from '../../hooks/useRecordsBySession'
 
 /** « novembre 2026 » */
 function monthLabel(ts: number): string {
-  return new Date(ts).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+  const label = new Date(ts).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+  return label.charAt(0).toUpperCase() + label.slice(1)
+}
+
+/**
+ * Une date en tuile : numéro du jour en grand, jour de la semaine en dessous.
+ * Repère visuel plus rapide à parcourir qu'une date écrite en toutes lettres.
+ */
+function DateTile({ ts }: { ts: number }) {
+  const d = new Date(ts)
+  return (
+    <span className="fill grid size-11 shrink-0 place-content-center rounded-[12px] text-center leading-none" aria-hidden>
+      <span className="tabular font-rounded text-headline">{d.getDate()}</span>
+      <span className="mt-0.5 text-[10px] font-semibold text-label-2 uppercase">{d.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</span>
+    </span>
+  )
 }
 
 /** Historique : séances terminées, de la plus récente à la plus ancienne, regroupées par mois. */
@@ -36,53 +51,50 @@ export function HistoryPage() {
   return (
     <>
       <PageHeader title="Historique" />
-      <div className="flex flex-col gap-5 px-4 pb-6">
+      <div className="flex flex-col gap-8 px-4">
+        {sessions === undefined && <SkeletonList rows={4} />}
         {sessions?.length === 0 && (
           <EmptyState icon={History} title="Aucune séance terminée">
-            Tes séances apparaîtront ici.
+            Tes séances apparaîtront ici dès que tu en termineras une.
           </EmptyState>
         )}
         {months.map((month) => (
-          <section key={month.label}>
-            <h2 className="mb-2 px-1 text-sm font-black tracking-wide text-zinc-500 uppercase">{month.label}</h2>
-            <ul className="flex flex-col gap-3">
+          <Section key={month.label} title={month.label} aside={`${month.sessions.length}`}>
+            <List inset={72}>
               {month.sessions.map((s) => {
                 const groups = [...new Set(s.exerciseIds.map((id) => byId.get(id)?.muscleGroup))].filter(
                   (g): g is MuscleGroup => g !== undefined,
                 )
                 const recordCount = records.get(s.id)?.length ?? 0
                 return (
-                  <li key={s.id}>
-                    <Link to={`/historique/${s.id}`} className={`${card} block transition active:scale-[0.98]`}>
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="font-black first-letter:uppercase">{formatDateLong(s.startedAt)}</p>
-                          <p className="truncate text-sm text-zinc-500">
-                            {s.programName ?? 'Séance libre'} · {formatTime(s.startedAt)}
-                          </p>
-                        </div>
-                        {recordCount > 0 && (
-                          <span className="flex shrink-0 items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-xs font-bold text-white">
-                            <Trophy size={13} /> {recordCount}
-                          </span>
-                        )}
-                      </div>
-                      <div className="mt-3 flex items-center gap-3 text-sm">
-                        <span className="flex gap-1">
+                  <ListRow
+                    key={s.id}
+                    to={`/historique/${s.id}`}
+                    leading={<DateTile ts={s.startedAt} />}
+                    title={<span className="font-semibold">{s.programName ?? 'Séance libre'}</span>}
+                    subtitle={
+                      <span className="tabular inline-flex items-center gap-2">
+                        <span className="flex gap-0.5" aria-hidden>
                           {groups.map((g) => (
-                            <MuscleDot key={g} group={g} className="size-3" />
+                            <MuscleDot key={g} group={g} className="size-2" />
                           ))}
                         </span>
-                        <span className="tabular ml-auto font-semibold text-zinc-600 dark:text-zinc-300">
-                          {formatDuration((s.endedAt ?? s.startedAt) - s.startedAt)} · {formatKg(sessionTonnage(s, kinds))}
+                        {formatDuration((s.endedAt ?? s.startedAt) - s.startedAt)} · {formatKg(sessionTonnage(s, kinds))}
+                      </span>
+                    }
+                    trailing={
+                      recordCount > 0 && (
+                        <span className="tabular inline-flex items-center gap-1 rounded-full bg-gold/15 px-2 py-0.5 text-footnote font-semibold text-gold">
+                          <Trophy size={13} strokeWidth={2.4} aria-hidden /> {recordCount}
+                          <span className="sr-only">{recordCount > 1 ? 'records' : 'record'}</span>
                         </span>
-                      </div>
-                    </Link>
-                  </li>
+                      )
+                    }
+                  />
                 )
               })}
-            </ul>
-          </section>
+            </List>
+          </Section>
         ))}
       </div>
     </>

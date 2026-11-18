@@ -1,14 +1,14 @@
 import { Download, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { Button } from '../../components/ui/Button'
 import { useConfirm } from '../../components/ui/confirmContext'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Stepper } from '../../components/ui/Stepper'
-import { card } from '../../components/ui/styles'
+import { List, ListRow, Section } from '../../components/ui/List'
+import { Switch } from '../../components/ui/Switch'
 import { exportToFile, readBackupFile, replaceAllData } from '../../data/backupRepo'
 import { SETTINGS, setSetting } from '../../data/settingsRepo'
 import { BackupError } from '../../domain/backup'
-import { formatDateLong, formatSeconds, plural } from '../../domain/format'
+import { formatDateShort, formatSeconds, plural } from '../../domain/format'
 import { useSetting } from '../../hooks/useData'
 import { WallpaperSettings } from '../wallpaper/WallpaperSettings'
 
@@ -53,23 +53,25 @@ export function BackupPage() {
 
   return (
     <>
-      <PageHeader title="Sauvegarde" back backTo="/plus" />
-      <div className="flex flex-col gap-4 px-4 pb-6">
-        <section className={`${card} flex flex-col gap-3`}>
-          <p className="text-sm text-zinc-600 dark:text-zinc-300">
-            Tes données sont stockées <strong>uniquement dans ce navigateur</strong>. Si tu vides les données du navigateur
-            ou changes de téléphone, elles sont perdues : exporte régulièrement un fichier de sauvegarde (Drive, mail…).
-          </p>
-          <p className="text-sm text-zinc-500">
-            Dernier export :{' '}
-            <strong>{lastExportAt ? formatDateLong(lastExportAt) : 'jamais'}</strong>
-          </p>
-          <Button size="lg" block onClick={() => void doExport()}>
-            <Download size={22} /> Exporter mes données
-          </Button>
-          <Button size="lg" variant="secondary" block onClick={() => fileInput.current?.click()}>
-            <Upload size={22} /> Importer une sauvegarde
-          </Button>
+      <PageHeader title="Sauvegarde et réglages" back backTo="/plus" />
+      <div className="flex flex-col gap-8 px-4">
+        <Section
+          title="Sauvegarde"
+          footer="Tes données ne sont stockées que dans ce navigateur. Si tu effaces ses données ou changes de téléphone, elles sont perdues : exporte régulièrement un fichier (Drive, mail…)."
+        >
+          <List inset={52}>
+            <ListRow
+              onClick={() => void doExport()}
+              leading={<Download size={20} className="text-accent" aria-hidden />}
+              title={<span className="text-accent">Exporter mes données</span>}
+              trailing={<span className="text-subhead">{lastExportAt ? `Dernier : ${formatDateShort(lastExportAt)}` : 'Jamais'}</span>}
+            />
+            <ListRow
+              onClick={() => fileInput.current?.click()}
+              leading={<Upload size={20} className="text-accent" aria-hidden />}
+              title={<span className="text-accent">Importer une sauvegarde</span>}
+            />
+          </List>
           <input
             ref={fileInput}
             type="file"
@@ -82,40 +84,37 @@ export function BackupPage() {
             }}
           />
           {status && (
-            <p className={`text-center font-bold ${status.kind === 'ok' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}`} role="status">
+            <p className={`animate-pop mt-3 px-4 text-subhead font-semibold ${status.kind === 'ok' ? 'text-success' : 'text-danger'}`} role="status">
               {status.text}
             </p>
           )}
-        </section>
+        </Section>
 
         <WallpaperSettings />
 
-        <section className={`${card} flex flex-col gap-4`}>
-          <h2 className="text-lg font-black">Minuteur de repos</h2>
-          <div className="flex items-center justify-between gap-3">
-            <span className="font-semibold">Durée par défaut</span>
-            <span className="tabular font-black">{formatSeconds(restSeconds)}</span>
-          </div>
-          <div className="flex justify-center">
-            <Stepper
-              label="Durée de repos en secondes"
-              value={restSeconds}
-              step={15}
-              min={15}
-              normalize={(n) => Math.round(n)}
-              onChange={(v) => void setSetting('restSeconds', v)}
-            />
-          </div>
-          <label className="flex items-center justify-between gap-3">
-            <span className="font-semibold">Démarrer à chaque série validée</span>
-            <input
-              type="checkbox"
-              className="size-6 accent-accent"
-              checked={autoRest}
-              onChange={(e) => void setSetting('autoRestTimer', e.target.checked)}
-            />
-          </label>
-        </section>
+        <Section title="Minuteur de repos" footer="Le minuteur démarre seul quand tu valides une série (hors échauffement).">
+          <List>
+            <li className="flex min-h-13 items-center gap-3 px-4 py-2">
+              <span className="flex-1 text-body">Durée par défaut</span>
+              <span className="tabular w-16 text-right font-rounded text-headline">{formatSeconds(restSeconds)}</span>
+              <span className="w-32">
+                <Stepper
+                  compact
+                  label="Durée de repos en secondes"
+                  value={restSeconds}
+                  step={15}
+                  min={15}
+                  normalize={(n) => Math.round(n)}
+                  onChange={(v) => void setSetting('restSeconds', v)}
+                />
+              </span>
+            </li>
+            <li className="flex min-h-13 items-center gap-3 px-4 py-2">
+              <span className="flex-1 text-body">Démarrer automatiquement</span>
+              <Switch label="Démarrer le minuteur à chaque série validée" checked={autoRest} onChange={(v) => void setSetting('autoRestTimer', v)} />
+            </li>
+          </List>
+        </Section>
       </div>
     </>
   )

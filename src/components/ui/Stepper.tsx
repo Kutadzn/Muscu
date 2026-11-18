@@ -32,14 +32,14 @@ export function Stepper({ value, onChange, step, normalize, min = 0, label, comp
   }
 
   const bump = (delta: number) => onChange(Math.max(min, normalize(value + delta)))
-  const btn = `grid shrink-0 place-items-center glass-inset rounded-xl active:scale-[0.96] active:bg-white/70 dark:active:bg-white/15 transition ${
-    compact ? 'h-12 w-8' : 'size-14'
+  const btn = `fill grid shrink-0 place-items-center rounded-[10px] text-label transition-[transform,background-color] duration-150 active:scale-[0.94] active:bg-fill-2 ${
+    compact ? 'h-11 w-8' : 'size-12 rounded-full'
   }`
 
   return (
     <div className={compact ? 'flex min-w-0 flex-1 items-center gap-1' : 'flex items-center gap-1'}>
       <button type="button" className={btn} onClick={() => bump(-step)} aria-label={`${label} moins ${step}`}>
-        <Minus size={compact ? 18 : 22} strokeWidth={3} />
+        <Minus size={compact ? 17 : 20} strokeWidth={2.6} aria-hidden />
       </button>
       <input
         aria-label={label}
@@ -54,12 +54,12 @@ export function Stepper({ value, onChange, step, normalize, min = 0, label, comp
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-        className={`tabular min-w-0 rounded-lg bg-transparent text-center font-black outline-none focus:bg-accent/10 ${
-          compact ? 'h-12 w-0 min-w-0 flex-1 text-xl' : 'h-14 w-20 text-3xl'
+        className={`tabular min-w-0 rounded-[10px] bg-transparent text-center font-rounded font-semibold outline-none focus:bg-accent/12 focus:text-accent ${
+          compact ? 'h-11 w-0 min-w-0 flex-1 text-[1.375rem]' : 'h-12 w-20 text-title-2'
         }`}
       />
       <button type="button" className={btn} onClick={() => bump(step)} aria-label={`${label} plus ${step}`}>
-        <Plus size={compact ? 18 : 22} strokeWidth={3} />
+        <Plus size={compact ? 17 : 20} strokeWidth={2.6} aria-hidden />
       </button>
     </div>
   )

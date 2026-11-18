@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react'
-import { HashRouter, Route, Routes } from 'react-router'
+import { lazy, Suspense, useEffect } from 'react'
+import { HashRouter, Route, Routes, useLocation } from 'react-router'
 import { TabBar } from './components/TabBar'
 import { ConfirmProvider } from './components/ui/ConfirmProvider'
 import { BackupPage } from './features/backup/BackupPage'
@@ -50,11 +50,22 @@ export default function App() {
 
 function Layout() {
   const { due } = useBackupReminder()
+  const { pathname } = useLocation()
+
+  // Nouvelle page : on repart du haut (sinon on arrive au milieu de la page suivante)
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
   return (
     <>
       <Wallpaper />
-      {/* pb-40 : laisse de la place pour la barre d'onglets et le minuteur de repos */}
-      <main className="mx-auto min-h-dvh max-w-xl pb-40">
+      {/*
+        pb-40 : laisse de la place pour la barre d'onglets et le minuteur de repos.
+        key={pathname} : chaque page rejoue une entrée courte (fondu + 8 px), ce qui marque
+        le changement de vue sans ralentir (220 ms, aucune chorégraphie).
+      */}
+      <main key={pathname} className="animate-page-in mx-auto min-h-dvh max-w-xl pb-40">
         <Suspense fallback={null}>
           <Routes>
             <Route path="/" element={<SessionPage />} />

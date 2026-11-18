@@ -74,15 +74,15 @@ export function ExerciseForm({ initial, submitLabel, onSubmit }: ExerciseFormPro
               key={k}
               type="button"
               onClick={() => setKind(k)}
-              className={`h-12 rounded-2xl px-2 text-sm font-bold transition ${
-                k === kind ? 'bg-accent text-white' : 'glass-inset'
+              className={`h-12 rounded-2xl px-2 text-subhead font-bold transition ${
+                k === kind ? 'bg-accent text-white' : 'fill'
               }`}
             >
               {EXERCISE_KIND_LABEL[k]}
             </button>
           ))}
         </div>
-        <p className="mt-2 text-xs text-zinc-500">
+        <p className="mt-2 text-footnote text-label-2">
           {kind === 'bodyweight' && 'Le champ « poids » servira au lest (0 = sans lest).'}
           {kind === 'timed' && 'Le champ « reps » servira à noter des secondes.'}
           {kind === 'weighted' && 'Poids en kg × répétitions.'}

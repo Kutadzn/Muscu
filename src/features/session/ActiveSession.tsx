@@ -1,7 +1,11 @@
-import { Flag, Plus, Timer } from 'lucide-react'
+import { Dumbbell, Plus, Timer } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { haptic } from '../../components/haptics'
+import { LiquidGlass } from '../../components/liquid/LiquidGlass'
 import { Button } from '../../components/ui/Button'
+import { EmptyState } from '../../components/ui/EmptyState'
+import { Section } from '../../components/ui/List'
 import { useConfirm } from '../../components/ui/confirmContext'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { addExerciseToSession, deleteSession, finish, updateSession } from '../../data/sessionsRepo'
@@ -54,6 +58,7 @@ export function ActiveSession({ session }: { session: Session }) {
     void updateSession(session.id, (s) => toggleSetDone(s, uid, index, Date.now()))
     if (set.done) return // on vient de dévalider : rien d'autre à faire
 
+    haptic('medium')
     if (autoRest && !set.warmup) restTimer.start()
 
     // Records : on compare ce qui était battu avant et après cette série.
@@ -121,27 +126,34 @@ export function ActiveSession({ session }: { session: Session }) {
     <>
       <PageHeader
         title={session.programName ?? 'Séance libre'}
-        subtitle={<span className="tabular font-semibold">{formatClock(now - session.startedAt)}</span>}
+        subtitle={
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-success" aria-hidden />
+            En cours ·<span className="tabular font-rounded font-semibold text-label">{formatClock(now - session.startedAt)}</span>
+          </span>
+        }
         actions={
           <>
-            <button
-              type="button"
-              aria-label="Démarrer un repos"
-              onClick={() => restTimer.start()}
-              className="grid size-11 place-items-center glass-inset rounded-full active:bg-white/70 dark:active:bg-white/15"
-            >
-              <Timer size={22} />
-            </button>
-            <Button variant="success" onClick={handleFinish}>
-              <Flag size={18} /> Terminer
-            </Button>
+            <LiquidGlass radius="pill" bezel={12} strength={18} className="size-11">
+              <button
+                type="button"
+                aria-label="Démarrer un repos"
+                onClick={() => restTimer.start()}
+                className="grid size-full place-items-center rounded-full"
+              >
+                <Timer size={21} aria-hidden />
+              </button>
+            </LiquidGlass>
+            <Button onClick={handleFinish}>Terminer</Button>
           </>
         }
       />
 
-      <div className="flex flex-col gap-4 px-2 pb-6">
+      <div className="flex flex-col gap-4 px-4">
         {session.exercises.length === 0 && (
-          <p className="px-2 pt-6 text-center text-zinc-500">Ajoute ton premier exercice.</p>
+          <EmptyState icon={Dumbbell} title="Séance vide">
+            Ajoute ton premier exercice pour commencer.
+          </EmptyState>
         )}
 
         <SessionExerciseList
@@ -152,15 +164,17 @@ export function ActiveSession({ session }: { session: Session }) {
           onToggleDone={handleToggleDone}
         />
 
-        <Button size="xl" variant="primary" block onClick={() => setPickerOpen(true)}>
-          <Plus size={26} strokeWidth={3} /> Ajouter un exercice
+        <Button size="xl" variant={session.exercises.length === 0 ? 'primary' : 'secondary'} block onClick={() => setPickerOpen(true)}>
+          <Plus size={20} strokeWidth={2.6} aria-hidden /> Ajouter un exercice
         </Button>
 
-        <NoteField value={session.note} onSave={(note) => void updateSession(session.id, (s) => setNote(s, note))} />
+        <Section title="Note" className="mt-4">
+          <NoteField value={session.note} onSave={(note) => void updateSession(session.id, (s) => setNote(s, note))} />
+        </Section>
 
-        <button type="button" onClick={handleAbandon} className="py-3 text-sm font-semibold text-rose-500">
+        <Button variant="plain" onClick={handleAbandon} className="mx-auto text-danger!">
           Abandonner la séance
-        </button>
+        </Button>
       </div>
 
       <ExercisePicker

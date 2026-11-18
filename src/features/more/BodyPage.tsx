@@ -61,8 +61,8 @@ export function BodyPage() {
                 key={m.key}
                 type="button"
                 onClick={() => setMeasure(m.key)}
-                className={`h-9 shrink-0 rounded-full px-4 text-sm font-bold ${
-                  m.key === measure ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900' : 'glass'
+                className={`h-9 shrink-0 rounded-full px-4 text-subhead font-bold ${
+                  m.key === measure ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900' : 'surface'
                 }`}
               >
                 {m.label}
@@ -75,16 +75,16 @@ export function BodyPage() {
 
         {entries && entries.length > 0 && (
           <section className={card}>
-            <h3 className="mb-1 font-black">Mesures</h3>
-            <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
+            <h3 className="mb-1 font-bold">Mesures</h3>
+            <ul className="divide-y divide-separator">
               {[...entries].reverse().map((e) => (
                 <li key={e.id} className="flex items-center gap-3 py-2">
-                  <span className="w-16 shrink-0 text-sm text-zinc-500">{formatDateShort(parseISODate(e.date).getTime())}</span>
-                  <span className="tabular flex-1 text-sm">{describe(e)}</span>
+                  <span className="w-16 shrink-0 text-subhead text-label-2">{formatDateShort(parseISODate(e.date).getTime())}</span>
+                  <span className="tabular flex-1 text-subhead">{describe(e)}</span>
                   <button
                     type="button"
                     aria-label="Supprimer la mesure"
-                    className="grid size-9 place-items-center rounded-full text-zinc-400 active:bg-white/50 dark:active:bg-white/10"
+                    className="grid size-9 place-items-center rounded-full text-label-3 active:bg-fill"
                     onClick={async () => {
                       if (await confirm({ title: 'Supprimer cette mesure ?', confirmLabel: 'Supprimer', danger: true })) {
                         await deleteBodyEntry(e.id)
@@ -140,7 +140,7 @@ function BodyForm() {
       </label>
       <input
         id={`body-${key}`}
-        className={`${input} tabular ${big ? 'h-16 text-3xl font-black' : ''}`}
+        className={`${input} tabular ${big ? 'h-16 text-title-1 font-bold' : ''}`}
         inputMode="decimal"
         placeholder="—"
         value={values[key]}
@@ -168,7 +168,7 @@ function BodyForm() {
       </div>
 
       <details>
-        <summary className="cursor-pointer text-sm font-bold text-accent-ink">Mensurations (optionnel)</summary>
+        <summary className="cursor-pointer text-subhead font-bold text-accent-ink">Mensurations (optionnel)</summary>
         <div className="mt-3 grid grid-cols-3 gap-2">
           {field('armCm', 'Bras', 'cm')}
           {field('chestCm', 'Poitrine', 'cm')}
@@ -179,7 +179,7 @@ function BodyForm() {
       <Button type="submit" size="lg" variant={saved ? 'success' : 'primary'} block disabled={!hasValue}>
         {saved ? 'Enregistré ✓' : 'Enregistrer'}
       </Button>
-      <p className="-mt-2 text-center text-xs text-zinc-400">Une seule mesure par jour : une nouvelle saisie remplace celle du même jour.</p>
+      <p className="-mt-2 text-center text-footnote text-label-3">Une seule mesure par jour : une nouvelle saisie remplace celle du même jour.</p>
     </form>
   )
 }

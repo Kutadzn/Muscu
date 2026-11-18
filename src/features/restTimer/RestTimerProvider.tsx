@@ -107,13 +107,13 @@ function RestTimerPill({ endsAt, api }: { endsAt: number; api: RestTimerApi }) {
         style={finished ? { backgroundColor: 'color-mix(in srgb, var(--color-accent) 88%, transparent)' } : undefined}
       >
         <Timer size={20} className={finished ? '' : 'text-accent-ink'} />
-        <span className="tabular w-24 text-center text-xl font-bold">{finished ? 'Go !' : formatClock(remaining + 999)}</span>
+        <span className="tabular w-24 text-center text-title-2">{finished ? 'Go !' : formatClock(remaining + 999)}</span>
         {!finished && (
           <>
-            <button type="button" onClick={() => api.add(-15)} className="h-10 rounded-full px-3 text-sm font-semibold active:bg-white/30">
+            <button type="button" onClick={() => api.add(-15)} className="h-10 rounded-full px-3 text-subhead font-semibold active:bg-white/30">
               −15
             </button>
-            <button type="button" onClick={() => api.add(15)} className="h-10 rounded-full px-3 text-sm font-semibold active:bg-white/30">
+            <button type="button" onClick={() => api.add(15)} className="h-10 rounded-full px-3 text-subhead font-semibold active:bg-white/30">
               +15
             </button>
           </>
@@ -122,7 +122,7 @@ function RestTimerPill({ endsAt, api }: { endsAt: number; api: RestTimerApi }) {
           type="button"
           onClick={api.stop}
           aria-label="Arrêter le minuteur"
-          className="glass-inset grid size-10 place-items-center rounded-full active:bg-white/40"
+          className="fill grid size-10 place-items-center rounded-full active:bg-white/40"
         >
           <X size={20} />
         </button>

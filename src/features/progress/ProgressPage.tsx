@@ -32,11 +32,11 @@ export function ProgressPage() {
           <section key={group}>
             <h2 className="mb-2 flex items-center gap-2.5 px-1">
               <MuscleTile group={group} size={28} />
-              <span className="text-lg font-bold">{MUSCLE_GROUP_INFO[group].label}</span>
-              <span className="ml-auto text-sm text-zinc-500 dark:text-zinc-400">{plural(items.length, 'exercice')}</span>
+              <span className="text-title-3">{MUSCLE_GROUP_INFO[group].label}</span>
+              <span className="ml-auto text-subhead text-label-2">{plural(items.length, 'exercice')}</span>
             </h2>
             {/* Liste groupée façon iOS : une seule plaque de verre, des lignes séparées */}
-            <ul className="glass divide-y divide-black/5 overflow-hidden rounded-3xl dark:divide-white/6">
+            <ul className="surface divide-y divide-black/5 overflow-hidden rounded-[22px] dark:divide-white/6">
               {items.map((usage) => (
                 <li key={usage.exercise.id}>
                   <ExerciseRow usage={usage} sessions={sessions ?? []} />
@@ -57,17 +57,17 @@ function ExerciseRow({ usage, sessions }: { usage: ExerciseUsage; sessions: read
   const best = useMemo(() => computeRecords(sessions, exercise.id, exercise.kind)[mainType], [sessions, exercise, mainType])
 
   return (
-    <Link to={`/progres/${exercise.id}`} className="lg-press flex min-h-16 items-center gap-3 px-4 py-3">
+    <Link to={`/progres/${exercise.id}`} className="press flex min-h-16 items-center gap-3 px-4 py-3">
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold">{exercise.name}</p>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="text-footnote text-label-2">
           {plural(count, 'séance')} · {formatRelativeDay(lastDate)}
         </p>
       </div>
       {best !== null && (
-        <span className="tabular text-right text-sm font-bold">{formatRecordValue(mainType, exercise.kind, best)}</span>
+        <span className="tabular text-right text-subhead font-bold">{formatRecordValue(mainType, exercise.kind, best)}</span>
       )}
-      <ChevronRight size={18} className="shrink-0 text-zinc-400" />
+      <ChevronRight size={18} className="shrink-0 text-label-3" />
     </Link>
   )
 }

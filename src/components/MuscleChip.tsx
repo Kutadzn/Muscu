@@ -7,8 +7,8 @@ export function MuscleChip({ group, size = 'sm' }: { group: MuscleGroup; size?: 
   const { label, color } = MUSCLE_GROUP_INFO[group]
   return (
     <span
-      className={`glass-inset inline-flex items-center rounded-full font-semibold whitespace-nowrap ${
-        size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-3 py-1 text-sm'
+      className={`inline-flex items-center rounded-full font-semibold whitespace-nowrap ${
+        size === 'sm' ? 'px-2 py-0.5 text-caption' : 'px-3 py-1 text-footnote'
       }`}
       style={{ backgroundColor: withAlpha(color, 0.15), color }}
     >
@@ -25,8 +25,16 @@ export function MuscleTile({ group, size = 40 }: { group: MuscleGroup; size?: nu
   const { short, color, label } = MUSCLE_GROUP_INFO[group]
   return (
     <span
-      className="inline-grid shrink-0 place-items-center rounded-xl font-bold text-white shadow-sm shadow-black/20"
-      style={{ backgroundColor: color, width: size, height: size, fontSize: size * 0.36 }}
+      className="inline-grid shrink-0 place-items-center font-rounded font-bold text-white"
+      // Rayon proportionnel à la taille (comme les icônes d'apps), reflet clair en haut
+      style={{
+        backgroundColor: color,
+        width: size,
+        height: size,
+        fontSize: size * 0.38,
+        borderRadius: size * 0.27,
+        boxShadow: 'inset 0 1px 0.5px rgb(255 255 255 / 0.35)',
+      }}
       title={label}
       aria-hidden
     >

@@ -1,7 +1,6 @@
 import { ImagePlus, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { Button } from '../../components/ui/Button'
-import { card } from '../../components/ui/styles'
+import { List, ListRow, Section } from '../../components/ui/List'
 import { setSetting } from '../../data/settingsRepo'
 import { useSetting } from '../../hooks/useData'
 import { resizeImageToDataUrl } from './resizeImage'
@@ -26,22 +25,25 @@ export function WallpaperSettings() {
   }
 
   return (
-    <section className={`${card} flex flex-col gap-3`}>
-      <h2 className="text-lg font-bold">Fond d'écran</h2>
-      <p className="text-sm text-zinc-500 dark:text-zinc-400">
-        Une photo derrière l'app, visible à travers le verre. Elle reste sur ce téléphone et est incluse dans les sauvegardes.
-      </p>
-      {wallpaper && <img src={wallpaper} alt="Fond d'écran actuel" className="h-36 w-full rounded-2xl object-cover" />}
-      <div className="flex gap-2">
-        <Button className="flex-1" disabled={busy} onClick={() => fileInput.current?.click()}>
-          <ImagePlus size={20} /> {busy ? 'Chargement…' : wallpaper ? 'Changer' : 'Choisir une photo'}
-        </Button>
+    <Section
+      title="Fond d'écran"
+      footer="Une photo derrière l'app, visible à travers le verre. Elle reste sur ce téléphone et est incluse dans les sauvegardes."
+    >
+      {wallpaper && <img src={wallpaper} alt="Fond d'écran actuel" className="mb-3 h-40 w-full rounded-[22px] object-cover" />}
+      <List inset={52}>
+        <ListRow
+          onClick={busy ? undefined : () => fileInput.current?.click()}
+          leading={<ImagePlus size={20} className="text-accent" aria-hidden />}
+          title={<span className="text-accent">{busy ? 'Chargement…' : wallpaper ? 'Changer de photo' : 'Choisir une photo'}</span>}
+        />
         {wallpaper && (
-          <Button variant="secondary" aria-label="Retirer le fond d'écran" onClick={() => void setSetting('wallpaper', '')}>
-            <Trash2 size={20} />
-          </Button>
+          <ListRow
+            onClick={() => void setSetting('wallpaper', '')}
+            leading={<Trash2 size={20} className="text-danger" aria-hidden />}
+            title={<span className="text-danger">Retirer le fond d'écran</span>}
+          />
         )}
-      </div>
+      </List>
       <input
         ref={fileInput}
         type="file"
@@ -53,7 +55,7 @@ export function WallpaperSettings() {
           if (file) void choose(file)
         }}
       />
-      {error && <p className="text-sm font-semibold text-[#d4534f]">{error}</p>}
-    </section>
+      {error && <p className="mt-2 px-4 text-subhead font-semibold text-danger">{error}</p>}
+    </Section>
   )
 }

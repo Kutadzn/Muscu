@@ -31,7 +31,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
     <ConfirmContext.Provider value={confirm}>
       {children}
       <BottomSheet open={options !== null} onClose={close} title={options?.title}>
-        {options?.message && <p className="mb-5 text-zinc-600 dark:text-zinc-300">{options.message}</p>}
+        {options?.message && <p className="mb-5 text-label-2">{options.message}</p>}
         <div className="flex gap-3 pt-1">
           <Button variant="secondary" size="lg" className="flex-1" onClick={close}>
             {options?.cancelLabel ?? 'Annuler'}

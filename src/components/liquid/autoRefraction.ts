@@ -15,7 +15,8 @@ import { displacementDataUrl, SUPPORTS_REFRACTION } from './refraction'
  * simplement flouté.
  */
 
-const SELECTOR = '.glass, .glass-strong'
+// Seulement le verre épais (panneaux) : le contenu est opaque, le verre flottant a son propre composant
+const SELECTOR = '.glass-strong'
 const SVG_NS = 'http://www.w3.org/2000/svg'
 /** Largeur de la zone de bord qui réfracte, et force de la déviation (px). */
 const BEZEL = 18

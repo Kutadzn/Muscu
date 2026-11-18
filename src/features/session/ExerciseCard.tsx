@@ -36,35 +36,35 @@ export function ExerciseCard(props: ExerciseCardProps) {
   const labels = setLabels(entry.sets)
 
   return (
-    <article className="overflow-hidden glass rounded-3xl">
-      <div className="p-2.5">
-        <header className="flex items-start gap-3 px-1 pt-1">
+    <article className="surface overflow-hidden rounded-[22px]">
+      <div className="p-3 pt-4">
+        <header className="flex items-start gap-3 px-1">
           {exercise && <MuscleTile group={exercise.muscleGroup} />}
           <div className="min-w-0 flex-1">
-            <h2 className="text-lg leading-tight font-black">{exercise?.name ?? 'Exercice supprimé'}</h2>
-            <div className="mt-1 flex flex-wrap items-center gap-1.5">
-              {exercise && <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">{MUSCLE_GROUP_INFO[exercise.muscleGroup].label}</span>}
+            <h2 className="text-title-3 text-balance">{exercise?.name ?? 'Exercice supprimé'}</h2>
+            <p className="mt-0.5 text-footnote text-label-2">
+              {exercise && MUSCLE_GROUP_INFO[exercise.muscleGroup].label}
               {entry.target && (
-                <span className="text-xs font-bold text-zinc-500">
-                  Objectif {entry.target.sets} × {entry.target.repMin}
-                  {entry.target.repMax !== entry.target.repMin && `-${entry.target.repMax}`}
+                <span className="tabular">
+                  {exercise && ' · '}Objectif {entry.target.sets} × {entry.target.repMin}
+                  {entry.target.repMax !== entry.target.repMin && `–${entry.target.repMax}`}
                 </span>
               )}
-            </div>
+            </p>
           </div>
           <button
             type="button"
             onClick={() => setMenuOpen((o) => !o)}
             aria-label="Options de l'exercice"
             aria-expanded={menuOpen}
-            className="grid size-10 place-items-center rounded-full text-zinc-500 active:bg-white/50 dark:active:bg-white/10"
+            className="fill -mt-1 grid size-9 shrink-0 place-items-center rounded-full text-accent transition-colors active:bg-fill-2"
           >
-            <MoreHorizontal size={22} />
+            <MoreHorizontal size={20} strokeWidth={2.4} />
           </button>
         </header>
 
         {menuOpen && (
-          <div className="mt-2 flex gap-2 px-1">
+          <div className="animate-pop mt-3 flex flex-wrap gap-2 px-1">
             {props.onMove && (
               <>
                 <MenuButton disabled={!props.canMoveUp} onClick={() => props.onMove?.(-1)} label="Monter">
@@ -82,11 +82,11 @@ export function ExerciseCard(props: ExerciseCardProps) {
         )}
 
         {lastPerf && (
-          <p className="mt-2 flex items-center gap-1.5 px-1 text-sm text-zinc-500 dark:text-zinc-400">
-            <History size={15} className="shrink-0" />
+          <p className="mt-3 flex items-center gap-1.5 px-1 text-subhead text-label-2">
+            <History size={15} className="shrink-0" aria-hidden />
             <span>
-              Dernière fois : <strong className="text-zinc-700 dark:text-zinc-200">{summarizeSets(lastPerf.sets, kind)}</strong>{' '}
-              <span className="text-xs">({formatRelativeDay(lastPerf.date)})</span>
+              Dernière fois : <strong className="text-label">{summarizeSets(lastPerf.sets, kind)}</strong>{' '}
+              <span className="text-footnote text-label-3">{formatRelativeDay(lastPerf.date)}</span>
             </span>
           </p>
         )}
@@ -96,7 +96,7 @@ export function ExerciseCard(props: ExerciseCardProps) {
             {broken.map((r) => (
               <span
                 key={r.type}
-                className="animate-pop inline-flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-xs font-bold text-white"
+                className="animate-pop tabular inline-flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-caption font-semibold text-white"
               >
                 <Trophy size={13} /> {recordLabel(r.type, kind)} {formatRecordValue(r.type, kind, r.value)}
               </span>
@@ -105,14 +105,14 @@ export function ExerciseCard(props: ExerciseCardProps) {
         )}
 
         {/* En-têtes de colonnes */}
-        <div className="mt-3 flex items-center gap-2 pr-1 text-[11px] font-bold tracking-wide text-zinc-400 uppercase">
+        <div className="mt-4 mb-1 flex items-center gap-2 pr-1 text-caption text-label-2" aria-hidden>
           <span className="w-8 text-center">Série</span>
           {kind !== 'timed' && <span className="flex-1 text-center">{kind === 'bodyweight' ? 'Lest kg' : 'kg'}</span>}
           <span className="flex-1 text-center">{kind === 'timed' ? 'Secondes' : 'Reps'}</span>
           <span className="w-12" />
         </div>
 
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1.5">
           {entry.sets.map((set, i) => (
             <SetRow
               key={i}
@@ -125,21 +125,21 @@ export function ExerciseCard(props: ExerciseCardProps) {
           ))}
         </div>
 
-        <div className="mt-2 flex gap-2">
+        <div className="mt-3 flex items-center gap-2">
           <button
             type="button"
             onClick={props.onAddSet}
-            className="flex h-12 flex-1 items-center justify-center gap-1.5 glass-inset rounded-2xl font-semibold text-accent-ink active:bg-white/40 dark:active:bg-white/10"
+            className="fill flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full text-headline text-accent transition-[transform,background-color] duration-150 active:scale-[0.97] active:bg-fill-2"
           >
-            <Plus size={20} strokeWidth={3} /> Série
+            <Plus size={19} strokeWidth={2.6} aria-hidden /> Ajouter une série
           </button>
           {entry.sets.length > 0 && (
             <button
               type="button"
               onClick={props.onRemoveLastSet}
-              className="h-12 rounded-2xl px-4 text-sm font-semibold text-zinc-500 active:bg-white/50 dark:active:bg-white/10"
+              className="h-11 rounded-full px-4 text-subhead text-label-2 transition-colors active:bg-fill"
             >
-              Retirer la dernière
+              Retirer
             </button>
           )}
         </div>
@@ -166,8 +166,8 @@ function MenuButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`flex h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-bold disabled:opacity-30 ${
-        danger ? 'bg-rose-500/10 text-rose-500' : 'glass-inset'
+      className={`flex h-9 items-center gap-1.5 rounded-full px-3.5 text-subhead font-semibold transition-[transform,background-color] duration-150 active:scale-[0.97] disabled:opacity-30 ${
+        danger ? 'bg-danger/12 text-danger' : 'fill text-accent'
       }`}
     >
       {children}
