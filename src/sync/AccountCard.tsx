@@ -5,14 +5,14 @@
 
 import { useEffect, useState } from 'react';
 import { Cloud, CloudOff, LogOut, RefreshCw } from 'lucide-react';
-import { Button, Card, SectionLabel, cx } from '@/ui/primitives';
+import { Card, SectionLabel, cx } from '@/ui/primitives';
 import { forgetDevice, syncAll, useSync, type SyncState } from './engine';
 import { syncConfigured } from './config';
 import { supabase } from './supabase';
 
 const STATE_LABEL: Record<SyncState, string> = {
   off: 'Synchro désactivée',
-  idle: 'À jour',
+  idle: 'Synchronisé',
   syncing: 'Synchronisation…',
   offline: 'Hors ligne : envoi au retour du réseau',
   conflict: 'Un choix t’attend à la réouverture',
@@ -48,50 +48,52 @@ export default function AccountCard() {
   return (
     <section>
       <SectionLabel>Compte</SectionLabel>
-      <Card className="mt-2 p-4">
-        <p className="truncate text-[15px] font-semibold">{email ?? '…'}</p>
-        <p className={cx('mt-1 flex items-center gap-1.5 text-[13px]', ok ? 'text-ink-2' : 'text-pr')}>
-          {ok ? <Cloud size={15} strokeWidth={2.3} aria-hidden /> : <CloudOff size={15} strokeWidth={2.3} aria-hidden />}
-          <span aria-live="polite">
-            {STATE_LABEL[state]}
-            {state === 'idle' && lastSyncAt ? ` · ${since(lastSyncAt)}` : ''}
+      <Card className="mt-2 divide-y divide-line overflow-hidden">
+        <div className="flex items-center gap-3 px-4 py-3.5">
+          <span
+            className={cx(
+              'grid h-8 w-8 shrink-0 place-items-center rounded-lg',
+              ok ? 'bg-done-soft text-done' : 'bg-pr-soft text-pr',
+            )}
+            aria-hidden
+          >
+            {ok ? <Cloud size={18} strokeWidth={2.3} /> : <CloudOff size={18} strokeWidth={2.3} />}
           </span>
-        </p>
-        <p className="mt-2 text-[13px] leading-relaxed text-ink-3">
-          Muscu, Santé et Étirements sont sauvegardés sur ton compte et identiques sur tous tes
-          appareils. Les photos de progression restent sur l’appareil.
-        </p>
-
-        <div className="mt-4 flex flex-col gap-2">
-          <Button
-            variant="tinted"
-            full
-            disabled={state === 'syncing'}
-            onClick={() => {
-              void syncAll().then((restored) => {
-                if (restored) window.location.reload();
-              });
-            }}
-          >
-            <RefreshCw size={17} strokeWidth={2.3} aria-hidden className={cx(state === 'syncing' && 'animate-spin')} />
-            Synchroniser maintenant
-          </Button>
-          <Button
-            variant="danger"
-            full
-            disabled={leaving}
-            onClick={() => {
-              setLeaving(true);
-              // Les donnees restent sur l'appareil (hors ligne, elles servent
-              // de base) ; seule la porte se referme.
-              forgetDevice();
-              void supabase().auth.signOut();
-            }}
-          >
-            <LogOut size={17} strokeWidth={2.3} aria-hidden />
-            Se déconnecter
-          </Button>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[15px] font-semibold">{email ?? '…'}</span>
+            <span className="block text-[13px] text-ink-2" aria-live="polite">
+              {STATE_LABEL[state]}
+              {state === 'idle' && lastSyncAt ? ` · ${since(lastSyncAt)}` : ''}
+            </span>
+          </span>
         </div>
+        <button
+          type="button"
+          disabled={state === 'syncing'}
+          onClick={() => {
+            void syncAll().then((restored) => {
+              if (restored) window.location.reload();
+            });
+          }}
+          className="pressable flex min-h-[52px] w-full items-center gap-3 px-4 text-left text-[15px] font-semibold text-accent active:bg-alt disabled:opacity-50"
+        >
+          <RefreshCw size={18} strokeWidth={2.3} aria-hidden className={cx('mx-[7px]', state === 'syncing' && 'animate-spin')} />
+          Synchroniser maintenant
+        </button>
+        <button
+          type="button"
+          disabled={leaving}
+          onClick={() => {
+            setLeaving(true);
+            // Les donnees restent sur l'appareil ; seule la porte se referme.
+            forgetDevice();
+            void supabase().auth.signOut();
+          }}
+          className="pressable flex min-h-[52px] w-full items-center gap-3 px-4 text-left text-[15px] font-semibold text-red-600 active:bg-alt disabled:opacity-50"
+        >
+          <LogOut size={18} strokeWidth={2.3} aria-hidden className="mx-[7px]" />
+          Se déconnecter
+        </button>
       </Card>
     </section>
   );

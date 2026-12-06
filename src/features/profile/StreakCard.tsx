@@ -87,10 +87,6 @@ function plural(n: number, word: string): string {
 
 /** Une phrase, qui dit toujours ce qu'il faut faire ou ce qui a ete fait. */
 function statusLine(streak: WeekStreak, totalWorkouts: number): string {
-  const rule =
-    streak.target > 1
-      ? `Une semaine compte dès ${streak.target} séances, ton objectif.`
-      : 'Une séance dans la semaine suffit à la faire compter.';
 
   if (streak.thisWeekDone) {
     if (streak.current >= streak.best && streak.current > 1) {
@@ -106,8 +102,9 @@ function statusLine(streak: WeekStreak, totalWorkouts: number): string {
     return `Encore ${plural(streak.remaining, 'séance')} cette semaine pour garder la flamme.`;
   }
 
-  if (totalWorkouts === 0) return `Ta première semaine tenue allume la flamme. ${rule}`;
-  return `${plural(streak.remaining, 'séance')} cette semaine pour rallumer la flamme. ${rule}`;
+  // L'objectif chiffre est juste en dessous : inutile de le repeter ici.
+  if (totalWorkouts === 0) return 'Tiens ton objectif une semaine pour allumer la flamme.';
+  return `${plural(streak.remaining, 'séance')} cette semaine pour rallumer la flamme.`;
 }
 
 /**

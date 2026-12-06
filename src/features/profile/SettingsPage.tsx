@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check, ChevronLeft, Download, Plus, Upload, Volume2, X } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Download, FileSpreadsheet, Plus, Trash2, Upload, X } from 'lucide-react';
 import type { Exercise, Settings, Workout } from '@/types/domain';
 import type { GymBrand } from '@/types/gym';
 import { GYM_BRANDS, GYM_LABELS } from '@/types/gym';
@@ -151,7 +151,7 @@ export default function SettingsPage() {
         Réglages
       </h1>
 
-      <div className="mt-5 space-y-7 px-4">
+      <div className="mt-6 space-y-8 px-4">
         {/* En tete : c'est la seule section qui n'a lieu d'etre que dans
             Safari, et celui qui la cherche vient precisement pour elle. */}
         <InstallLink />
@@ -175,7 +175,7 @@ export default function SettingsPage() {
             />
             <Toggle
               label="Noter l’effort de chaque série"
-              hint="Ajoute une colonne d’effort à la séance. Sans elle, la suggestion de surcharge reste prudente."
+              hint="Affine les suggestions de charge"
               checked={settings.rpeEnabled}
               onChange={(v) => patch({ rpeEnabled: v })}
             />
@@ -190,7 +190,7 @@ export default function SettingsPage() {
             )}
             <Toggle
               label="Vibration en fin de repos"
-              hint="Fonctionne sur Android. iOS ne donne accès à aucune vibration depuis le web."
+              hint="Android uniquement"
               checked={settings.vibrationEnabled}
               onChange={(v) => patch({ vibrationEnabled: v })}
             />
@@ -206,86 +206,49 @@ export default function SettingsPage() {
             {settings.soundEnabled && (
               <div className="px-4 py-3">
                 <p className="text-[15px] font-semibold">Sonnerie</p>
-                <p className="mt-0.5 text-[13px] leading-snug text-ink-2">
-                  Touche pour l’entendre. Le son choisi est joué à la fin de chaque repos.
-                </p>
-                <ul className="mt-3 space-y-2">
+                {/* Toucher choisit ET fait entendre : on n'essaie une sonnerie
+                    que pour savoir si on la garde. */}
+                <div className="mt-2.5 grid grid-cols-2 gap-2">
                   {CHIMES.map((chime) => {
                     const choisie = (settings.chimeId ?? DEFAULT_CHIME) === chime.id;
                     return (
-                      <li key={chime.id}>
-                        {/* Toucher CHOISIT et FAIT ENTENDRE d'un seul geste.
-                            Separer les deux aurait demande un bouton d'ecoute
-                            par ligne, et on n'essaie une sonnerie que pour
-                            savoir si on la garde. */}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            patch({ chimeId: chime.id });
-                            void previewRestChime(chime.id).then(setEcoute);
-                          }}
-                          aria-pressed={choisie}
-                          className={cx(
-                            'pressable pressable-wide flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left',
-                            choisie
-                              ? 'border-accent bg-accent-soft'
-                              : 'border-line bg-white active:bg-alt',
-                          )}
-                        >
-                          <span
-                            className={cx(
-                              'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
-                              choisie ? 'bg-accent text-white' : 'bg-alt text-ink-3',
-                            )}
-                          >
-                            {choisie ? (
-                              <Check size={17} strokeWidth={3} />
-                            ) : (
-                              <Volume2 size={16} strokeWidth={2.4} />
-                            )}
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span
-                              className={cx(
-                                'block text-[15px] font-semibold',
-                                choisie && 'text-accent',
-                              )}
-                            >
-                              {chime.label}
-                            </span>
-                            <span className="block text-[13px] leading-snug text-ink-2">
-                              {chime.hint}
-                            </span>
-                          </span>
-                        </button>
-                      </li>
+                      <button
+                        key={chime.id}
+                        type="button"
+                        onClick={() => {
+                          patch({ chimeId: chime.id });
+                          void previewRestChime(chime.id).then(setEcoute);
+                        }}
+                        aria-pressed={choisie}
+                        className={cx(
+                          'pressable flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 font-display text-[15px] font-bold transition-colors duration-200',
+                          choisie ? 'bg-accent text-white' : 'bg-alt text-ink-2',
+                        )}
+                      >
+                        {choisie && <Check size={16} strokeWidth={3} aria-hidden />}
+                        {chime.label}
+                      </button>
                     );
                   })}
-                </ul>
-
-                {/* Ces deux rappels sont PERMANENTS, et non affiches seulement
-                    en cas d'echec : dans les deux cas, rien ne parvient a la
-                    page, qui croit sincerement avoir joue. Ce sont les deux
-                    causes de loin les plus frequentes d'un silence sur iPhone,
-                    et aucune des deux ne se devine. */}
-                <div className="mt-3 space-y-1.5 text-[13px] leading-relaxed text-ink-3">
-                  <p className="font-semibold text-ink-2">Tu n’entends rien ? Sur iPhone :</p>
-                  <p>
-                    Le petit interrupteur sur la tranche gauche coupe aussi le son des
-                    applications web, même avec le volume à fond.
-                  </p>
-                  <p>
-                    Le volume ne se règle que <strong className="font-semibold">pendant</strong>{' '}
-                    qu’un son joue. Touche une sonnerie, puis monte le volume dans la foulée :
-                    sinon ce sont les sonneries du téléphone que tu règles.
-                  </p>
                 </div>
+
+                {/* Les deux causes de silence les plus frequentes sur iPhone ne
+                    se devinent pas : l'aide reste a portee, repliee. */}
+                <details className="group mt-3">
+                  <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-1 text-[14px] font-semibold text-accent">
+                    Pas de son sur iPhone ?
+                    <ChevronRight size={16} strokeWidth={2.6} className="transition-transform duration-200 group-open:rotate-90" aria-hidden />
+                  </summary>
+                  <ul className="space-y-1.5 pb-1 text-[14px] leading-snug text-ink-2">
+                    <li>• Vérifie le bouton silencieux sur la tranche.</li>
+                    <li>• Monte le volume pendant qu’une sonnerie joue.</li>
+                  </ul>
+                </details>
 
                 {ecoute === 'bloque' && (
                   <div className="mt-2">
                     <Banner tone="pr">
-                      Ton téléphone refuse le son à Muscu pour l’instant. Touche à nouveau une
-                      sonnerie : l’autorisation se donne sur un appui.
+                      Son bloqué pour l’instant. Touche à nouveau une sonnerie.
                     </Banner>
                   </div>
                 )}
@@ -293,8 +256,7 @@ export default function SettingsPage() {
                 {ecoute === 'indisponible' && (
                   <div className="mt-2">
                     <Banner tone="pr">
-                      Ce navigateur ne sait pas produire de son. La vibration et la notification
-                      continuent de fonctionner.
+                      Pas de son possible sur ce navigateur.
                     </Banner>
                   </div>
                 )}
@@ -303,7 +265,7 @@ export default function SettingsPage() {
 
             <Toggle
               label="Notification en fin de repos"
-              hint="Prévient même si tu as quitté l’application. Sur iPhone, il faut avoir ajouté Muscu à l’écran d’accueil."
+              hint="Même app fermée"
               checked={settings.notificationsEnabled}
               disabled={notifState === 'unsupported' || notifState === 'denied'}
               onChange={(v) => {
@@ -320,8 +282,7 @@ export default function SettingsPage() {
           {notifState === 'denied' && (
             <div className="mt-2">
               <Banner tone="pr">
-                Les notifications sont bloquées pour ce site dans les réglages de ton téléphone. Le
-                son et la vibration continuent de fonctionner.
+                Notifications bloquées dans les réglages du téléphone.
               </Banner>
             </div>
           )}
@@ -329,10 +290,6 @@ export default function SettingsPage() {
 
         <section>
           <SectionLabel>Ta salle</SectionLabel>
-          <p className="mt-2 text-[14px] leading-relaxed text-ink-2">
-            Ce que tu coches ici sert au calculateur de disques et aux suggestions de surcharge : on
-            ne te proposera jamais une charge que tu ne peux pas réellement monter.
-          </p>
 
           <GymPicker selected={settings.gym ?? null} onSelect={(gym) => patch({ gym })} />
 
@@ -361,31 +318,33 @@ export default function SettingsPage() {
           />
         </section>
 
-        {/* TOUT ce qui touche aux donnees vit ici, et nulle part ailleurs.
-            La sauvegarde complete vivait aussi dans la feuille « Mon compte » :
-            deux endroits pour la meme chose obligent a se demander lequel fait
-            quoi, et rien ne distinguait vraiment les deux. */}
+        {/* Tout ce qui touche aux donnees, en lignes d'action : le libelle
+            suffit, les explications n'arrivent qu'au moment d'agir. */}
         <section>
           <SectionLabel>Tes données</SectionLabel>
-          <p className="mt-2 text-[14px] leading-relaxed text-ink-2">
-            {syncConfigured
-              ? 'Tout est enregistré sur cet appareil et sauvegardé sur ton compte. Un fichier de sauvegarde reste utile en plus, par précaution.'
-              : 'Tout est enregistré sur cet appareil, et nulle part ailleurs. Rien ne part sur un serveur. En contrepartie, pense à faire une sauvegarde de temps en temps.'}
-          </p>
-
-          <p className="mt-4 text-[13px] font-semibold text-ink-2">Sauvegarde complète</p>
-          <p className="mt-1 text-[13px] leading-relaxed text-ink-3">
-            Un fichier avec l’intégralité de ce que tu as saisi (séances, exercices, records,
-            réglages) qui remet tout à l’identique sur un autre téléphone.
-          </p>
-          <Button variant="secondary" full className="mt-2" onClick={() => void exportAll()}>
-            <Download size={16} strokeWidth={2.2} />
-            {busy === 'export' ? 'Extraction…' : 'Extraire toutes mes données'}
-          </Button>
-          <Button variant="secondary" full className="mt-2" onClick={() => fileRef.current?.click()}>
-            <Upload size={16} strokeWidth={2.2} />
-            {busy === 'lecture' ? 'Lecture…' : 'Restaurer une sauvegarde'}
-          </Button>
+          <Card className="mt-2 divide-y divide-line overflow-hidden">
+            <ActionRow
+              icon={<Download size={18} strokeWidth={2.3} />}
+              label={busy === 'export' ? 'Extraction…' : 'Exporter une sauvegarde'}
+              onClick={() => void exportAll()}
+            />
+            <ActionRow
+              icon={<Upload size={18} strokeWidth={2.3} />}
+              label={busy === 'lecture' ? 'Lecture…' : 'Restaurer une sauvegarde'}
+              onClick={() => fileRef.current?.click()}
+            />
+            <ActionRow
+              icon={<FileSpreadsheet size={18} strokeWidth={2.3} />}
+              label="Historique pour tableur (CSV)"
+              onClick={() => void exportCsv()}
+            />
+            <ActionRow
+              icon={<Trash2 size={18} strokeWidth={2.3} />}
+              label="Effacer toutes les données"
+              tone="danger"
+              onClick={() => setConfirmWipe(true)}
+            />
+          </Card>
           <input
             ref={fileRef}
             type="file"
@@ -401,27 +360,15 @@ export default function SettingsPage() {
           />
           {message && (
             <p
+              role="status"
               className={cx(
-                'mt-2 text-[13px] leading-relaxed',
+                'mt-2 px-1 text-[13px] leading-relaxed',
                 message.tone === 'erreur' ? 'text-red-600' : 'text-ink-2',
               )}
             >
               {message.text}
             </p>
           )}
-
-          <p className="mt-5 text-[13px] font-semibold text-ink-2">Analyse</p>
-          <p className="mt-1 text-[13px] leading-relaxed text-ink-3">
-            Une ligne par série, à ouvrir dans un tableur. Ce format ne se réimporte pas.
-          </p>
-          <Button variant="secondary" full className="mt-2" onClick={() => void exportCsv()}>
-            <Download size={16} strokeWidth={2.2} />
-            Exporter l’historique en CSV
-          </Button>
-
-          <Button variant="danger" full className="mt-5" onClick={() => setConfirmWipe(true)}>
-            Effacer toutes les données
-          </Button>
         </section>
 
         <WhatsNewLink />
@@ -438,8 +385,7 @@ export default function SettingsPage() {
                 {new Date(pending.exportedAt).toLocaleDateString('fr-FR')}.
               </p>
               <p className="text-[15px] leading-relaxed text-ink-2">
-                Tout ce qui se trouve actuellement sur CET appareil sera remplacé, pas fusionné.
-                Si tu as des séances ici qui ne sont pas dans le fichier, extrais-les d’abord.
+                Tes données Muscu actuelles seront remplacées par celles du fichier.
               </p>
               <Button
                 variant="danger"
@@ -473,8 +419,9 @@ export default function SettingsPage() {
 
       <Sheet open={confirmWipe} onClose={() => setConfirmWipe(false)} title="Tout effacer">
         <p className="pb-4 text-[15px] leading-relaxed text-ink-2">
-          Séances, records et exercices seront supprimés définitivement de cet appareil.
-          Si tu n’as pas exporté ton historique, il sera perdu.
+          {syncConfigured
+            ? 'Séances, records et exercices seront supprimés, sur cet appareil et sur ton compte.'
+            : 'Séances, records et exercices seront supprimés définitivement de cet appareil.'}
         </p>
         <div className="space-y-2 pb-2">
           <Button
@@ -525,9 +472,7 @@ function GymPicker({
       </div>
       {selected !== null && (
         <p className="mt-2 text-[13px] leading-relaxed text-ink-3">
-          {confirmedCount(selected)} mouvements du catalogue sont confirmés réalisables chez{' '}
-          {GYM_LABELS[selected]}. Le relevé est partiel : les autres ne sont pas signalés comme
-          absents, simplement pas encore vérifiés.
+          {confirmedCount(selected)} mouvements vérifiés chez {GYM_LABELS[selected]}.
         </p>
       )}
     </>
@@ -694,8 +639,8 @@ function RestDefaultPicker({
   onChange: (changes: Partial<Settings>) => void;
 }) {
   const options = [
-    { fixed: false, label: 'Selon l’exercice', meaning: 'Ex. 4 min au squat, 1 min aux élévations' },
-    { fixed: true, label: 'Toujours le même', meaning: fixed ? formatDuration(seconds) : 'Le temps que tu choisis' },
+    { fixed: false, label: 'Selon l’exercice', meaning: 'Adapté à chacun' },
+    { fixed: true, label: 'Toujours le même', meaning: fixed ? formatDuration(seconds) : 'Un seul temps' },
   ];
   return (
     <div className="px-4 py-3">
@@ -737,11 +682,6 @@ function RestDefaultPicker({
           <RestPicker valueSec={seconds} onChange={(defaultRestSec) => onChange({ defaultRestSec })} />
         </div>
       )}
-      <p className="mt-2 text-[13px] leading-snug text-ink-3">
-        S’applique aux exercices que tu ajoutes à une séance ou à une routine. Les routines déjà
-        écrites gardent leurs repos, et tu peux toujours changer celui d’un exercice depuis son
-        menu « … ».
-      </p>
     </div>
   );
 }
@@ -790,11 +730,43 @@ function EffortScalePicker({
         })}
       </div>
       <p className="mt-2 text-[13px] leading-snug text-ink-2">{active.example}</p>
-      <p className="mt-1 text-[13px] leading-snug text-ink-3">
-        Les deux disent la même chose : RIR = 10 − RPE. Changer d’échelle ne modifie rien, ton
-        historique se relit simplement dans la nouvelle.
-      </p>
     </div>
+  );
+}
+
+/** Ligne d'action d'une carte : icone, libelle, chevron. */
+function ActionRow({
+  icon,
+  label,
+  tone = 'neutral',
+  onClick,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  tone?: 'neutral' | 'danger';
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cx(
+        'pressable flex min-h-[52px] w-full items-center gap-3 px-4 text-left text-[15px] font-semibold active:bg-alt',
+        tone === 'danger' ? 'text-red-600' : 'text-ink',
+      )}
+    >
+      <span
+        className={cx(
+          'grid h-8 w-8 shrink-0 place-items-center rounded-lg',
+          tone === 'danger' ? 'bg-red-50 text-red-600' : 'bg-accent-soft text-accent',
+        )}
+        aria-hidden
+      >
+        {icon}
+      </span>
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      {tone === 'neutral' && <ChevronRight size={17} className="shrink-0 text-ink-3" aria-hidden />}
+    </button>
   );
 }
 

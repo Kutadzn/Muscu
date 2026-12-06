@@ -2,12 +2,12 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BarChart3, ChevronRight, Dumbbell, History, Minus, Plus, Settings } from 'lucide-react';
+import { ChevronRight, Minus, Plus, Settings } from 'lucide-react';
 import type { Exercise, PersonalRecord, Settings as AppSettings, Workout } from '@/types/domain';
 import { exerciseRepo, recordRepo, settingsRepo, workoutRepo } from '@/services/repositories';
 import { bucketByWeek, daysTrainedThisWeek, weekStreak } from '@/lib/weekly';
 import { entryWorkingSetCount, formatVolume, formatWeight, workoutVolume } from '@/lib/metrics';
-import { Card, EmptyState, PageTitle, SectionLabel, Stat, cx } from '@/ui/primitives';
+import { Card, PageTitle, SectionLabel, Stat, cx } from '@/ui/primitives';
 import WeeklyGoalWidget from './WeeklyGoalWidget';
 import YearHeatmap from './YearHeatmap';
 import StreakCard from './StreakCard';
@@ -189,10 +189,9 @@ export default function ProfilePage() {
       <section className="mt-8 px-4">
         <SectionLabel>Records</SectionLabel>
         {topRecords.length === 0 ? (
-          <EmptyState title="Pas encore de record">
-            Dès ta première série validée, tes records apparaîtront ici et se mettront à jour tout
-            seuls.
-          </EmptyState>
+          <p className="mt-2 rounded-card border border-line px-4 py-5 text-center text-[15px] text-ink-2">
+            Tes records apparaîtront après ta première série.
+          </p>
         ) : (
           <ul className="mt-2 divide-y divide-line rounded-xl border border-line">
             {topRecords.map((record) => {
@@ -227,39 +226,23 @@ export default function ProfilePage() {
           </ul>
         )}
         {topRecords.length > 0 && (
-          <p className="mt-2 text-[13px] leading-relaxed text-ink-3">
-            Le chiffre en ambre est ton 1RM estimé, calculé avec la formule de Brzycki. Il compare
-            honnêtement une série lourde et courte à une série plus légère et longue.
-          </p>
+          <p className="mt-2 px-1 text-[13px] text-ink-3">En ambre : ton 1RM estimé.</p>
         )}
       </section>
 
-      {/* Raccourcis en liste groupee, tuiles de couleur : la page « Plus » de
-          l'ancien Muscu. */}
+      {/* Historique, Analyse et Exercices sont deja dans la barre d'onglets :
+          seuls les reglages meritent une entree ici, bien visible. */}
       <section className="mt-8 px-4">
-        <SectionLabel>Raccourcis</SectionLabel>
-        <ul className="card mt-2 divide-y divide-line overflow-hidden">
-          {SHORTCUTS.map(({ to, label, hint, Icon, color }) => (
-            <li key={to}>
-              <Link to={to} className="pressable pressable-wide flex min-h-[56px] items-center gap-3 px-3 py-2.5">
-                <IconTile Icon={Icon} color={color} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[15px] font-semibold">{label}</span>
-                  <span className="block truncate text-[13px] text-ink-2">{hint}</span>
-                </span>
-                <ChevronRight size={18} className="shrink-0 text-ink-3" />
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <Link
+          to="/profil/reglages"
+          className="card pressable pressable-wide flex min-h-[56px] items-center gap-3 px-3 py-2.5"
+        >
+          <IconTile Icon={Settings} color="#8E8E93" />
+          <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">Réglages et sauvegarde</span>
+          <ChevronRight size={18} className="shrink-0 text-ink-3" />
+        </Link>
       </section>
     </div>
   );
 }
 
-const SHORTCUTS = [
-  { to: '/historique', label: 'Historique', hint: 'Toutes tes séances passées', Icon: History, color: '#FF3B30' },
-  { to: '/analyse', label: 'Analyse', hint: 'Volume par muscle et progression', Icon: BarChart3, color: '#34C759' },
-  { to: '/exercices', label: 'Exercices', hint: 'Bibliothèque et exercices perso', Icon: Dumbbell, color: '#FF9500' },
-  { to: '/profil/reglages', label: 'Sauvegarde et réglages', hint: 'Thème, export, minuteur', Icon: Settings, color: '#8E8E93' },
-];

@@ -39,9 +39,6 @@ export default function ThemePicker() {
           );
         })}
       </div>
-      <p className="mt-2 text-[13px] leading-snug text-ink-3">
-        Automatique suit le réglage de ton téléphone. Vaut pour Muscu, Santé et Étirements.
-      </p>
     </div>
   );
 }
