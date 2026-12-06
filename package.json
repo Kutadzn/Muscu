@@ -16,6 +16,7 @@
   "dependencies": {
     "@fontsource/inter": "^5.3.1",
     "@fontsource/plus-jakarta-sans": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.0",
     "date-fns": "^4.1.0",
     "date-fns3": "npm:date-fns@^3.6.0",
     "framer-motion": "^11.3.0",

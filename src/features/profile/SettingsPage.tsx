@@ -26,6 +26,8 @@ import RestPicker from '@/features/workout/RestPicker';
 import { InstallLink } from '@/features/onboarding/IOSInstallPrompt';
 import { WhatsNewLink } from '@/features/onboarding/WhatsNew';
 import ThemePicker from '@/shell/ThemePicker';
+import AccountCard from '@/sync/AccountCard';
+import { syncConfigured } from '@/sync/config';
 import {
   notificationPermission,
   previewRestChime,
@@ -153,6 +155,8 @@ export default function SettingsPage() {
         {/* En tete : c'est la seule section qui n'a lieu d'etre que dans
             Safari, et celui qui la cherche vient precisement pour elle. */}
         <InstallLink />
+
+        <AccountCard />
 
         <section>
           <SectionLabel>Apparence</SectionLabel>
@@ -364,8 +368,9 @@ export default function SettingsPage() {
         <section>
           <SectionLabel>Tes données</SectionLabel>
           <p className="mt-2 text-[14px] leading-relaxed text-ink-2">
-            Tout est enregistré sur cet appareil, et nulle part ailleurs. Rien ne part sur un
-            serveur. En contrepartie, pense à faire une sauvegarde de temps en temps.
+            {syncConfigured
+              ? 'Tout est enregistré sur cet appareil et sauvegardé sur ton compte. Un fichier de sauvegarde reste utile en plus, par précaution.'
+              : 'Tout est enregistré sur cet appareil, et nulle part ailleurs. Rien ne part sur un serveur. En contrepartie, pense à faire une sauvegarde de temps en temps.'}
           </p>
 
           <p className="mt-4 text-[13px] font-semibold text-ink-2">Sauvegarde complète</p>

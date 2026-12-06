@@ -54,3 +54,15 @@ Muscu reprend le code de trois applications d'Antoine ([@antwnlifts](https://ins
 Muscu est donc lui aussi sous [GNU AGPL-3.0](./LICENSE). Si tu publies ou héberges une version, tu dois en partager le code source sous la même licence, en gardant ces crédits.
 
 © 2026 Antoine (GymTrack, MacroTrack, StretchTrack), adaptations pour Muscu.
+
+## Compte et sauvegarde en ligne (facultatif)
+
+Sans configuration, l'app reste 100 % locale. Pour la rendre privée et synchronisée entre appareils :
+
+1. Créer un projet sur [supabase.com](https://supabase.com).
+2. *SQL Editor* : coller et exécuter `supabase/schema.sql`.
+3. *Authentication > Users > Add user* : créer son compte (e-mail + mot de passe, « Auto confirm »).
+4. *Authentication > Sign In / Providers* : désactiver « Allow new users to sign up ». Plus personne d'autre ne peut créer de compte.
+5. Copier `.env.example` en `.env.local` et y mettre l'URL du projet et la clé `anon public` (*Project Settings > API*). Mettre les deux mêmes variables dans Vercel (*Settings > Environment Variables*).
+
+Chaque section (Muscu, Santé, Étirements) est envoyée après chaque modification et reprise à l'ouverture sur les autres appareils. Restent sur l'appareil : les records (recalculés), la séance en cours et les photos de progression. Les 20 versions précédentes de chaque section sont gardées dans `snapshot_history`.

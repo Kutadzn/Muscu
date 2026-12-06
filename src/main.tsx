@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import Root from './shell/Root';
+import AuthGate from './sync/AuthGate';
 import { initTheme } from './shell/theme';
 import { primeAudio } from './services/feedback';
 // Polices servies par l'app elle-meme (hors ligne, aucun appel a Google Fonts).
@@ -32,6 +33,8 @@ initTheme();
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
-    <Root />
+    <AuthGate>
+      <Root />
+    </AuthGate>
   </StrictMode>,
 );
