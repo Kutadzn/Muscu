@@ -18,10 +18,13 @@
     <!-- PWA iOS : plein ecran depuis l'ecran d'accueil, sans barre Safari. -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <!-- black-translucent : la page passe SOUS la barre d'etat (la bande opaque du
-         haut, src/shell/Root.tsx, lui donne sa couleur) au lieu qu'iOS y pose son
-         propre fond floute. -->
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!-- "default", surtout pas "black-translucent" : depuis iOS 26, en app installee,
+         black-translucent dessine la page des le haut de l'ecran mais la coupe
+         62 pt trop tot en bas (bande noire que rien ne peut atteindre). Avec
+         "default", la page commence sous la barre d'etat (teintee par theme-color,
+         voir src/shell/Root.tsx) et descend jusqu'au bord de l'ecran.
+         iOS ne relit ce reglage qu'a l'ajout sur l'ecran d'accueil. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Muscu" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
@@ -36,7 +39,11 @@
         try {
           var p = localStorage.getItem('muscu:theme') || 'auto';
           var d = p === 'sombre' || (p === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-          if (d) document.documentElement.classList.add('dark');
+          if (d) {
+            document.documentElement.classList.add('dark');
+            // Barre d'etat iOS (style default) teintee par theme-color des le lancement.
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#000000');
+          }
         } catch (e) {}
       })();
     </script>

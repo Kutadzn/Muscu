@@ -66,24 +66,8 @@
   body,
   #root {
     height: 100%;
-    /* Tout defile dans les <main> des sections, jamais la page elle-meme : en
-       app installee sur iPhone, l'app depasse la hauteur annoncee par iOS (voir
-       src/main.tsx) et la page ne doit pas en devenir scrollable. */
+    /* Tout defile dans les <main> des sections, jamais la page elle-meme. */
     overflow: hidden;
-  }
-
-  /* App installee sur iPhone : iOS ne donne tout l'ecran a l'app que si la page
-     demande 100vh (100dvh, 100% et innerHeight restent courts de la hauteur de
-     la barre d'etat, et la tab bar flottait au-dessus d'une bande vide). */
-  @media (display-mode: standalone), (display-mode: fullscreen) {
-    :root {
-      --vh: 100vh;
-    }
-    html,
-    body,
-    #root {
-      height: 100vh;
-    }
   }
 
   html {

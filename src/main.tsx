@@ -17,26 +17,17 @@ import './shell/liquid/liquid.css';
 /**
  * Hauteur reelle du viewport.
  *
- * Dans Safari, 100vh compte la barre d'URL retractile et deborde : on mesure
- * window.innerHeight et on la publie dans --vh.
- *
- * En app installee (ecran d'accueil), c'est l'inverse : iOS annonce une hauteur
- * trop courte (innerHeight, 100dvh, 100%) et ne donne tout l'ecran a l'app que
- * si la page demande 100vh. La feuille de style s'en charge
- * (@media display-mode: standalone) : ici, on ne touche alors a rien.
+ * 100vh compte la barre d'URL retractile de Safari mobile et deborde donc de
+ * l'ecran, ce qui pousse la tab bar sous le pli. On mesure la vraie hauteur et
+ * on la republie en variable CSS. (En app installee sur iPhone, la bonne hauteur
+ * depend du style de barre d'etat : voir index.html.)
  */
-const standalone =
-  (navigator as Navigator & { standalone?: boolean }).standalone === true ||
-  window.matchMedia('(display-mode: standalone)').matches;
-
 function syncViewportHeight(): void {
   document.documentElement.style.setProperty('--vh', `${window.innerHeight}px`);
 }
-if (!standalone) {
-  syncViewportHeight();
-  window.addEventListener('resize', syncViewportHeight);
-  window.addEventListener('orientationchange', syncViewportHeight);
-}
+syncViewportHeight();
+window.addEventListener('resize', syncViewportHeight);
+window.addEventListener('orientationchange', syncViewportHeight);
 
 primeAudio();
 initTheme();
