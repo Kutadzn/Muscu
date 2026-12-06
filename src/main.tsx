@@ -17,16 +17,35 @@ import './shell/liquid/liquid.css';
 /**
  * Hauteur reelle du viewport.
  *
- * 100vh compte la barre d'URL retractile de Safari mobile et deborde donc de
- * l'ecran, ce qui pousse la tab bar sous le pli. On mesure la vraie hauteur et
- * on la republie en variable CSS.
+ * Dans Safari, 100vh compte la barre d'URL retractile et deborde : on mesure
+ * window.innerHeight. Mais en app installee (ecran d'accueil), iOS renvoie une
+ * hauteur amputee de la barre d'etat (62 pt sur un iPhone a Dynamic Island) :
+ * la tab bar flottait alors au-dessus d'une bande vide. En plein ecran il n'y a
+ * aucune barre a eviter : on prend toute la hauteur de l'ecran.
  */
+const standalone =
+  (navigator as Navigator & { standalone?: boolean }).standalone === true ||
+  window.matchMedia('(display-mode: standalone)').matches;
+
 function syncViewportHeight(): void {
-  document.documentElement.style.setProperty('--vh', `${window.innerHeight}px`);
+  let h = window.innerHeight;
+  if (standalone) {
+    // screen.* reste en portrait sur iOS : on choisit le cote selon l'orientation.
+    const landscape = window.innerWidth > window.innerHeight;
+    const screenH = landscape
+      ? Math.min(screen.width, screen.height)
+      : Math.max(screen.width, screen.height);
+    // Ecart modeste = la barre d'etat oubliee. Ecart franc = clavier ouvert : on le suit.
+    if (screenH - h < 120) h = Math.max(h, screenH);
+  }
+  document.documentElement.style.setProperty('--vh', `${h}px`);
 }
 syncViewportHeight();
 window.addEventListener('resize', syncViewportHeight);
 window.addEventListener('orientationchange', syncViewportHeight);
+// iOS peut corriger sa hauteur juste apres le lancement, sans evenement resize.
+window.addEventListener('pageshow', syncViewportHeight);
+window.setTimeout(syncViewportHeight, 400);
 
 primeAudio();
 initTheme();

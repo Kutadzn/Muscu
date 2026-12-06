@@ -66,6 +66,10 @@
   body,
   #root {
     height: 100%;
+    /* Tout defile dans les <main> des sections, jamais la page elle-meme : en
+       app installee sur iPhone, l'app depasse la hauteur annoncee par iOS (voir
+       src/main.tsx) et la page ne doit pas en devenir scrollable. */
+    overflow: hidden;
   }
 
   html {
