@@ -160,6 +160,22 @@ async function loadBaseMonthRecords(startedAt: number): Promise<Map<string, Pers
 
 export const useWorkoutStore = create<WorkoutState>((set, get) => {
   /** Persiste l'etat courant. Appele apres chaque mutation, sans exception. */
+  /**
+   * Un lancement a la fois. Le depart attend la lecture des records avant
+   * d'ecrire la seance : un double tap sur « Démarrer » ou « Lancer » en
+   * partait deux, et la seconde ecrasait la premiere.
+   */
+  let starting = false;
+  const once = async (run: () => Promise<void>): Promise<void> => {
+    if (starting) return;
+    starting = true;
+    try {
+      await run();
+    } finally {
+      starting = false;
+    }
+  };
+
   const persist = async (): Promise<void> => {
     const { workout, restTimer, resumed } = get();
     if (!workout) {
@@ -269,7 +285,7 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => {
       set({ minimized });
     },
 
-    async startEmpty() {
+    startEmpty: () => once(async () => {
       const startedAt = Date.now();
       const baseRecords = await loadBaseRecords(false);
       const baseMonthRecords = await loadBaseMonthRecords(startedAt);
@@ -291,9 +307,9 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => {
         minimized: false,
       });
       await persist();
-    },
+    }),
 
-    async startFromRoutine(routine) {
+    startFromRoutine: (routine) => once(async () => {
       const startedAt = Date.now();
       const baseRecords = await loadBaseRecords(false);
       const baseMonthRecords = await loadBaseMonthRecords(startedAt);
@@ -343,7 +359,7 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => {
         minimized: false,
       });
       await persist();
-    },
+    }),
 
     /**
      * Rouvre une seance terminee trop tot.

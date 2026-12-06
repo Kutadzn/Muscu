@@ -19,6 +19,9 @@ import {
 import { exerciseRepo, newId, routineRepo } from '@/services/repositories';
 import { Banner, Button, Sheet } from '@/ui/primitives';
 
+/** Un programme pese quelques Ko : au-dela, ce n'est pas un fichier Muscu. */
+const MAX_FILE_BYTES = 2 * 1024 * 1024;
+
 const DATE_FMT = new Intl.DateTimeFormat('fr-FR', {
   day: '2-digit',
   month: '2-digit',
@@ -39,17 +42,32 @@ export default function ImportProgramSheet({
   const [plan, setPlan] = useState<ImportPlan | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  /** Ecriture en cours : un second tap sur « Ajouter » dupliquait tout. */
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
 
   const reset = (): void => {
     setProgram(null);
     setPlan(null);
     setError(null);
     setDone(false);
+    setBusy(false);
   };
 
   const handleFile = async (file: File): Promise<void> => {
     reset();
-    const result = parseProgram(await file.text());
+    if (file.size > MAX_FILE_BYTES) {
+      setError('Ce fichier est trop lourd pour être un programme Muscu.');
+      return;
+    }
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      setError('Impossible de lire ce fichier. Réessaie, ou demande qu’on te le renvoie.');
+      return;
+    }
+    const result = parseProgram(text);
 
     if (!result.ok) {
       setError(result.error);
@@ -62,30 +80,40 @@ export default function ImportProgramSheet({
   };
 
   const confirm = async (): Promise<void> => {
-    if (!program || !plan) return;
+    if (!program || !plan || busyRef.current || done) return;
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      // On cree d'abord les exercices manquants, pour pouvoir resoudre toutes
+      // les references avant de construire la moindre routine.
+      const refToId = new Map(plan.matched.map((m) => [m.ref, m.exerciseId]));
 
-    // On cree d'abord les exercices manquants, pour pouvoir resoudre toutes
-    // les references avant de construire la moindre routine.
-    const refToId = new Map(plan.matched.map((m) => [m.ref, m.exerciseId]));
+      for (const missing of plan.missing) {
+        const created = await exerciseRepo.create({
+          name: missing.name,
+          muscleGroup: missing.muscleGroup,
+          equipment: missing.equipment,
+          defaultRestSec: missing.defaultRestSec,
+          defaultBarWeightKg: missing.defaultBarWeightKg,
+          isCustom: true,
+        });
+        refToId.set(normalizeRef(missing.name), created.id);
+      }
 
-    for (const missing of plan.missing) {
-      const created = await exerciseRepo.create({
-        name: missing.name,
-        muscleGroup: missing.muscleGroup,
-        equipment: missing.equipment,
-        defaultRestSec: missing.defaultRestSec,
-        defaultBarWeightKg: missing.defaultBarWeightKg,
-        isCustom: true,
-      });
-      refToId.set(normalizeRef(missing.name), created.id);
+      for (const routine of materializeRoutines(program, refToId, newId)) {
+        await routineRepo.save(routine);
+      }
+
+      setDone(true);
+      onImported();
+    } catch {
+      setError('L’import s’est arrêté en route. Vérifie ta liste : une partie a pu être ajoutée.');
+      setProgram(null);
+      setPlan(null);
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
     }
-
-    for (const routine of materializeRoutines(program, refToId, newId)) {
-      await routineRepo.save(routine);
-    }
-
-    setDone(true);
-    onImported();
   };
 
   return (
@@ -174,8 +202,8 @@ export default function ImportProgramSheet({
               Rien n’est remplacé : tes séances et ton historique actuels ne bougent pas.
             </p>
 
-            <Button full onClick={() => void confirm()}>
-              Ajouter à mes séances
+            <Button full disabled={busy} aria-busy={busy} onClick={() => void confirm()}>
+              {busy ? 'Ajout en cours…' : 'Ajouter à mes séances'}
             </Button>
           </>
         )}
@@ -183,7 +211,9 @@ export default function ImportProgramSheet({
         {done && (
           <>
             <Banner tone="done">
-              Programme importé. Tu le retrouves dans tes séances, onglet Séance.
+              {plan?.routineCount === 1
+                ? 'Séance importée. Elle est dans ta liste, hors dossier.'
+                : `${plan?.routineCount ?? ''} séances importées. Elles sont dans ta liste, hors dossier.`}
             </Banner>
             <Button
               full

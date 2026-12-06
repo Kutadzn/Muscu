@@ -355,6 +355,14 @@ export const routineRepo = {
   },
 
   /**
+   * Remet une seance supprimee telle quelle, date de modification comprise :
+   * c'est le « Annuler » du toast de suppression, elle doit revenir a sa place.
+   */
+  async restore(routine: Routine): Promise<void> {
+    await (await getDb()).put('routines', routine);
+  },
+
+  /**
    * Recale « derniere fois le… » sur ce que dit l'historique.
    *
    * Appelee apres la suppression d'une seance : la fin d'entrainement avait

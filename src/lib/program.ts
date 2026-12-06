@@ -14,7 +14,21 @@
  */
 
 import type { Equipment, MuscleGroup, Routine, RoutineItem, SetType } from '@/types/domain';
+import { MUSCLE_GROUP_LABELS } from '@/data/seedExercises';
 import { carrySetMarks } from './setTypes';
+
+/** Plafond de series par exercice a l'import : un fichier fautif ne doit pas geler l'app. */
+const MAX_IMPORTED_SETS = 20;
+
+const EQUIPMENTS: readonly Equipment[] = [
+  'barre',
+  'halteres',
+  'machine',
+  'poulie',
+  'poids du corps',
+  'kettlebell',
+  'autre',
+];
 
 /** Incremente a chaque changement cassant du format. */
 export const PROGRAM_FORMAT_VERSION = 2;
@@ -200,6 +214,26 @@ export function parseProgram(raw: string): ParseResult {
     return { ok: false, error: 'Ce programme est incomplet.' };
   }
 
+  // Chaque exercice decrit doit pouvoir etre cree tel quel chez le
+  // destinataire : un nom vide ou un groupe inconnu ferait planter l'apercu,
+  // ou creerait un mouvement que la bibliotheque ne sait pas ranger.
+  for (const exercise of candidate.exercises as unknown[]) {
+    const e = exercise as Partial<ProgramExercise> | null;
+    if (
+      typeof e?.ref !== 'string' ||
+      typeof e.name !== 'string' ||
+      e.name.trim() === '' ||
+      typeof e.muscleGroup !== 'string' ||
+      !(e.muscleGroup in MUSCLE_GROUP_LABELS)
+    ) {
+      return { ok: false, error: 'Ce programme est incomplet.' };
+    }
+  }
+
+  if (candidate.routines.length === 0) {
+    return { ok: false, error: 'Ce programme ne contient aucune séance.' };
+  }
+
   const knownRefs = new Set(candidate.exercises.map((e) => e?.ref));
   for (const routine of candidate.routines) {
     if (typeof routine?.name !== 'string' || !Array.isArray(routine.items)) {
@@ -224,7 +258,13 @@ export function parseProgram(raw: string): ParseResult {
       name: typeof candidate.name === 'string' ? candidate.name : 'Programme importé',
       note: typeof candidate.note === 'string' ? candidate.note : '',
       createdAt: typeof candidate.createdAt === 'number' ? candidate.createdAt : Date.now(),
-      exercises: candidate.exercises,
+      // Equipement et repos par defaut : valeurs sures si le fichier les omet.
+      exercises: candidate.exercises.map((e) => ({
+        ...e,
+        equipment: EQUIPMENTS.includes(e.equipment) ? e.equipment : 'autre',
+        defaultRestSec:
+          typeof e.defaultRestSec === 'number' && e.defaultRestSec >= 0 ? e.defaultRestSec : 120,
+      })),
       routines: candidate.routines,
     },
   };
@@ -290,7 +330,7 @@ export function materializeRoutines(
       // deplie ici, exactement comme la migration de base de donnees.
       const sets =
         Array.isArray(item.sets) && item.sets.length > 0
-          ? item.sets.map((planned) => ({
+          ? item.sets.slice(0, MAX_IMPORTED_SETS).map((planned) => ({
               id: makeId(),
               type: planned.type ?? 'normale',
               ...carrySetMarks(planned),
@@ -298,7 +338,7 @@ export function materializeRoutines(
               targetReps: planned.targetReps ?? null,
               targetRpe: planned.targetRpe ?? null,
             }))
-          : Array.from({ length: Math.max(1, item.targetSets ?? 3) }, () => ({
+          : Array.from({ length: Math.min(MAX_IMPORTED_SETS, Math.max(1, Math.floor(Number(item.targetSets ?? 3)) || 1)) }, () => ({
               id: makeId(),
               type: 'normale' as SetType,
               targetWeightKg: item.targetWeightKg ?? null,

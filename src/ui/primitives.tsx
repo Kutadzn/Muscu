@@ -240,8 +240,8 @@ export function EmptyState({
   return (
     <div className="flex flex-col items-center px-8 py-14 text-center">
       {icon && <div className="mb-4 text-ink-3">{icon}</div>}
-      <p className="font-display text-[19px] font-extrabold tracking-[-0.03em]">{title}</p>
-      {children && <p className="mt-2 max-w-[34ch] text-[15px] leading-relaxed text-ink-2">{children}</p>}
+      <p className="text-balance font-display text-[19px] font-extrabold tracking-[-0.03em]">{title}</p>
+      {children && <p className="mt-2 max-w-[34ch] text-pretty text-[15px] leading-relaxed text-ink-2">{children}</p>}
       {action && <div className="mt-6">{action}</div>}
     </div>
   );

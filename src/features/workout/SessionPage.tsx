@@ -13,6 +13,7 @@ import {
   ChevronDown,
   ChevronRight,
   Disc,
+  Download,
   FolderInput,
   FolderPlus,
   GripVertical,
@@ -20,6 +21,7 @@ import {
   Pencil,
   ListChecks,
   MoreHorizontal,
+  Play,
   Plus,
   Share,
   Trash2,
@@ -47,6 +49,8 @@ import { setGroups } from '@/lib/dropset';
 import { isToFailure } from '@/lib/setTypes';
 import { timeAgo } from '@/lib/timeAgo';
 import { Banner, Button, EmptyState, PageTitle, Sheet, cx } from '@/ui/primitives';
+import { toast, useToast } from '@/ui/Toast';
+import { MUSCLE_GROUP_LABELS } from '@/data/seedExercises';
 import { useAutoGrow } from '@/ui/useAutoGrow';
 import { MoveBar, MoveCard, SortableList, jiggleStyle } from '@/ui/Sortable';
 import { useSortable } from '@/ui/useSortable';
@@ -121,6 +125,20 @@ export default function SessionPage() {
 /* Lanceur                                                                     */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * « 27 nov. » plutot que « 27/11/2026 » : plus court (la ligne ne passe plus a
+ * la ligne sur un telephone) et plus lisible d'un coup d'oeil. L'annee n'est
+ * ajoutee que si elle differe de l'annee en cours.
+ */
+function shortDate(ts: number): string {
+  const d = new Date(ts);
+  return d.toLocaleDateString('fr-FR', {
+    day: 'numeric',
+    month: 'short',
+    ...(d.getFullYear() !== new Date().getFullYear() && { year: 'numeric' }),
+  });
+}
+
 function SessionLauncher({
   refreshToken,
   activeWorkout,
@@ -168,6 +186,23 @@ function SessionLauncher({
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [bulkAction, setBulkAction] = useState<'supprimer' | 'deplacer' | null>(null);
+  /**
+   * Selection ouverte depuis « Partager des séances » : la barre du bas ne
+   * propose alors QUE le partage. Sans ca, ce menu menait a la meme selection
+   * generique que « Sélectionner », et il fallait y retrouver Partager.
+   */
+  const [shareOnly, setShareOnly] = useState(false);
+
+  /** Seance tout juste enregistree : soulignee un instant pour que l'oeil la trouve. */
+  const highlightId = useToast((s) => s.highlightId);
+  const setHighlight = useToast((s) => s.highlight);
+  useEffect(() => {
+    if (!highlightId) return;
+    const el = document.getElementById(`routine-${highlightId}`);
+    el?.scrollIntoView({ block: 'nearest' });
+    const timer = window.setTimeout(() => setHighlight(null), 1800);
+    return () => window.clearTimeout(timer);
+  }, [highlightId, routines, setHighlight]);
   /**
    * Mode « Déplacer », lui aussi explicite, comme dans StretchTrack : les
    * cartes fremissent, on en maintient une et on la glisse a sa place. Les
@@ -233,14 +268,33 @@ function SessionLauncher({
 
   const leaveSelection = (): void => {
     setSelecting(false);
+    setShareOnly(false);
     setSelected([]);
     setBulkAction(null);
   };
 
+  /** Toast « Annuler » : on remet les seances telles quelles, sans rien perdre. */
+  const announceDeleted = (removed: Routine[]): void => {
+    toast(
+      removed.length > 1 ? `${removed.length} séances supprimées` : 'Séance supprimée',
+      {
+        label: 'Annuler',
+        run: () => {
+          void (async () => {
+            for (const routine of removed) await routineRepo.restore(routine);
+            load();
+          })();
+        },
+      },
+    );
+  };
+
   const deleteSelected = async (): Promise<void> => {
+    const removed = routines.filter((r) => selected.includes(r.id));
     for (const id of selected) await routineRepo.remove(id);
     leaveSelection();
     load();
+    announceDeleted(removed);
   };
 
   /**
@@ -250,9 +304,11 @@ function SessionLauncher({
    * quoi porterait le geste suivant.
    */
   const duplicateSelected = async (): Promise<void> => {
+    const count = selected.length;
     for (const id of selected) await routineRepo.duplicate(id);
     leaveSelection();
     load();
+    toast(count > 1 ? `${count} séances dupliquées` : 'Séance dupliquée');
   };
 
   /** Range toute la selection dans un dossier, ou l'en sort si `null`. */
@@ -261,8 +317,10 @@ function SessionLauncher({
       const routine = routines.find((r) => r.id === id);
       if (routine) await routineRepo.save({ ...routine, folderId });
     }
+    const folderName = folders.find((f) => f.id === folderId)?.name;
     leaveSelection();
     load();
+    toast(folderName ? `Rangé dans « ${folderName} »` : 'Sorti du dossier');
   };
 
   /**
@@ -330,30 +388,36 @@ function SessionLauncher({
     const tile = (
       <MuscleTile group={ranked[0]?.[0]} size={40} badge={Math.max(0, ranked.length - 1)} />
     );
+    const count = routine.items.length;
 
     const infos = (
       <>
         <span className="block truncate font-display text-[16px] font-extrabold tracking-[-0.03em]">
           {routine.name}
         </span>
+        {/* La tuile est decorative (aria-hidden) : les groupes sont dits ici. */}
+        {ranked.length > 0 && (
+          <span className="sr-only">
+            {ranked.map(([g]) => MUSCLE_GROUP_LABELS[g as keyof typeof MUSCLE_GROUP_LABELS] ?? g).join(', ')}
+          </span>
+        )}
         {routine.description && (
           <span className="mt-0.5 block truncate text-[13px] text-ink-2">
             {routine.description}
           </span>
         )}
         <span className="mt-0.5 block text-[13px] text-ink-3">
-          {routine.items.length} exercice{routine.items.length > 1 ? 's' : ''}
+          <span className="num">{count}</span> exercice{count > 1 ? 's' : ''}
           {/* « fait hier » plutot que « dernière fois le 12/05 » : dans une
               liste, ce qu'on cherche est laquelle est la plus fraiche, et le
               relatif repond sans faire compter les jours depuis aujourd'hui.
               Au-dela d'une semaine il ne dit plus rien d'utile et la date
               reprend la main (cf. timeAgo). */}
           {routine.lastPerformedAt
-            ? ` · fait ${
-                timeAgo(routine.lastPerformedAt) ??
-                `le ${new Date(routine.lastPerformedAt).toLocaleDateString('fr-FR')}`
-              }`
-            : ''}
+            ? ` · fait ${timeAgo(routine.lastPerformedAt) ?? `le ${shortDate(routine.lastPerformedAt)}`}`
+            : count > 0
+              ? ' · jamais faite'
+              : ''}
         </span>
       </>
     );
@@ -393,8 +457,13 @@ function SessionLauncher({
     }
 
     return (
-      <li key={routine.id}>
-        <div className="card flex items-center gap-3 p-3 transition-colors duration-200">
+      <li key={routine.id} id={`routine-${routine.id}`}>
+        <div
+          className={cx(
+            'card flex items-center gap-3 p-3 transition-[box-shadow,background-color] duration-300',
+            highlightId === routine.id && 'ring-2 ring-accent',
+          )}
+        >
           <button
             type="button"
             onClick={() => navigate(`/routines/${routine.id}`)}
@@ -403,14 +472,38 @@ function SessionLauncher({
             {tile}
             <span className="min-w-0 flex-1">{infos}</span>
           </button>
-          <Button
-            onClick={() =>
-              activeWorkout ? setBusyOpen(true) : void startFromRoutine(routine)
-            }
-            className="px-4"
-          >
-            Lancer
-          </Button>
+          {/* Lancer en ROND et teinte : le seul bouton plein de l'ecran reste
+              « Démarrer une séance vide ». Une colonne de pavés bleus pleins
+              ecrasait la hiérarchie et ne laissait que 123 px au nom. Une
+              seance sans exercice ne se lance pas : le rond mene a l'editeur. */}
+          {count === 0 ? (
+            <button
+              type="button"
+              onClick={() => navigate(`/routines/${routine.id}/modifier`)}
+              aria-label={`Ajouter des exercices à ${routine.name}`}
+              className="pressable grid h-11 w-11 shrink-0 place-items-center rounded-full bg-alt text-ink-2"
+            >
+              <Plus size={20} strokeWidth={2.6} aria-hidden />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() =>
+                activeWorkout ? setBusyOpen(true) : void startFromRoutine(routine)
+              }
+              aria-label={`Lancer ${routine.name}`}
+              className={cx(
+                'pressable grid h-11 w-11 shrink-0 place-items-center rounded-full',
+                // Une seance tourne deja : le rond se met en retrait AVANT le
+                // tap, au lieu d'avoir l'air disponible puis d'ouvrir un refus.
+                activeWorkout
+                  ? 'bg-alt text-ink-3'
+                  : 'bg-accent-soft text-accent active:bg-accent-border',
+              )}
+            >
+              <Play size={18} strokeWidth={2.6} className="translate-x-px fill-current" aria-hidden />
+            </button>
+          )}
           {/* Le menu de la carte, comme celui des dossiers. Dupliquer n'etait
               possible qu'en passant par le mode selection, enfoui dans le
               « … » du haut, ou en ouvrant la seance : personne ne le trouvait
@@ -422,7 +515,7 @@ function SessionLauncher({
               setRoutineMenuOpen(true);
             }}
             aria-label={`Options de la séance ${routine.name}`}
-            className="pressable -mr-1 flex h-9 w-8 shrink-0 items-center justify-center rounded-lg text-ink-3"
+            className="pressable -my-1 -mr-2 flex h-11 w-10 shrink-0 items-center justify-center rounded-lg text-ink-3"
           >
             <MoreHorizontal size={18} strokeWidth={2.4} />
           </button>
@@ -430,6 +523,20 @@ function SessionLauncher({
       </li>
     );
   };
+
+  const isEmpty = routines.length === 0 && folders.length === 0;
+
+  /**
+   * Importer : action RARE, donc en lien (texte bleu, sans fond), et sous la
+   * meme forme partout. Elle se distingue ainsi de « Démarrer » (plein) et de
+   * « Nouvelle » (teinte), au lieu de leur ressembler.
+   */
+  const importButton = (
+    <Button variant="accent" onClick={() => setImportOpen(true)}>
+      <Download size={17} strokeWidth={2.4} aria-hidden />
+      Importer un programme reçu
+    </Button>
+  );
 
   return (
     <div className={cx('pb-6', selecting && 'pb-32')}>
@@ -461,6 +568,7 @@ function SessionLauncher({
           </>
         ) : (
           <Button full onClick={() => void startEmpty()} className="min-h-[52px] text-[16px]">
+            <Play size={17} strokeWidth={2.6} className="fill-current" aria-hidden />
             Démarrer une séance vide
           </Button>
         )}
@@ -488,7 +596,9 @@ function SessionLauncher({
             <div className="flex min-h-[44px] items-center gap-x-1">
               <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink-2">
                 {selected.length === 0
-                  ? 'Touche les séances à traiter'
+                  ? shareOnly
+                    ? 'Touche les séances à partager'
+                    : 'Touche les séances à traiter'
                   : `${selected.length} sélectionnée${selected.length > 1 ? 's' : ''}`}
               </span>
               <Button variant="accent" className="px-2" onClick={leaveSelection}>
@@ -503,37 +613,53 @@ function SessionLauncher({
               {/* Teinte et non plein : le bouton plein de cet ecran, c'est
                   « Démarrer une séance vide ». Trois pavés bleus empilés se
                   disputaient l'oeil sans qu'aucun ne dise plus lequel compte. */}
-              <Button
-                variant="tinted"
-                className="h-9 min-h-0 shrink-0 gap-1 px-3.5 text-[14px]"
-                onClick={() => navigate('/routines/nouvelle')}
-              >
-                <Plus size={16} strokeWidth={2.6} />
-                Créer
-              </Button>
-              <button
-                type="button"
-                onClick={() => setListMenu(true)}
-                aria-label="Autres actions sur mes séances"
-                className="pressable flex h-9 w-9 shrink-0 items-center justify-center rounded-pill bg-alt text-ink-2 active:bg-line-2"
-              >
-                <MoreHorizontal size={18} strokeWidth={2.4} />
-              </button>
+              {/* Rien a creer en en-tete tant que la liste est vide : l'etat
+                  vide porte deja « Créer ma première séance », juste dessous.
+                  « Nouvelle » nomme l'objet, la ou « Créer » seul pouvait se
+                  lire comme « démarrer une séance ». */}
+              {!isEmpty && (
+                <>
+                  <Button
+                    variant="tinted"
+                    className="shrink-0 gap-1.5"
+                    aria-label="Créer une nouvelle séance"
+                    onClick={() => navigate('/routines/nouvelle')}
+                  >
+                    <Plus size={17} strokeWidth={2.6} aria-hidden />
+                    {/* Sous 360 px, le « + » seul : le titre de la section passe avant. */}
+                    <span className="max-[359px]:hidden">Nouvelle</span>
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => setListMenu(true)}
+                    aria-label="Autres actions sur mes séances"
+                    className="pressable flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-alt text-ink-2 active:bg-line-2"
+                  >
+                    <MoreHorizontal size={18} strokeWidth={2.4} />
+                  </button>
+                </>
+              )}
             </div>
           )}
         </div>
 
-        {routines.length === 0 && folders.length === 0 ? (
+        {isEmpty ? (
           <EmptyState
             title="Aucune séance enregistrée"
             action={
-              <Button variant="tinted" onClick={() => setImportOpen(true)}>
-                Importer un programme reçu
-              </Button>
+              // -mx-6 : l'etat vide a de larges marges, et a 320 px les deux
+              // libelles passaient sur deux lignes.
+              <div className="-mx-6 flex flex-col items-center gap-1 whitespace-nowrap">
+                <Button variant="tinted" onClick={() => navigate('/routines/nouvelle')}>
+                  <Plus size={17} strokeWidth={2.6} aria-hidden />
+                  Créer ma première séance
+                </Button>
+                {importButton}
+              </div>
             }
           >
-            Une séance enregistrée, c’est ton modèle : tu la construis une fois, et tu la
-            relances en un tap sans avoir à retrouver tes exercices.
+            Une séance enregistrée, c’est ton modèle : tu la construis une fois, puis tu la
+            relances en un tap.
           </EmptyState>
         ) : (
           <div className="space-y-5">
@@ -594,7 +720,7 @@ function SessionLauncher({
                         type="button"
                         onClick={() => setFolderSheet(folder)}
                         aria-label={`Options du dossier ${folder.name}`}
-                        className="pressable flex h-9 w-9 items-center justify-center rounded-lg text-ink-3"
+                        className="pressable -my-0.5 -mr-1.5 flex h-11 w-11 items-center justify-center rounded-lg text-ink-3"
                       >
                         <MoreHorizontal size={18} strokeWidth={2.4} />
                       </button>
@@ -632,10 +758,8 @@ function SessionLauncher({
           </div>
         )}
 
-        {(routines.length > 0 || folders.length > 0) && !ordering && (
-          <Button variant="tinted" full className="mt-4" onClick={() => setImportOpen(true)}>
-            Importer un programme reçu
-          </Button>
+        {!isEmpty && !ordering && !selecting && (
+          <div className="mt-3 flex justify-center">{importButton}</div>
         )}
       </div>
 
@@ -656,27 +780,31 @@ function SessionLauncher({
           <div className="flex gap-2">
             <BulkAction
               icon={<Share size={18} strokeWidth={2.2} />}
-              label="Partager"
+              label={shareOnly ? `Partager (${selected.length})` : 'Partager'}
               onClick={() => setSharing(routines.filter((r) => selected.includes(r.id)))}
             />
-            {/* Dupliquer AVANT deplacer, dans l'ordre ou l'on s'en sert : on
-                duplique pour ranger la copie ailleurs. */}
-            <BulkAction
-              icon={<Copy size={18} strokeWidth={2.2} />}
-              label="Dupliquer"
-              onClick={() => void duplicateSelected()}
-            />
-            <BulkAction
-              icon={<FolderInput size={18} strokeWidth={2.2} />}
-              label="Déplacer"
-              onClick={() => setBulkAction('deplacer')}
-            />
-            <BulkAction
-              icon={<Trash2 size={18} strokeWidth={2.2} />}
-              label="Supprimer"
-              tone="danger"
-              onClick={() => setBulkAction('supprimer')}
-            />
+            {!shareOnly && (
+              <>
+                {/* Dupliquer AVANT deplacer, dans l'ordre ou l'on s'en sert : on
+                    duplique pour ranger la copie ailleurs. */}
+                <BulkAction
+                  icon={<Copy size={18} strokeWidth={2.2} />}
+                  label="Dupliquer"
+                  onClick={() => void duplicateSelected()}
+                />
+                <BulkAction
+                  icon={<FolderInput size={18} strokeWidth={2.2} />}
+                  label="Déplacer"
+                  onClick={() => setBulkAction('deplacer')}
+                />
+                <BulkAction
+                  icon={<Trash2 size={18} strokeWidth={2.2} />}
+                  label="Supprimer"
+                  tone="danger"
+                  onClick={() => setBulkAction('supprimer')}
+                />
+              </>
+            )}
           </div>
         </div>
       )}
@@ -774,6 +902,7 @@ function SessionLauncher({
                 hint="Envoie-les à un ami : il les importe dans son Muscu."
                 onClick={() => {
                   setListMenu(false);
+                  setShareOnly(true);
                   setSelecting(true);
                 }}
               />
@@ -863,7 +992,10 @@ function SessionLauncher({
                 onConfirm={() => {
                   const source = routineMenu;
                   setRoutineMenuOpen(false);
-                  void routineRepo.remove(source.id).then(load);
+                  void routineRepo.remove(source.id).then(() => {
+                    load();
+                    announceDeleted([source]);
+                  });
                 }}
               />
               <p className="mt-1.5 text-[13px] leading-relaxed text-ink-3">

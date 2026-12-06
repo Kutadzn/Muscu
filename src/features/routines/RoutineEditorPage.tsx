@@ -16,6 +16,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowUpDown, Link2, MoreHorizontal, Plus, Trash2 } from 'lucide-react';
 import { AddHero, EditorTopBar, STICKY_BUTTON, StickyAction } from '@/ui/editor';
+import { toast, useToast } from '@/ui/Toast';
 import type {
   Exercise,
   Routine,
@@ -248,6 +249,9 @@ export default function RoutineEditorPage() {
     // l'editeur qu'on venait de quitter, et il fallait appuyer deux fois pour
     // atteindre ses routines.
     navigate(isNew ? '/seance' : `/routines/${routine.id}`, { replace: true });
+    // Retour discret : la seance creee est soulignee un instant dans la liste.
+    toast(isNew ? 'Séance enregistrée' : 'Modifications enregistrées');
+    if (isNew) useToast.getState().highlight(routine.id);
   };
 
   /** Vrai des que l'ecran differe de ce qui a ete charge. */

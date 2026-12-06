@@ -165,6 +165,32 @@ describe('parseProgram', () => {
   it('ne casse pas sur null', () => {
     expect(parseProgram('null').ok).toBe(false);
   });
+
+  it('refuse un exercice sans nom au lieu de faire planter l’aperçu', () => {
+    const broken = JSON.parse(JSON.stringify(valid)) as Program;
+    (broken.exercises[0] as { name: unknown }).name = undefined;
+    expect(parseProgram(JSON.stringify(broken)).ok).toBe(false);
+  });
+
+  it('refuse un groupe musculaire inconnu', () => {
+    const broken = JSON.parse(JSON.stringify(valid)) as Program;
+    (broken.exercises[0] as { muscleGroup: string }).muscleGroup = 'nuque';
+    expect(parseProgram(JSON.stringify(broken)).ok).toBe(false);
+  });
+
+  it('refuse un programme sans aucune séance', () => {
+    const result = parseProgram(JSON.stringify({ ...valid, routines: [] }));
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toContain('aucune séance');
+  });
+
+  it('remplace un équipement inconnu par « autre »', () => {
+    const odd = JSON.parse(JSON.stringify(valid)) as Program;
+    (odd.exercises[0] as { equipment: string }).equipment = 'trampoline';
+    const result = parseProgram(JSON.stringify(odd));
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.program.exercises[0]!.equipment).toBe('autre');
+  });
 });
 
 describe('planImport', () => {
@@ -326,6 +352,22 @@ describe('materializeRoutines', () => {
     );
 
     expect(built?.items).toHaveLength(1);
+  });
+});
+
+describe('import borné', () => {
+  it('plafonne un compteur de séries absurde au lieu de geler l’app', () => {
+    const program = {
+      format: 'gymtrack.program',
+      version: 1,
+      name: 'X',
+      note: '',
+      createdAt: 0,
+      exercises: [{ ref: 'curl', name: 'Curl', muscleGroup: 'biceps', equipment: 'barre', defaultRestSec: 90 }],
+      routines: [{ name: 'R', items: [{ ref: 'curl', sets: [], restSec: 90, supersetGroup: null, notes: '', targetSets: 1e9 }] }],
+    } as unknown as Program;
+    const [routine] = materializeRoutines(program, new Map([['curl', 'ex-1']]), () => 'id');
+    expect(routine!.items[0]!.sets.length).toBe(20);
   });
 });
 
