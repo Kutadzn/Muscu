@@ -29,6 +29,41 @@ syncViewportHeight();
 window.addEventListener('resize', syncViewportHeight);
 window.addEventListener('orientationchange', syncViewportHeight);
 
+/**
+ * Mise a jour sans attendre.
+ *
+ * Le service worker sert d'abord la version en cache, installe la nouvelle en
+ * fond et ne l'affiche qu'au lancement suivant : apres une mise en ligne, on
+ * restait une ouverture en retard. Des que la nouvelle version prend la main,
+ * on recharge : tout de suite si l'app vient de s'ouvrir, sinon au prochain
+ * retour dans l'app (jamais en pleine saisie de serie).
+ */
+if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+  const openedAt = Date.now();
+  let reloading = false;
+  const reload = (): void => {
+    if (reloading) return;
+    reloading = true;
+    window.location.reload();
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (Date.now() - openedAt < 15000) {
+      reload();
+      return;
+    }
+    const onVisible = (): void => {
+      if (document.visibilityState === 'visible') reload();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+  });
+  // iOS ne cherche pas toujours de mise a jour en revenant dans l'app : on demande.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      void navigator.serviceWorker.getRegistration().then((r) => r?.update());
+    }
+  });
+}
+
 primeAudio();
 initTheme();
 
