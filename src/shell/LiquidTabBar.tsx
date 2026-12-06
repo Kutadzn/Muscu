@@ -240,7 +240,9 @@ export function LiquidTabBar({
       className="lg-tabbar"
       style={{
         margin: '0 16px',
-        marginBottom: 'calc(env(safe-area-inset-bottom) + 10px)',
+        // Pose sur la zone de la barre d'accueil, comme la tab bar native d'iOS 26,
+        // au lieu de s'empiler au-dessus : ~22 pt du bas sur un iPhone a Face ID.
+        marginBottom: 'max(10px, calc(env(safe-area-inset-bottom) - 12px))',
         transformOrigin: 'bottom center',
         transition: 'transform 380ms cubic-bezier(0.32, 0.72, 0, 1)',
         transform: minimized ? 'translateY(6px) scale(0.86)' : undefined,
