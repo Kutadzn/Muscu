@@ -1,168 +1,56 @@
-# 💪 Muscu — carnet de séances
+# Muscu
 
-Application web perso pour noter ses séances de musculation depuis son téléphone, à la salle.
-Tout fonctionne **hors connexion** et les données restent **dans le navigateur du téléphone**,
-sans serveur ni compte.
+Application perso de musculation, en trois sections qu'on choisit en haut de l'écran :
 
-- **Séance** : séance libre ou depuis un programme, séries pré-remplies, validation d'un tap,
-  « Dernière fois : 3×10 à 40 kg », minuteur de repos, note, résumé de fin de séance (durée, volume, records).
-- **Programmes** : séances types avec exercices réordonnables et objectifs (ex. 4 × 8-10).
-- **Progrès** : courbes du poids max, du 1RM estimé (Epley) et du volume, avec les records par exercice.
-- **Historique** : toutes les séances, à consulter, modifier ou supprimer.
-- **Plus** : poids de corps et mensurations, calendrier et série de semaines, bibliothèque
-  d'exercices, sauvegarde JSON (export / import) et réglages du minuteur.
+- **Muscu** : carnet d'entraînement. Séances enregistrées et relancées en un tap, chrono de repos avec notification, calculateur de disques, échauffement, records en direct, analyse du volume par muscle, progression par exercice, fiches d'exercices, exports CSV et JSON.
+- **Santé** : suivi nutritionnel et bilan de santé. Cible calorique et macros qui s'ajustent à ton vrai métabolisme d'après tes pesées, menu du jour, repas, poids et photos, plan de la semaine, liste de courses, guide. L'onglet *Santé* ajoute des indicateurs calculés depuis ton profil et tes mensurations : IMC et poids de forme (OMS), tour de taille et rapports taille/hauteur et taille/hanches, masse grasse (mesurée, US Navy ou Deurenberg), indice de masse maigre (FFMI), métabolisme de base et dépense totale, zones de fréquence cardiaque (Tanaka), besoin en eau.
+- **Étirements** : séances d'étirement chronométrées. Exercices, durée, répétitions, côtés, son et vibration, suivi de régularité.
 
----
+Thème clair, sombre ou automatique (réglable dans les réglages de Muscu et d'Étirements), couleurs par groupe musculaire reprises de l'ancien Muscu. Les polices sont embarquées dans l'app : aucune requête vers un service externe.
 
-## 🚀 Lancer le projet
+C'est une application web (PWA) installable, qui marche hors ligne, sans compte et sans serveur : tout reste sur le téléphone (IndexedDB et localStorage).
 
-Prérequis : [Node.js](https://nodejs.org) 20 ou plus récent.
+## Lancer le projet
+
+Node 20 ou plus récent.
 
 ```bash
 npm install
+npm run dev        # http://localhost:5177
+npm test           # tests unitaires (Vitest), des trois sections
+npx tsc -b         # vérification des types
+npm run build      # build + service worker
 ```
 
-```bash
-npm run dev
-```
+Le port 5177 est fixe et voulu : un service worker s'enregistre pour une origine, pas pour un projet. Sur le port 5173 par défaut, plusieurs apps Vite installées en PWA se marchent dessus.
 
-Ouvre ensuite http://localhost:5173. Pour simuler un téléphone sur l'ordinateur, ouvre les outils
-de développement du navigateur (F12) et active le mode appareil mobile (Ctrl+Maj+M).
+## Organisation
 
-### Tester sur ton téléphone pendant le développement
-
-Le téléphone et l'ordinateur doivent être sur le même Wi-Fi :
-
-```bash
-npm run dev -- --host
-```
-
-Vite affiche une adresse « Network » du type `http://192.168.1.20:5173` : ouvre-la sur le téléphone.
-> En http (hors localhost), le mode hors connexion et l'installation ne sont pas disponibles :
-> le navigateur les réserve au https. Pour les tester, déploie l'app (voir plus bas).
-
-### Autres commandes
-
-| Commande | Rôle |
+| Dossier | Contenu |
 |---|---|
-| `npm test` | lance les tests Vitest (calculs : 1RM, records, volume, série de semaines…) |
-| `npm run test:watch` | relance les tests à chaque modification |
-| `npm run typecheck` | vérifie les types TypeScript |
-| `npm run lint` | analyse le code (oxlint) |
-| `npm run build` | construit la version de production dans `dist/` |
-| `npm run preview` | sert le contenu de `dist/` pour le tester en local |
+| `src/shell/Root.tsx` | La coque : sélecteur de section en haut, section affichée dessous |
+| `src/` (le reste) | Section **Muscu** |
+| `src/apps/nutrition/` | Section **Santé** (ex-Nutrition), alias `@nutrition/…` |
+| `src/apps/etirements/` | Section **Étirements**, alias `@etirements/…` |
 
----
+- **Une section montée à la fois.** Chacune garde son routeur par hash, ses données et sa barre d'onglets. En changeant de section, la coque range le hash de l'URL et remet celui de la section suivante : on revient à l'écran qu'on avait quitté.
+- **Données séparées.** Bases IndexedDB `gymtrack` et `macrotrack`, état des étirements dans le localStorage (`stretchtrack`). Les noms d'origine sont gardés : les sauvegardes et fichiers de séances des apps d'origine s'importent tels quels.
+- **Styles de Santé confinés.** La section a sa propre config Tailwind (`tailwind.nutrition.config.ts`) et sa feuille (`src/apps/nutrition/index.css`), préfixées par la classe `app-nutrition` que la coque pose sur `<html>`. Rien ne déborde sur les deux autres sections.
+- **Types de Santé à part** (`tsconfig.nutrition.json`), avec les options de compilation d'origine ; ses dépendances aux anciennes versions passent par des alias npm (`zustand4`, `date-fns3`).
+- **HashRouter**, pas BrowserRouter : en PWA installée sur iOS, changer de chemin fait croire au système qu'on quitte l'app et ouvre un mini-navigateur Safari.
 
-## 📱 Installer l'app sur ton téléphone
+## Avertissement
 
-Une fois l'app déployée en https (voir ci-dessous) :
+Les repères affichés (volume, 1RM estimé, cibles caloriques, macros, IMC, masse grasse et autres indicateurs de santé) sont des ordres de grandeur, pas un avis médical, nutritionnel ni un encadrement sportif. En cas de douleur, de blessure ou de question de santé, consulte un professionnel.
 
-- **Android (Chrome)** : ouvre l'adresse, menu ⋮ → **« Installer l'application »**
-  (ou « Ajouter à l'écran d'accueil »).
-- **iPhone (Safari)** : ouvre l'adresse, bouton **Partager** → **« Sur l'écran d'accueil »**.
+## Crédits et licence
 
-L'app s'ouvre alors en plein écran, comme une app native, et fonctionne sans réseau
-(un « service worker » garde tous ses fichiers en cache après la première visite).
-Les mises à jour que tu déploies sont récupérées automatiquement au lancement suivant.
+Muscu reprend le code de trois applications d'Antoine ([@antwnlifts](https://instagram.com/antwnlifts)), publiées sous licence GNU AGPL-3.0 :
 
-### ⚠️ Sauvegarde
+- [GymTrack](https://github.com/antoinenicls/gymtrack) → section Muscu
+- [MacroTrack](https://github.com/antoinenicls/macrotrack) → section Santé
+- [StretchTrack](https://github.com/antoinenicls/stretchtrack) → section Étirements
 
-Les données sont stockées dans le navigateur (IndexedDB). Elles disparaissent si tu effaces les
-données du navigateur, désinstalles l'app ou changes de téléphone. Exporte régulièrement un fichier
-JSON depuis **Plus → Sauvegarde** (un rappel s'affiche si le dernier export date de plus de 7 jours).
-Sur iPhone, l'export ouvre le menu Partager : enregistre le fichier dans « Fichiers », Drive, ou envoie-le par mail.
+Muscu est donc lui aussi sous [GNU AGPL-3.0](./LICENSE). Si tu publies ou héberges une version, tu dois en partager le code source sous la même licence, en gardant ces crédits.
 
-> Les données de l'app installée et celles de l'onglet Safari sont séparées sur iPhone :
-> utilise toujours l'app installée.
-
----
-
-## 🌍 Déployer gratuitement
-
-Le build utilise des chemins relatifs (`base: './'`) et un routage par `#` : le même build marche
-sur Vercel comme sur GitHub Pages, sans configuration particulière.
-
-Commence par publier le code sur GitHub (un dépôt **privé** convient pour Vercel) :
-
-```bash
-git remote add origin https://github.com/<ton-pseudo>/muscu.git
-```
-
-```bash
-git push -u origin main
-```
-
-### Option A — Vercel (le plus simple)
-
-1. Crée un compte sur [vercel.com](https://vercel.com) avec ton compte GitHub.
-2. **Add New → Project**, choisis le dépôt `muscu`.
-3. Vercel détecte Vite tout seul (commande `npm run build`, dossier `dist`). Clique sur **Deploy**.
-4. Ton app est en ligne sur `https://muscu-xxx.vercel.app`, et chaque `git push` la redéploie.
-
-### Option B — GitHub Pages
-
-Le dépôt contient déjà le workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)
-(il lance les tests, construit et publie).
-
-1. Sur GitHub : **Settings → Pages → Source : GitHub Actions**.
-2. Fais un `git push` sur `main` (ou lance le workflow à la main dans l'onglet **Actions**).
-3. L'app est en ligne sur `https://<ton-pseudo>.github.io/muscu/`.
-
-> GitHub Pages nécessite un dépôt **public** avec un compte gratuit.
-
----
-
-## 🧱 Architecture
-
-```
-src/
-  domain/            Cœur métier : aucune dépendance à React ni à la base
-    types.ts           Types (Exercise, Program, Session, SetEntry…)
-    calc/              Fonctions pures testées : 1RM, volume, records, série de semaines,
-                       « dernière fois », pré-remplissage, calendrier, courbes
-    sessionOps.ts      Opérations immuables sur une séance (ajouter une série, valider…)
-    backup.ts          Format et validation du fichier de sauvegarde
-    format.ts          Nombres, durées et dates en français
-  data/              Couche d'accès aux données : le SEUL endroit qui parle à Dexie
-    db.ts              Schéma IndexedDB + exercices de base au premier lancement
-    *Repo.ts           Lecture / écriture par entité, sauvegarde
-  hooks/             Hooks React (lectures « en direct » avec useLiveQuery…)
-  components/        Composants réutilisables (boutons, stepper, panneau du bas, graphique…)
-  features/          Un dossier par écran / fonctionnalité
-```
-
-Quelques choix à connaître :
-
-- **Design** : tout le design system (couleurs, typographie, surfaces, mouvement) est décrit dans
-  [DESIGN.md](DESIGN.md) et centralisé en variables CSS dans `src/index.css`. Inspiration iOS 26 :
-  contenu sur des surfaces opaques en listes groupées, **Liquid Glass réservé à la couche flottante**
-  (barre d'onglets, boutons d'en-tête, minuteur, bannière de record, panneaux). La réfraction des bords
-  (`src/components/liquid/`) ne fonctionne que sur Chrome / Edge / Samsung Internet ; Safari et Firefox
-  gardent le verre flouté. Les réglages système « Réduire la transparence », « Augmenter le contraste »
-  et « Réduire les animations » sont respectés.
-- **Barre d'onglets façon iOS 26** (`TabBar.tsx`) : capsule de verre, goutte sous l'onglet actif qu'on
-  peut faire glisser (ressort physique), repli automatique quand on fait défiler vers le bas.
-- **La séance en cours est en base** (`status: 'active'`), enregistrée à chaque tap : elle survit à
-  un rechargement ou à la fermeture de l'app.
-- **Les records ne sont jamais stockés** : ils sont recalculés à partir de l'historique
-  (`recordsBySession`). Modifier ou supprimer une ancienne séance les garde donc toujours justes.
-  Pour qu'un record soit « battu », il faut un record précédent : la toute première séance
-  d'un exercice ne déclenche pas de badge.
-- **Séries d'échauffement** : touche le numéro d'une série pour la marquer « É ». Elle est alors
-  exclue du volume, des records et de la « dernière fois ».
-- **Exercices au poids du corps** : le champ « poids » sert au lest (0 = sans lest), et la
-  progression suit les reps. Pour un exercice **chronométré** (gainage), le champ « reps » contient des secondes.
-- **Haltères** : note le poids d'**un** haltère (celui écrit dessus).
-- Le **1RM estimé** utilise la formule d'Epley, `poids × (1 + reps / 30)`, seulement jusqu'à 12 reps.
-- La semaine commence le **lundi** pour la série de semaines d'affilée.
-- Un exercice déjà utilisé n'est jamais supprimé, il est **archivé** (restaurable dans Plus → Exercices).
-
-Pour faire évoluer le schéma de la base, ajoute une `db.version(2).stores({...})` dans `src/data/db.ts`
-sans modifier la version 1 : Dexie migre les données existantes tout seul.
-
-Les icônes PNG sont générées à partir de `public/favicon.svg` :
-
-```bash
-npx pwa-assets-generator
-```
+© 2026 Antoine (GymTrack, MacroTrack, StretchTrack), adaptations pour Muscu.

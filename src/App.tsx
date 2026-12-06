@@ -1,91 +1,132 @@
-import { lazy, Suspense, useEffect } from 'react'
-import { HashRouter, Route, Routes, useLocation } from 'react-router'
-import { TabBar } from './components/TabBar'
-import { ConfirmProvider } from './components/ui/ConfirmProvider'
-import { BackupPage } from './features/backup/BackupPage'
-import { useBackupReminder } from './features/backup/useBackupReminder'
-import { CelebrationProvider } from './features/celebration/CelebrationProvider'
-import { ExerciseLibraryPage } from './features/exercises/ExerciseLibraryPage'
-import { HistoryPage } from './features/history/HistoryPage'
-import { SessionDetailPage } from './features/history/SessionDetailPage'
-import { CalendarPage } from './features/more/CalendarPage'
-import { MorePage } from './features/more/MorePage'
-import { ProgramEditPage } from './features/programs/ProgramEditPage'
-import { ProgramsPage } from './features/programs/ProgramsPage'
-import { ProgressPage } from './features/progress/ProgressPage'
-import { RestTimerProvider } from './features/restTimer/RestTimerProvider'
-import { SessionPage } from './features/session/SessionPage'
-import { SessionSummaryPage } from './features/session/SessionSummaryPage'
-import { Wallpaper } from './features/wallpaper/Wallpaper'
-
-/*
- * Les écrans avec graphiques sont chargés à la demande (« lazy loading ») : la librairie
- * Recharts est lourde, inutile de la télécharger pour ouvrir l'écran de séance.
- */
-const ExerciseProgressPage = lazy(() =>
-  import('./features/progress/ExerciseProgressPage').then((m) => ({ default: m.ExerciseProgressPage })),
-)
-const BodyPage = lazy(() => import('./features/more/BodyPage').then((m) => ({ default: m.BodyPage })))
-
 /**
- * HashRouter : les URL ressemblent à `/#/historique`. Le serveur ne voit que `/`,
- * donc pas besoin de configuration de réécriture d'URL sur GitHub Pages.
+ * Shell de l'application.
  *
- * Les « Providers » mettent à disposition de toute l'app : la fenêtre de confirmation,
- * l'animation de record et le minuteur de repos.
+ * Routage par HASH et non par chemin. Raison heritee de MacroTrack : en PWA
+ * installee sur iOS, changer de CHEMIN fait croire au systeme qu'on quitte
+ * l'app, qui ouvre alors un mini-navigateur Safari par-dessus. Le hash garde
+ * le chemin constant. Ne pas repasser en BrowserRouter sans avoir verifie ce
+ * comportement en standalone.
  */
+
+import { useEffect, useState } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Dock, LiquidTabBar } from './shell/LiquidTabBar';
+import { useScrollRestoration } from './ui/useScrollRestoration';
+import { BarChart3, Dumbbell, History, Play, User } from 'lucide-react';
+import { exerciseRepo, recordRepo } from './services/repositories';
+import { useWorkoutStore } from './features/workout/workoutStore';
+import ProfilePage from './features/profile/ProfilePage';
+import HistoryPage from './features/history/HistoryPage';
+import SessionPage from './features/workout/SessionPage';
+import ExercisesPage from './features/exercises/ExercisesPage';
+import AnalysisPage from './features/analysis/AnalysisPage';
+import ExerciseDetailPage from './features/exercises/ExerciseDetailPage';
+import WorkoutDetailPage from './features/history/WorkoutDetailPage';
+import RoutineEditorPage from './features/routines/RoutineEditorPage';
+import RoutineDetailPage from './features/routines/RoutineDetailPage';
+import SettingsPage from './features/profile/SettingsPage';
+import RestTimerBar from './features/workout/RestTimerBar';
+import MiniSessionBar from './features/workout/MiniSessionBar';
+import IOSInstallPrompt from './features/onboarding/IOSInstallPrompt';
+import WhatsNew from './features/onboarding/WhatsNew';
+
+const TABS = [
+  { to: '/profil', label: 'Profil', Icon: User },
+  { to: '/historique', label: 'Historique', Icon: History },
+  { to: '/seance', label: 'Séance', Icon: Play },
+  { to: '/exercices', label: 'Exercices', Icon: Dumbbell },
+  { to: '/analyse', label: 'Analyse', Icon: BarChart3 },
+];
+
 export default function App() {
-  return (
-    <HashRouter>
-      <ConfirmProvider>
-        <CelebrationProvider>
-          <RestTimerProvider>
-            <Layout />
-          </RestTimerProvider>
-        </CelebrationProvider>
-      </ConfirmProvider>
-    </HashRouter>
-  )
-}
+  const hydrate = useWorkoutStore((s) => s.hydrate);
+  const hasActiveWorkout = useWorkoutStore((s) => s.workout !== null);
+  const [ready, setReady] = useState(false);
 
-function Layout() {
-  const { due } = useBackupReminder()
-  const { pathname } = useLocation()
+  const location = useLocation();
 
-  // Nouvelle page : on repart du haut (sinon on arrive au milieu de la page suivante)
+  // C'est le <main> qui defile, pas la fenetre : la restauration de position
+  // doit donc s'appliquer a lui explicitement. On passe par un etat plutot que
+  // par un ref pour que le hook se declenche au moment ou l'element apparait,
+  // apres l'ecran de chargement ci-dessous.
+  const [mainEl, setMainEl] = useState<HTMLElement | null>(null);
+  useScrollRestoration(mainEl);
+
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
+    // Seed puis reprise de la seance interrompue, dans cet ordre : la seance
+    // reference des exercices qui doivent exister avant d'etre affiches.
+    void (async () => {
+      await exerciseRepo.seedIfNeeded();
+      // Les records sont une vue DERIVEE de l'historique, pas une seconde
+      // source de verite. On les reconstruit au demarrage plutot que de leur
+      // faire confiance : c'est ce qui repare les bases ou d'anciennes
+      // suppressions ont laisse des records sans seance derriere eux, et ce
+      // qui garantit qu'aucun chemin futur ne pourra les faire diverger.
+      // Un parcours lineaire de l'historique, avant meme le premier rendu.
+      await recordRepo.recompute();
+      await hydrate();
+      setReady(true);
+    })();
+  }, [hydrate]);
+
+  if (!ready) {
+    return (
+      <div className="flex h-full items-center justify-center">
+        <p className="font-display text-[15px] font-bold text-ink-3">Muscu</p>
+      </div>
+    );
+  }
 
   return (
-    <>
-      <Wallpaper />
-      {/*
-        pb-40 : laisse de la place pour la barre d'onglets et le minuteur de repos.
-        key={pathname} : chaque page rejoue une entrée courte (fondu + 8 px), ce qui marque
-        le changement de vue sans ralentir (220 ms, aucune chorégraphie).
-      */}
-      <main key={pathname} className="animate-page-in mx-auto min-h-dvh max-w-xl pb-40">
-        <Suspense fallback={null}>
-          <Routes>
-            <Route path="/" element={<SessionPage />} />
-            <Route path="/seance/resume/:id" element={<SessionSummaryPage />} />
-            <Route path="/programmes" element={<ProgramsPage />} />
-            <Route path="/programmes/:id" element={<ProgramEditPage />} />
-            <Route path="/progres" element={<ProgressPage />} />
-            <Route path="/progres/:exerciseId" element={<ExerciseProgressPage />} />
-            <Route path="/historique" element={<HistoryPage />} />
-            <Route path="/historique/:id" element={<SessionDetailPage />} />
-            <Route path="/plus" element={<MorePage />} />
-            <Route path="/plus/poids" element={<BodyPage />} />
-            <Route path="/plus/calendrier" element={<CalendarPage />} />
-            <Route path="/plus/exercices" element={<ExerciseLibraryPage />} />
-            <Route path="/plus/sauvegarde" element={<BackupPage />} />
-            <Route path="*" element={<SessionPage />} />
-          </Routes>
-        </Suspense>
+    // Hauteur et bord haut opaque (contre le flou d'iOS 26) : fournis par la
+    // coque Muscu (src/shell/Root.tsx), qui pose le selecteur de section au-dessus.
+    <div className="relative flex h-full flex-col">
+      <main ref={setMainEl} className="scroll-area flex-1" style={{ paddingBottom: 'var(--dock-h, 0px)' }}>
+        {/* La cle sur le chemin fait rejouer l'animation a chaque changement
+            d'ecran : le contenu monte legerement en apparaissant, ce qui donne
+            une direction au changement au lieu d'un remplacement sec. */}
+        <div key={location.pathname} className="min-h-full animate-page-in">
+        <Routes location={location}>
+          <Route path="/" element={<Navigate to="/seance" replace />} />
+          <Route path="/profil" element={<ProfilePage />} />
+          <Route path="/profil/reglages" element={<SettingsPage />} />
+          <Route path="/historique" element={<HistoryPage />} />
+          <Route path="/historique/:workoutId" element={<WorkoutDetailPage />} />
+          <Route path="/seance" element={<SessionPage />} />
+          {/* « nouvelle » va directement a l'editeur : il n'y a rien a
+              consulter sur une routine qui n'existe pas encore. */}
+          <Route path="/routines/nouvelle" element={<RoutineEditorPage />} />
+          <Route path="/routines/:routineId" element={<RoutineDetailPage />} />
+          <Route path="/routines/:routineId/modifier" element={<RoutineEditorPage />} />
+          <Route path="/exercices" element={<ExercisesPage />} />
+          <Route path="/exercices/:exerciseId" element={<ExerciseDetailPage />} />
+          <Route path="/analyse" element={<AnalysisPage />} />
+          <Route path="*" element={<Navigate to="/seance" replace />} />
+        </Routes>
+        </div>
       </main>
-      <TabBar moreBadge={due} />
-    </>
-  )
+
+      {/* Invitation a installer l'app, Safari iOS seulement. */}
+      <IOSInstallPrompt />
+
+      {/* Nouveautes depuis la derniere visite, une fois, jamais en meme temps
+          que l'invitation a installer. */}
+      <WhatsNew />
+
+      {/* Bas d'ecran flottant, par-dessus le contenu. Seance repliee AU-DESSUS
+          du chrono de repos, qui garde ainsi sa place exacte contre les onglets :
+          c'est lui qu'on vise sans regarder, entre deux series. Le chrono vit
+          ici, dans le shell, pour rester visible d'un onglet a l'autre. */}
+      <Dock>
+        <div className="lg-dock-card">
+          <MiniSessionBar />
+          <RestTimerBar />
+        </div>
+        <LiquidTabBar
+          tabs={TABS.map((t) => ({ ...t, dot: t.to === '/seance' && hasActiveWorkout }))}
+          fallback={2}
+        />
+      </Dock>
+    </div>
+  );
 }

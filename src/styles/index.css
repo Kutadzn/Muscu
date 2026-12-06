@@ -1,0 +1,279 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    /* Hauteur reelle du viewport, recalculee en JS : sur mobile, 100vh compte
+       la barre d'URL retractile et deborde. */
+    --vh: 100dvh;
+
+    /* —— Palette (tokens Tailwind, voir tailwind.config.js) —— */
+    color-scheme: light;
+    --ink: 29 29 31; /* #1D1D1F */
+    /* Contrastes AA sur blanc et sur --alt : ink-2 9,4:1, ink-3 4,7:1. */
+    --ink-2: 72 72 74; /* #48484A */
+    --ink-3: 110 110 115; /* #6E6E73 */
+    /* Accent : texte et fonds pleins. #0068D6 porte un texte blanc a 5,3:1
+       (#0A84FF plafonnait a 3,6:1). */
+    --accent: 0 104 214;
+    --accent-fill: 0 104 214;
+    --line: rgba(0, 0, 0, 0.07);
+    --line-2: rgba(0, 0, 0, 0.08);
+    --alt: 245 245 247; /* #F5F5F7 */
+    --accent-soft: #f0f7ff;
+    --accent-border: #cce4ff;
+    --done-soft: #ecfdf5;
+    --done-border: #a7f3d0;
+    --pr-soft: #fffbeb;
+    --pr-border: #fde68a;
+    --month-soft: #f5f3ff;
+    --month-border: #ddd6fe;
+    /* Fond de page et surfaces (cartes, panneaux). */
+    --page: #ffffff;
+    --surface: #ffffff;
+  }
+
+  /* Theme sombre, repris de l'ancien Muscu : noir OLED (salle peu eclairee),
+     surfaces gris fonce facon iOS, couleurs pleines inchangees. */
+  html.dark {
+    color-scheme: dark;
+    --ink: 255 255 255;
+    /* Sur #1C1C1E : ink-2 8,1:1, ink-3 5,9:1 (4,9:1 sur --alt). */
+    --ink-2: 174 174 178; /* #AEAEB2 */
+    --ink-3: 152 152 159; /* #98989F */
+    /* Texte accent plus clair sur le noir ; fonds pleins plus profonds pour
+       garder le texte blanc lisible. */
+    --accent: 64 156 255;
+    --accent-fill: 0 104 214;
+    --line: rgba(255, 255, 255, 0.1);
+    --line-2: rgba(255, 255, 255, 0.12);
+    --alt: 44 44 46; /* #2C2C2E */
+    --accent-soft: rgba(10, 132, 255, 0.18);
+    --accent-border: rgba(10, 132, 255, 0.4);
+    --done-soft: rgba(16, 185, 129, 0.16);
+    --done-border: rgba(16, 185, 129, 0.4);
+    --pr-soft: rgba(245, 158, 11, 0.16);
+    --pr-border: rgba(245, 158, 11, 0.4);
+    --month-soft: rgba(139, 92, 246, 0.18);
+    --month-border: rgba(139, 92, 246, 0.4);
+    --page: #000000;
+    --surface: #1c1c1e;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  html {
+    /* Coupe le rebond elastique de la page : l'app doit se sentir rigide,
+       comme du natif, pas comme une page web qui flotte. */
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply font-sans text-ink antialiased;
+    background-color: var(--page);
+    overscroll-behavior: contain;
+    /* Pas de selection accidentelle en enchainant les taps entre deux series. */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Les zones ou l'utilisateur a une vraie raison de selectionner du texte. */
+  input,
+  textarea,
+  [data-selectable] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  /* 16px minimum : en dessous, iOS zoome tout seul au focus et casse la mise
+     en page. C'est la regle non negociable de tout formulaire mobile. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  /* Les fleches de spinner sur les inputs number sont inutilisables au pouce. */
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
+
+  *:focus-visible {
+    outline: 2px solid theme('colors.accent.DEFAULT');
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-[-0.03em];
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-card border border-line bg-white;
+  }
+
+  .section-label {
+    @apply font-sans text-[11px] font-bold uppercase tracking-[2.5px] text-accent;
+  }
+
+  /* Les chiffres : tabulaires pour que poids et reps ne dansent pas d'une
+     ligne a l'autre quand on scrolle une liste de series. */
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+  }
+
+  .btn-primary {
+    @apply rounded-pill bg-accent px-5 font-display font-bold text-white
+           transition-colors duration-200 active:bg-accent-dark;
+  }
+
+  .btn-secondary {
+    @apply rounded-pill border-[1.5px] border-black/15 bg-white px-5
+           font-display font-bold text-ink transition-colors duration-200 active:bg-alt;
+  }
+
+  /* Zone de scroll interne : le rebond est contenu a la liste, la page ne
+     bouge jamais derriere. */
+  .scroll-area {
+    @apply overflow-y-auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Reponse tactile universelle : tout element interactif s'enfonce
+     legerement sous le doigt. C'est ce qui fait la difference entre une page
+     web et une application, et ca confirme le tap avant meme que l'action
+     n'aboutisse. La transformation reste sur le GPU, donc aucun surcout. */
+  .pressable {
+    transition:
+      transform 0.14s cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.2s ease;
+    will-change: transform;
+  }
+  .pressable:active {
+    transform: scale(0.965);
+  }
+
+  /* Cibles larges (boutons pleine largeur) : on enfonce moins, sinon l'effet
+     devient caricatural sur une grande surface. */
+  .pressable-wide:active {
+    transform: scale(0.985);
+  }
+
+  /* Entree en cascade d'une liste. Le decalage est plafonne a 8 elements :
+     au-dela, l'utilisateur attendrait que sa liste finisse d'apparaitre. */
+  .stagger > * {
+    animation: item-in 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .stagger > *:nth-child(1) { animation-delay: 0ms; }
+  .stagger > *:nth-child(2) { animation-delay: 30ms; }
+  .stagger > *:nth-child(3) { animation-delay: 60ms; }
+  .stagger > *:nth-child(4) { animation-delay: 90ms; }
+  .stagger > *:nth-child(5) { animation-delay: 120ms; }
+  .stagger > *:nth-child(6) { animation-delay: 150ms; }
+  .stagger > *:nth-child(7) { animation-delay: 180ms; }
+  .stagger > *:nth-child(n + 8) { animation-delay: 210ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Mode « Déplacer » (repris de StretchTrack) : les cartes frémissent, comme
+   les apps de l'écran d'accueil d'iOS quand on peut les déplacer. L'angle est
+   petit parce que les cartes sont larges : un degré au centre, c'est plusieurs
+   pixels au bord. Chaque carte reçoit un décalage (style en ligne) pour ne pas
+   battre en rythme avec ses voisines, ce qui ferait mécanique. */
+@keyframes jiggle {
+  0%, 100% { transform: rotate(-0.55deg) translateY(0.3px); }
+  50% { transform: rotate(0.55deg) translateY(-0.3px); }
+}
+.jiggle {
+  animation: jiggle 0.28s ease-in-out infinite;
+  transform-origin: 50% 50%;
+}
+/* Carte soulevée : elle cesse de frémir et passe au-dessus des autres. */
+.lifted {
+  animation: none;
+  box-shadow: 0 14px 34px -8px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+/* ===========================================================================
+ *  Theme sombre : classes ecrites en dur dans les ecrans d'origine (fond blanc,
+ *  filets noirs translucides, pastilles pastel). Les tokens (ink, alt, line…)
+ *  basculent seuls par leurs variables ; ici le reste.
+ * =========================================================================== */
+html.dark .bg-white,
+html.dark .card,
+html.dark .btn-secondary { background-color: var(--surface); }
+html.dark .bg-white\/95 { background-color: rgba(0, 0, 0, 0.88); }
+html.dark .to-white { --tw-gradient-to: var(--surface) var(--tw-gradient-to-position); }
+html.dark .from-orange-50 {
+  --tw-gradient-from: rgba(234, 88, 12, 0.2) var(--tw-gradient-from-position);
+  --tw-gradient-to: rgba(234, 88, 12, 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+html.dark .via-amber-50\/60 {
+  --tw-gradient-to: rgba(245, 158, 11, 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), rgba(245, 158, 11, 0.1) var(--tw-gradient-via-position), var(--tw-gradient-to);
+}
+html.dark .bg-orange-50 { background-color: rgba(234, 88, 12, 0.18); }
+html.dark .bg-purple-50 { background-color: rgba(147, 51, 234, 0.18); }
+html.dark .bg-red-50 { background-color: rgba(239, 68, 68, 0.16); }
+html.dark .active\:bg-red-50:active,
+html.dark .active\:bg-red-100:active { background-color: rgba(239, 68, 68, 0.26); }
+html.dark .text-red-600,
+html.dark .text-red-700 { color: #ff453a; }
+html.dark .text-orange-600 { color: #ff9f0a; }
+html.dark .text-purple-600 { color: #bf5af2; }
+html.dark .text-\[\#92400E\] { color: #fcd34d; }
+html.dark .text-\[\#065F46\] { color: #6ee7b7; }
+html.dark .border-black\/15,
+html.dark .btn-secondary { border-color: rgba(255, 255, 255, 0.18); }
+html.dark .decoration-black\/15 { text-decoration-color: rgba(255, 255, 255, 0.2); }
+html.dark .bg-black\/10,
+html.dark .bg-black\/15 { background-color: rgba(255, 255, 255, 0.18); }
+html.dark .bg-black\/25 { background-color: rgba(0, 0, 0, 0.6); }
+/* Fond sombre plein (bouton pause, toasts) : l'encre devient blanche en sombre. */
+html.dark .bg-ink { background-color: #3a3a3c; }
+html.dark .active\:bg-black:active { background-color: #48484a; }
+html.dark .ring-white { --tw-ring-color: var(--surface); }
+html.dark .fill-\[\#E5E5EA\] { fill: #2c2c2e; }
+html.dark .lifted { box-shadow: 0 14px 34px -8px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.4); }
+
+/* Fonds pleins d'accent en sombre : le bleu du texte (--accent) y est trop
+   clair pour porter du blanc, on passe au bleu profond. */
+html.dark .bg-accent { background-color: rgb(var(--accent-fill)); }
+html.dark .active:bg-accent-dark:active { background-color: #0058B8; }
+
+/* Placeholders : jamais le gris par defaut du navigateur (#9CA3AF, 2,3:1 sur
+   --alt). Le jeton tertiaire tient 4,5:1 dans les deux themes. */
+input::placeholder,
+textarea::placeholder {
+  color: rgb(var(--ink-3));
+  opacity: 1;
+}

@@ -1,26 +1,37 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.tsx'
-import { installAutoRefraction } from './components/liquid/autoRefraction'
-import { installTouchGlow } from './components/liquid/touchGlow'
-import { installTheme } from './theme'
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import Root from './shell/Root';
+import { initTheme } from './shell/theme';
+import { primeAudio } from './services/feedback';
+// Polices servies par l'app elle-meme (hors ligne, aucun appel a Google Fonts).
+import '@fontsource/plus-jakarta-sans/700.css';
+import '@fontsource/plus-jakarta-sans/800.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
+import './styles/index.css';
+import './shell/liquid/liquid.css';
 
-/*
- * Demande au navigateur de ne pas effacer nos données s'il manque de place
- * (sinon IndexedDB peut être vidé en cas de stockage saturé). Sans effet si refusé.
+/**
+ * Hauteur reelle du viewport.
+ *
+ * 100vh compte la barre d'URL retractile de Safari mobile et deborde donc de
+ * l'ecran, ce qui pousse la tab bar sous le pli. On mesure la vraie hauteur et
+ * on la republie en variable CSS.
  */
-void navigator.storage?.persist?.()
+function syncViewportHeight(): void {
+  document.documentElement.style.setProperty('--vh', `${window.innerHeight}px`);
+}
+syncViewportHeight();
+window.addEventListener('resize', syncViewportHeight);
+window.addEventListener('orientationchange', syncViewportHeight);
 
-installTheme()
-installTouchGlow()
-installAutoRefraction()
+primeAudio();
+initTheme();
 
-const root = document.getElementById('root')
-if (!root) throw new Error('Élément #root introuvable dans index.html')
-
-createRoot(root).render(
+createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
-    <App />
+    <Root />
   </StrictMode>,
-)
+);

@@ -1,0 +1,118 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import 'fake-indexeddb/auto';
+import { IDBFactory } from 'fake-indexeddb';
+import type { PlanTemplateMeal } from '@nutrition/types';
+import { addDays, dayKey } from '@nutrition/lib/dates';
+
+/* =========================================================================
+ *  Intégration (IndexedDB simulée) : programme de séances, déplacement, meal prep.
+ *  Base réelle seedée (aliments + rotation), aucun mock de plan.
+ * ========================================================================= */
+
+beforeEach(() => {
+  globalThis.indexedDB = new IDBFactory();
+  vi.resetModules();
+});
+afterEach(() => { vi.useRealTimers(); });
+
+async function boot() {
+  const { ensureSeeded } = await import('@nutrition/services/seed');
+  await ensureSeeded();
+  const { useFoodsStore } = await import('@nutrition/store/foodsStore');
+  const { useProfileStore } = await import('@nutrition/store/profileStore');
+  await useFoodsStore.getState().load();
+  await useProfileStore.getState().load();
+  return useProfileStore;
+}
+
+const slot = (plan: PlanTemplateMeal[] | undefined, s: PlanTemplateMeal['slot']) =>
+  JSON.stringify(plan?.find((m) => m.slot === s)?.items ?? []);
+const hasBlock = (plan: PlanTemplateMeal[] | undefined) =>
+  !!plan?.some((m) => m.items.some((it) => it.foodId === 'galettes-riz-complet'));
+
+/** Lundi et mardi de la semaine prochaine : toujours à venir, dans la même semaine. */
+function nextPair(): { a: string; b: string; isoA: number } {
+  const d = new Date();
+  const toMonday = ((8 - (d.getDay() === 0 ? 7 : d.getDay())) % 7) || 7;
+  return { a: dayKey(addDays(d, toMonday)), b: dayKey(addDays(d, toMonday + 1)), isoA: 1 };
+}
+
+describe('programme + meal prep', () => {
+  it('le programme pose la séance, un meal prep la fige, un déplacement ne change que la collation', async () => {
+    const store = await boot();
+    const { a, b, isoA } = nextPair();
+
+    await store.getState().setTrainingProgram([isoA]);
+    let s = store.getState().settings!;
+    expect(s.trainingDays?.[a]?.auto).toBe(true);
+    expect(hasBlock(s.planSnapshots?.[a])).toBe(true);
+
+    // Meal prep des deux jours : quantités figées, la séance ne suit plus le coach.
+    await store.getState().setPrepDone([a, b], true);
+    s = store.getState().settings!;
+    expect(Object.keys(s.prepDays ?? {}).sort()).toEqual([a, b].sort());
+    expect(s.trainingDays?.[a]?.auto).toBe(false);
+    const lunchA = slot(s.planSnapshots?.[a], 'dejeuner');
+    const lunchB = slot(s.planSnapshots?.[b], 'dejeuner');
+
+    // Déplacement sans cocher « Repas déjà cuisinés » : les jours préparés gardent leurs boîtes.
+    await store.getState().moveTraining(a, b, false);
+    s = store.getState().settings!;
+    expect(hasBlock(s.planSnapshots?.[a])).toBe(false);
+    expect(hasBlock(s.planSnapshots?.[b])).toBe(true);
+    expect(slot(s.planSnapshots?.[a], 'dejeuner')).toBe(lunchA);
+    expect(slot(s.planSnapshots?.[b], 'dejeuner')).toBe(lunchB);
+    expect(s.trainingSkips).toContain(a);
+  });
+
+  it('plafond du programme : on peut retirer, pas dépasser', async () => {
+    const store = await boot();
+    const { a, b, isoA } = nextPair();
+    await store.getState().setTrainingProgram([isoA]);
+    expect(await store.getState().applyTraining(b)).toBe('full');
+    await store.getState().clearTraining(a);
+    const s = store.getState().settings!;
+    expect(s.trainingDays?.[a]).toBeUndefined();
+    expect(s.trainingSkips).toContain(a);
+    // Retirée : elle n'est pas reposée d'office.
+    await store.getState().syncProgramSessions();
+    expect(store.getState().settings!.trainingDays?.[a]).toBeUndefined();
+  });
+
+  it('décocher le meal prep rend la séance du programme au coach', async () => {
+    const store = await boot();
+    const { a, isoA } = nextPair();
+    await store.getState().setTrainingProgram([isoA]);
+    await store.getState().setPrepDone([a], true);
+    await store.getState().setPrepDone([a], false);
+    const s = store.getState().settings!;
+    expect(s.prepDays?.[a]).toBeUndefined();
+    expect(s.trainingDays?.[a]?.auto).toBe(true);
+    expect(hasBlock(s.planSnapshots?.[a])).toBe(true);
+  });
+
+  it('semaine pleine le samedi : une séance passée non faite se ramène sur le week-end', async () => {
+    // Lundi 30/11/2026 : programme du lundi au vendredi, posé d'office.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-30T09:00:00'));
+    const store = await boot();
+    await store.getState().setTrainingProgram([1, 2, 3, 4, 5]);
+    expect(Object.keys(store.getState().settings!.trainingDays ?? {})).toContain('2026-12-04');
+
+    // Samedi : la semaine est pleine, mais la séance de mardi n'a pas eu lieu.
+    vi.setSystemTime(new Date('2026-12-05T09:00:00'));
+    const sat = '2026-12-05';
+    expect(await store.getState().applyTraining(sat)).toBe('full');
+    await store.getState().moveTraining('2026-12-01', sat, false);
+    let s = store.getState().settings!;
+    expect(s.trainingDays?.[sat]).toBeDefined();
+    expect(s.trainingDays?.['2026-12-01']).toBeUndefined();
+    expect(hasBlock(s.planSnapshots?.[sat])).toBe(true);
+    // Les autres séances passées restent comptées, et mardi n'est pas reposé d'office.
+    expect(Object.keys(s.trainingDays ?? {}).filter((d) => d < sat).sort()).toEqual(['2026-11-30', '2026-12-02', '2026-12-03', '2026-12-04']);
+    await store.getState().syncProgramSessions();
+    s = store.getState().settings!;
+    expect(s.trainingDays?.['2026-12-01']).toBeUndefined();
+    expect(await store.getState().applyTraining('2026-12-06')).toBe('full');
+  });
+});

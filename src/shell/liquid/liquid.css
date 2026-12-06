@@ -1,0 +1,135 @@
+/*
+ * Liquid Glass de l'ancien Muscu (barre d'onglets flottante), en CSS simple :
+ * hors de Tailwind pour s'appliquer pareil aux trois sections (Santé a sa
+ * propre config Tailwind, confinée).
+ */
+
+:root {
+  --lg-floating: rgb(255 255 255 / 0.55);
+  --lg-rim-top: rgb(255 255 255 / 0.95);
+  --lg-rim-bottom: rgb(255 255 255 / 0.35);
+  --lg-rim-side: rgb(255 255 255 / 0.5);
+  --lg-outline: rgb(0 0 0 / 0.08);
+  --lg-glow: rgb(255 255 255 / 0.3);
+  --lg-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.22), 0 2px 6px -2px rgb(0 0 0 / 0.08);
+  --lg-sheen-a: rgb(255 255 255 / 1);
+  --lg-sheen-b: rgb(255 255 255 / 0.7);
+  --lg-touch: rgb(255 255 255 / 0.6);
+  --lg-lens: rgb(120 120 128 / 0.16);
+  --lg-label: #1d1d1f;
+}
+
+html.dark {
+  --lg-floating: rgb(40 40 44 / 0.5);
+  --lg-rim-top: rgb(255 255 255 / 0.28);
+  --lg-rim-bottom: rgb(255 255 255 / 0.06);
+  --lg-rim-side: rgb(255 255 255 / 0.12);
+  --lg-outline: rgb(0 0 0 / 0.6);
+  --lg-glow: rgb(255 255 255 / 0.04);
+  --lg-shadow: 0 14px 34px -12px rgb(0 0 0 / 0.8);
+  --lg-sheen-a: rgb(255 255 255 / 0.6);
+  --lg-sheen-b: rgb(255 255 255 / 0.22);
+  --lg-touch: rgb(255 255 255 / 0.14);
+  --lg-lens: rgb(255 255 255 / 0.12);
+  --lg-label: #ffffff;
+}
+
+/* Plaque de verre flottante. Le flou sert de repli ; sur Chromium, <LiquidGlass>
+   le remplace par flou + réfraction des bords. */
+.glass-floating {
+  position: relative;
+  background-color: var(--lg-floating);
+  -webkit-backdrop-filter: blur(10px) saturate(180%) brightness(1.04);
+  backdrop-filter: blur(10px) saturate(180%) brightness(1.04);
+  box-shadow:
+    var(--lg-shadow),
+    0 0 0 0.5px var(--lg-outline),
+    inset 0 1px 0.5px var(--lg-rim-top),
+    inset 0 -1px 0.5px var(--lg-rim-bottom),
+    inset 1px 0 0.5px var(--lg-rim-side),
+    inset -1px 0 0.5px var(--lg-rim-side),
+    inset 0 0 18px var(--lg-glow);
+}
+
+/* Reflets sur l'arête : éclatants aux coins haut-gauche et bas-droit. */
+.glass-floating::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(135deg, var(--lg-sheen-a) 0%, transparent 30%, transparent 70%, var(--lg-sheen-b) 100%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+/* Barre d'onglets : verre un peu plus couvrant que la goutte. */
+.lg-tabbar > .glass-floating {
+  background-color: var(--lg-floating);
+}
+
+.lg-tab {
+  position: relative;
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 9999px;
+  color: var(--lg-label);
+  text-decoration: none;
+  transition: color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.lg-tab:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+.lg-tab-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  transition: opacity 0.2s ease;
+}
+
+/* Pas de barre de défilement visible : on défile au doigt, à la molette ou au
+   pavé, comme dans une app. */
+.scroll-area {
+  scrollbar-width: none;
+}
+.scroll-area::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root { --lg-floating: rgb(250 250 252 / 0.97); }
+  html.dark { --lg-floating: rgb(36 36 40 / 0.97); }
+}
+
+/* Le dock laisse passer les touchers entre ses éléments. */
+.lg-dock > * {
+  pointer-events: auto;
+}
+
+/* Bandeaux du dock (séance repliée, chrono de repos) : posés en cartes
+   arrondies au-dessus de la barre, plus en bandes pleine largeur. */
+.lg-dock-card {
+  margin: 0 12px 8px;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--lg-shadow), 0 0 0 0.5px var(--lg-outline);
+}
+.lg-dock-card:empty {
+  display: none;
+}
+.lg-dock-card > * + * {
+  border-top: 0.5px solid var(--lg-outline);
+}
