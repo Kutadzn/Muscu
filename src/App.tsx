@@ -50,7 +50,6 @@ import RestTimerBar from './features/workout/RestTimerBar';
 import MiniSessionBar from './features/workout/MiniSessionBar';
 import { ToastHost } from './ui/Toast';
 import IOSInstallPrompt from './features/onboarding/IOSInstallPrompt';
-import WhatsNew from './features/onboarding/WhatsNew';
 
 const TABS = [
   { to: '/profil', label: 'Profil', Icon: User },
@@ -150,10 +149,6 @@ export default function App() {
 
       {/* Invitation a installer l'app, Safari iOS seulement. */}
       <IOSInstallPrompt />
-
-      {/* Nouveautes depuis la derniere visite, une fois, jamais en meme temps
-          que l'invitation a installer. */}
-      <WhatsNew />
 
       {/* Bas d'ecran flottant, par-dessus le contenu. Seance repliee AU-DESSUS
           du chrono de repos, qui garde ainsi sa place exacte contre les onglets :

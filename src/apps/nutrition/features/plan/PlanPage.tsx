@@ -16,7 +16,6 @@ import { TargetSafetyPanel } from './TargetSafetyPanel';
 import { EstimateCarrySettings } from './EstimateCarrySettings';
 import { DataPanel } from './DataPanel';
 import { InstallCard } from '@nutrition/features/onboarding/IOSInstallPrompt';
-import { WhatsNewCard } from '@nutrition/features/onboarding/WhatsNew';
 
 type Section = 'objectif' | 'aliments' | 'semaine' | 'reglages';
 
@@ -97,7 +96,6 @@ export function PlanPage() {
         <>
           {/* Safari iOS seulement : rouvre l'invitation à installer l'app. */}
           <InstallCard />
-          <WhatsNewCard />
           <TargetSafetyPanel />
           <EstimateCarrySettings />
           <DataPanel />

@@ -24,7 +24,6 @@ import type { EffortScale } from '@/lib/effort';
 import { Banner, Button, Card, SectionLabel, Sheet, cx } from '@/ui/primitives';
 import RestPicker from '@/features/workout/RestPicker';
 import { InstallLink } from '@/features/onboarding/IOSInstallPrompt';
-import { WhatsNewLink } from '@/features/onboarding/WhatsNew';
 import ThemePicker from '@/shell/ThemePicker';
 import AccountCard from '@/sync/AccountCard';
 import { syncConfigured } from '@/sync/config';
@@ -370,8 +369,6 @@ export default function SettingsPage() {
             </p>
           )}
         </section>
-
-        <WhatsNewLink />
 
         {/* « Ton avis » retiré : le formulaire d’avis est celui de l’auteur des apps d’origine. */}
 
