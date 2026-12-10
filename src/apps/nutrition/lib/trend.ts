@@ -11,7 +11,7 @@ import { lastNDays, dayKey, addDays, subDays, parseDayKey } from './dates';
 export function olsSlopePerDay(entries: WeightEntry[]): number | null {
   if (entries.length < 2) return null;
   const sorted = [...entries].sort((a, b) => a.date.localeCompare(b.date));
-  const t0 = parseDayKey(sorted[0].date).getTime();
+  const t0 = parseDayKey(sorted[0]!.date).getTime();
   // Arrondi : à minuit LOCAL, un jour de changement d'heure dure 23 h ou 25 h.
   const xs = sorted.map((e) => Math.round((parseDayKey(e.date).getTime() - t0) / 86_400_000));
   const ys = sorted.map((e) => e.kg);
@@ -21,8 +21,8 @@ export function olsSlopePerDay(entries: WeightEntry[]): number | null {
   let num = 0;
   let den = 0;
   for (let i = 0; i < n; i++) {
-    num += (xs[i] - mx) * (ys[i] - my);
-    den += (xs[i] - mx) ** 2;
+    num += (xs[i]! - mx) * (ys[i]! - my);
+    den += (xs[i]! - mx) ** 2;
   }
   if (den < 1e-9) return null;
   return num / den;
@@ -39,8 +39,8 @@ export function olsSlopePerDay(entries: WeightEntry[]): number | null {
 export function weightedOlsSlopePerDay(entries: WeightEntry[], halfLifeDays = 10): number | null {
   if (entries.length < 2) return null;
   const sorted = [...entries].sort((a, b) => a.date.localeCompare(b.date));
-  const t0 = parseDayKey(sorted[0].date).getTime();
-  const tNewest = parseDayKey(sorted[sorted.length - 1].date).getTime();
+  const t0 = parseDayKey(sorted[0]!.date).getTime();
+  const tNewest = parseDayKey(sorted[sorted.length - 1]!.date).getTime();
   const decay = Math.LN2 / halfLifeDays;
   let W = 0, mx = 0, my = 0;
   const pts = sorted.map((e) => {
@@ -122,8 +122,8 @@ export function trendStats(entries: WeightEntry[]): {
   if (entries.length === 0) return { weeklyKgPerWeek: null, totalKg: null, latestKg: null };
 
   const sorted = [...entries].sort((a, b) => a.date.localeCompare(b.date));
-  const latestKg = sorted[sorted.length - 1].kg;
-  const totalKg = latestKg - sorted[0].kg;
+  const latestKg = sorted[sorted.length - 1]!.kg;
+  const totalKg = latestKg - sorted[0]!.kg;
 
   // Rythme hebdo par régression linéaire sur les pesées des 21 derniers jours :
   // plus robuste qu'une différence de moyennes mobiles (insensible à un pic isolé).
@@ -193,7 +193,7 @@ export interface GoalProjection {
 /** Poids LISSÉ courant = dernière moyenne mobile 7 j disponible (null si aucune pesée). */
 export function smoothedCurrentKg(entries: WeightEntry[]): number | null {
   const trend = buildTrend(entries, 7, 7).filter((p) => p.avg != null);
-  return trend.length ? trend[trend.length - 1].avg! : null;
+  return trend.length ? trend[trend.length - 1]!.avg! : null;
 }
 
 /**
@@ -213,13 +213,13 @@ export function smoothedBodyFatPct(entries: WeightEntry[], window = 7): number |
   }
   if (points.length === 0) return null;
   const trend = buildValueTrend(points, 30, window).filter((p) => p.avg != null);
-  return trend.length ? trend[trend.length - 1].avg! : null;
+  return trend.length ? trend[trend.length - 1]!.avg! : null;
 }
 
 export function projectGoal(entries: WeightEntry[], goalKg: number): GoalProjection | null {
   if (entries.length === 0) return null;
   const sorted = [...entries].sort((a, b) => a.date.localeCompare(b.date));
-  const startKg = sorted[0].kg;
+  const startKg = sorted[0]!.kg;
   const stats = trendStats(entries);
   const currentKg = stats.latestKg ?? startKg;
   const weekly = stats.weeklyKgPerWeek;
