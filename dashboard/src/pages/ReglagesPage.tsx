@@ -1,5 +1,6 @@
-import { Check, Download, LogOut, Monitor, Moon, Sun } from 'lucide-react';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { Check, Download, ImagePlus, LogOut, Monitor, Moon, RefreshCw, Sun, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { shrinkPhoto } from '~/scenes/photo';
 import { PageHeader } from '~/components/PageHeader';
 import { Panel } from '~/components/Section';
 import { useData, useDash } from '~/data/DataProvider';
@@ -16,7 +17,7 @@ const THEMES: Array<{ value: Theme; label: string; Icon: typeof Sun }> = [
 ];
 
 export default function ReglagesPage() {
-  const { prefs, dark, set } = usePrefs();
+  const { prefs, dark, set, photo } = usePrefs();
   const data = useDash();
   const { email, signOut } = useData();
   const scene = SCENES.find((s) => s.id === prefs.wallpaper) ?? SCENES[0]!;
@@ -42,11 +43,11 @@ export default function ReglagesPage() {
         className="mt-6"
         title="Fond d’écran"
         aside={
-          <Switch
-            label="Animation du fond"
-            checked={prefs.motion}
-            onChange={(motion) => set({ motion })}
-          />
+          prefs.wallpaper === 'photo' && photo ? (
+            <Switch label="Flouter la photo" checked={prefs.photoBlur} onChange={(photoBlur) => set({ photoBlur })} />
+          ) : (
+            <Switch label="Animation du fond" checked={prefs.motion} onChange={(motion) => set({ motion })} />
+          )
         }
       >
         <div className="grid grid-cols-3 gap-4 xl:grid-cols-5" role="radiogroup" aria-label="Fond d’écran">
@@ -56,6 +57,7 @@ export default function ReglagesPage() {
               <span className="block px-1 pb-0.5 pt-2.5 text-left text-[14px] font-semibold">{s.name}</span>
             </Choice>
           ))}
+          <PhotoTile />
         </div>
       </Panel>
 
@@ -150,7 +152,7 @@ function Choice({
       aria-label={label}
       onClick={onClick}
       className={cx(
-        'group relative rounded-[22px] p-2 text-ink transition-[box-shadow,background-color,transform] duration-200 active:scale-[0.98]',
+        'group relative w-full rounded-[22px] p-2 text-ink transition-[box-shadow,background-color,transform] duration-200 active:scale-[0.98]',
         selected
           ? 'bg-glass/60 shadow-[inset_0_0_0_2px_rgb(var(--muscu)),0_10px_24px_-14px_rgb(var(--muscu)/0.8)]'
           : 'bg-glass/25 shadow-[inset_0_0_0_1px_rgb(var(--rim)/0.4)] hover:bg-glass/45',
@@ -194,8 +196,8 @@ export function Switch({
       >
         <span
           className={cx(
-            'absolute top-[3px] h-6 w-6 rounded-full bg-white shadow-[0_2px_6px_rgb(0_0_0/0.25)] transition-transform duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)]',
-            checked ? 'translate-x-[25px]' : 'translate-x-[3px]',
+            'absolute left-[3px] top-[3px] h-6 w-6 rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.18),0_3px_8px_rgb(0_0_0/0.16)] transition-transform duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)]',
+            checked ? 'translate-x-[22px]' : 'translate-x-0',
           )}
         />
       </button>
@@ -243,5 +245,96 @@ function ScenePreview({ scene, dark }: { scene: Scene; dark: boolean }) {
     <span className="relative block h-24 overflow-hidden rounded-[16px]" style={{ background: skyGradient(p) }}>
       <canvas ref={ref} width={320} height={200} className="absolute inset-0 h-full w-full object-cover" aria-hidden />
     </span>
+  );
+}
+
+/** La tuile « Ta photo » : importer une image a soi comme fond d'ecran. */
+function PhotoTile() {
+  const { prefs, set, photo, setPhoto } = usePrefs();
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const selected = prefs.wallpaper === 'photo' && !!photo;
+
+  const pick = async (file: File | undefined) => {
+    if (!file) return;
+    setBusy(true);
+    setError(null);
+    try {
+      setPhoto(await shrinkPhoto(file));
+      set({ wallpaper: 'photo' });
+    } catch (e) {
+      setError(e instanceof DOMException ? 'Stockage du navigateur plein : choisis une image plus légère.' : e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+      if (input.current) input.current.value = '';
+    }
+  };
+
+  const file = (
+    <input
+      ref={input}
+      type="file"
+      accept="image/*"
+      className="sr-only"
+      tabIndex={-1}
+      aria-hidden
+      onChange={(e) => void pick(e.target.files?.[0])}
+    />
+  );
+
+  if (!photo)
+    return (
+      <div>
+        <button
+          type="button"
+          onClick={() => input.current?.click()}
+          disabled={busy}
+          className="group flex h-full min-h-[146px] w-full flex-col items-center justify-center gap-2 rounded-[22px] border-2 border-dashed border-ink/20 bg-glass/20 p-2 text-ink-2 transition-colors hover:border-muscu/60 hover:bg-glass/45 hover:text-ink active:scale-[0.98]"
+        >
+          <span className="grid h-11 w-11 place-items-center rounded-full bg-muscu/15 text-muscu-ink transition-transform group-hover:scale-105">
+            <ImagePlus size={20} strokeWidth={2.1} aria-hidden />
+          </span>
+          <span className="text-[14px] font-semibold text-ink">{busy ? 'Import…' : 'Ta photo'}</span>
+          <span className="text-[12px]">Importer une image</span>
+        </button>
+        {file}
+        {error && <p className="mt-2 px-1 text-[12px] font-semibold text-sante-ink">{error}</p>}
+      </div>
+    );
+
+  return (
+    <div className="relative">
+      <Choice selected={selected} onClick={() => set({ wallpaper: 'photo' })} label="Ta photo">
+        <span className="block h-24 overflow-hidden rounded-[16px] bg-cover bg-center" style={{ backgroundImage: `url("${photo}")` }} />
+        <span className="block px-1 pb-0.5 pt-2.5 text-left text-[14px] font-semibold">Ta photo</span>
+      </Choice>
+      <span className="absolute bottom-2 right-2 flex gap-0.5">
+        <button
+          type="button"
+          aria-label="Changer de photo"
+          title="Changer de photo"
+          disabled={busy}
+          onClick={() => input.current?.click()}
+          className="grid h-8 w-8 place-items-center rounded-full text-ink-2 transition-colors hover:bg-glass/70 hover:text-ink"
+        >
+          <RefreshCw size={14} strokeWidth={2.2} />
+        </button>
+        <button
+          type="button"
+          aria-label="Retirer la photo"
+          title="Retirer la photo"
+          onClick={() => {
+            setPhoto(null);
+            if (prefs.wallpaper === 'photo') set({ wallpaper: 'jardin' });
+          }}
+          className="grid h-8 w-8 place-items-center rounded-full text-ink-2 transition-colors hover:bg-glass/70 hover:text-ink"
+        >
+          <Trash2 size={14} strokeWidth={2.2} />
+        </button>
+      </span>
+      {file}
+      {error && <p className="mt-2 px-1 text-[12px] font-semibold text-sante-ink">{error}</p>}
+    </div>
   );
 }

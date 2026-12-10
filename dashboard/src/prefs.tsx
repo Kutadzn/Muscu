@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { loadPhoto, storePhoto } from '~/scenes/photo';
 
 /**
  * Reglages du tableau de bord, gardes dans ce navigateur : ils ne concernent
@@ -13,6 +14,8 @@ export interface Prefs {
   motion: boolean;
   textureOn: boolean;
   texture: string;
+  /** Fond « Ta photo » : flouter la photo comme les autres decors. */
+  photoBlur: boolean;
   /** Objectifs de force : id du mouvement -> 1RM vise (kg). */
   goals: Record<string, number>;
 }
@@ -24,6 +27,7 @@ const DEFAULTS: Prefs = {
   motion: true,
   textureOn: true,
   texture: 'trame',
+  photoBlur: true,
   goals: {},
 };
 
@@ -46,6 +50,9 @@ interface PrefsCtx {
   collapsed: boolean;
   narrow: boolean;
   set: (patch: Partial<Prefs>) => void;
+  /** La photo perso (data: URL), ou null. */
+  photo: string | null;
+  setPhoto: (url: string | null) => void;
 }
 
 const Ctx = createContext<PrefsCtx | null>(null);
@@ -90,7 +97,16 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const value = useMemo(() => ({ prefs, dark, collapsed, narrow, set }), [prefs, dark, collapsed, narrow, set]);
+  const [photo, setPhotoState] = useState<string | null>(loadPhoto);
+  const setPhoto = useCallback((url: string | null) => {
+    storePhoto(url); // peut lever (stockage plein) : l'appelant l'affiche
+    setPhotoState(url);
+  }, []);
+
+  const value = useMemo(
+    () => ({ prefs, dark, collapsed, narrow, set, photo, setPhoto }),
+    [prefs, dark, collapsed, narrow, set, photo, setPhoto],
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

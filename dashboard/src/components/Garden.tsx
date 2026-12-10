@@ -14,7 +14,8 @@ import { cx } from '~/lib';
  * moins d'animations. La texture, si elle est activee, se pose par-dessus.
  */
 export function Garden() {
-  const { prefs, dark } = usePrefs();
+  const { prefs, dark, photo } = usePrefs();
+  const usePhoto = prefs.wallpaper === 'photo' && !!photo;
   const scene = sceneById(prefs.wallpaper);
   const palette = dark ? scene.night : scene.day;
   const refs = {
@@ -26,6 +27,7 @@ export function Garden() {
   useEffect(() => {
     const SCALE = 0.5;
     const canvases = (['far', 'mid', 'near'] as const).map((k) => [k, refs[k].current] as const);
+    if (usePhoto) return;
     const still = !prefs.motion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let raf = 0;
     let last = 0;
@@ -70,7 +72,7 @@ export function Garden() {
       window.removeEventListener('resize', onResize);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene, palette, prefs.motion]);
+  }, [scene, palette, prefs.motion, usePhoto]);
 
   return (
     <div
@@ -78,14 +80,30 @@ export function Garden() {
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden transition-[background] duration-700 print:hidden"
       style={{ background: skyGradient(palette) }}
     >
-      <canvas ref={refs.far} className="garden-layer garden-far" />
-      <canvas ref={refs.mid} className="garden-layer garden-mid" />
-      <canvas ref={refs.near} className="garden-layer garden-near" />
-      <div className="garden-light" style={{
-          background: dark
-            ? `radial-gradient(50% 40% at 80% 8%, ${palette.light}, transparent 70%)`
-            : `linear-gradient(105deg, ${palette.light} 0%, transparent 60%)`,
-        }} />
+      {usePhoto ? (
+        <>
+          <div
+            className={cx('absolute bg-cover bg-center', prefs.photoBlur ? '-inset-10 blur-[18px]' : 'inset-0')}
+            style={{ backgroundImage: `url("${photo}")` }}
+          />
+          {/* Un voile, pour que le texte pose directement sur la photo reste lisible. */}
+          <div className={cx('absolute inset-0', dark ? 'bg-black/40' : 'bg-white/15')} />
+        </>
+      ) : (
+        <>
+          <canvas ref={refs.far} className="garden-layer garden-far" />
+          <canvas ref={refs.mid} className="garden-layer garden-mid" />
+          <canvas ref={refs.near} className="garden-layer garden-near" />
+          <div
+            className="garden-light"
+            style={{
+              background: dark
+                ? `radial-gradient(50% 40% at 80% 8%, ${palette.light}, transparent 70%)`
+                : `linear-gradient(105deg, ${palette.light} 0%, transparent 60%)`,
+            }}
+          />
+        </>
+      )}
       {prefs.textureOn && <div className={cx('garden-screen', `tex-${prefs.texture}`)} />}
     </div>
   );
