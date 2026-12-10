@@ -107,3 +107,10 @@ export async function listVersions(): Promise<SavedVersion[]> {
   );
 }
 
+
+/** Date de derniere ecriture de chaque section : de quoi savoir s'il faut relire, sans tout telecharger. */
+export async function heads(): Promise<Record<string, string>> {
+  const { data, error } = await supabase().from(TABLE).select('section, updated_at');
+  if (error) throw error;
+  return Object.fromEntries((data ?? []).map((r) => [r.section as string, r.updated_at as string]));
+}

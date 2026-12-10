@@ -1,5 +1,5 @@
-import { Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Search, Target, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { EXERCISE_METRIC_LABELS, exerciseSeries, muscleLoad, trainedExercises, type ExerciseMetric } from '@/lib/analytics';
 import { MUSCLE_GROUP_LABELS } from '@/data/seedExercises';
 import { PageHeader } from '~/components/PageHeader';
@@ -9,6 +9,9 @@ import { TimeChart } from '~/charts/TimeChart';
 import { useDash } from '~/data/DataProvider';
 import { weeks as weekStats } from '~/data/derive';
 import { cx, fmt, fmt1, fmtAgo, fmtShort } from '~/lib';
+import { usePrefs } from '~/prefs';
+import { useHashParam } from '~/route';
+import type { ExerciseSessionStat } from '@/lib/analytics';
 
 type Period = '3m' | '6m' | '1a' | 'tout';
 const PERIOD_DAYS: Record<Period, number> = { '3m': 91, '6m': 182, '1a': 365, tout: Infinity };
@@ -35,6 +38,13 @@ export default function ProgressionPage() {
   const [metric, setMetric] = useState<ExerciseMetric>('e1rm');
   const [period, setPeriod] = useState<Period>('6m');
   const [query, setQuery] = useState('');
+
+  // Ouvert depuis la recherche : #/progression/<id du mouvement>.
+  const param = useHashParam();
+  useEffect(() => {
+    if (param && byId.has(param)) setSelected(param);
+  }, [param, byId]);
+  const { prefs, set } = usePrefs();
 
   const current = selected ?? trained[0]?.id ?? null;
   const exercise = current ? byId.get(current) : undefined;
@@ -75,7 +85,7 @@ export default function ProgressionPage() {
       : 'Chaque mouvement, séance après séance.';
 
   return (
-    <div className="mx-auto w-full max-w-[1260px] px-10 pb-16 pt-12">
+    <div className="mx-auto w-full max-w-[1260px] px-6 pb-16 pt-12 xl:px-10">
       <PageHeader title="Progression." lead={lead} />
 
       {trained.length === 0 ? (
@@ -158,11 +168,27 @@ export default function ProgressionPage() {
                 color="rgb(var(--muscu))"
                 height={300}
                 format={(v) => show(metric, v)}
+                target={metric === 'e1rm' && current ? (prefs.goals[current] ?? null) : null}
                 label={(p) => `Séance du ${fmtShort(p.at)}`}
                 ariaLabel={`${EXERCISE_METRIC_LABELS[metric]} au fil des séances`}
               />
             ) : (
               <p className="py-16 text-center text-[15px] text-ink-2">Aucune séance de ce mouvement sur la période.</p>
+            )}
+
+            {current && (
+              <GoalBar
+                key={current}
+                goal={prefs.goals[current] ?? null}
+                series={exerciseSeries(workouts, current)}
+                onChange={(kg) => {
+                  const goals = { ...prefs.goals };
+                  if (kg === null) delete goals[current];
+                  else goals[current] = kg;
+                  set({ goals });
+                  if (kg !== null) setMetric('e1rm');
+                }}
+              />
             )}
           </section>
         </div>
@@ -217,6 +243,125 @@ function Fig({ label, value, tone }: { label: string; value: string; tone?: 'up'
       >
         {value}
       </dd>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------- objectif --- */
+
+const DAY_MS = 86_400_000;
+
+/**
+ * Tendance du 1RM estime sur les 12 dernieres semaines (droite des moindres
+ * carres), en kg par semaine. null s'il y a trop peu de seances pour dire.
+ */
+export function e1rmTrend(series: ExerciseSessionStat[], now = Date.now()): { perWeek: number; current: number } | null {
+  const pts = series.filter((s) => s.at >= now - 84 * DAY_MS && s.e1rm > 0);
+  if (pts.length < 3) return null;
+  const xs = pts.map((p) => p.at / (7 * DAY_MS));
+  const ys = pts.map((p) => p.e1rm);
+  const mx = xs.reduce((a, b) => a + b, 0) / xs.length;
+  const my = ys.reduce((a, b) => a + b, 0) / ys.length;
+  const num = xs.reduce((a, x, i) => a + (x - mx) * (ys[i]! - my), 0);
+  const den = xs.reduce((a, x) => a + (x - mx) ** 2, 0);
+  if (den === 0) return null;
+  const perWeek = num / den;
+  const current = my + perWeek * (now / (7 * DAY_MS) - mx);
+  return { perWeek, current };
+}
+
+function GoalBar({
+  goal,
+  series,
+  onChange,
+}: {
+  goal: number | null;
+  series: ExerciseSessionStat[];
+  onChange: (kg: number | null) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(goal ? String(goal) : '');
+  const best = series.reduce((m, s) => Math.max(m, s.e1rm), 0);
+  const trend = e1rmTrend(series);
+
+  const save = () => {
+    const v = Number(draft.replace(',', '.'));
+    onChange(Number.isFinite(v) && v > 0 ? Math.round(v * 2) / 2 : null);
+    setEditing(false);
+  };
+
+  let projection = '';
+  if (goal && trend) {
+    const left = goal - trend.current;
+    if (best >= goal) projection = 'Objectif atteint, bravo.';
+    else if (trend.perWeek <= 0.02) projection = 'À ce rythme, la courbe ne va pas encore vers l’objectif.';
+    else {
+      const weeks = left / trend.perWeek;
+      const eta = new Date(Date.now() + weeks * 7 * DAY_MS);
+      projection = `À ton rythme (${fmt1(trend.perWeek)} kg par semaine), vers le ${fmtShort(eta)}${
+        eta.getFullYear() !== new Date().getFullYear() ? ` ${eta.getFullYear()}` : ''
+      }.`;
+    }
+  } else if (goal) projection = 'Pas encore assez de séances récentes pour estimer une date.';
+
+  return (
+    <div className="mt-6 flex items-center gap-4 border-t border-rim/35 pt-5 dark:border-rim/10">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-muscu/15 text-muscu-ink">
+        <Target size={18} strokeWidth={2.2} aria-hidden />
+      </span>
+      {editing ? (
+        <form
+          className="flex flex-1 items-center gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            save();
+          }}
+        >
+          <label className="flex items-center gap-2 text-[14px] font-medium text-ink">
+            1RM visé
+            <input
+              autoFocus
+              inputMode="decimal"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder={best ? fmt1(Math.ceil((best * 1.1) / 2.5) * 2.5) : '100'}
+              className="field num !h-10 !w-24 text-right"
+            />
+            kg
+          </label>
+          <button type="submit" className="pill pill-primary">
+            Enregistrer
+          </button>
+          <button type="button" className="pill" onClick={() => setEditing(false)}>
+            Annuler
+          </button>
+        </form>
+      ) : goal ? (
+        <>
+          <div className="min-w-0 flex-1">
+            <p className="text-[15px] font-semibold text-ink">
+              Objectif : <span className="num">{fmt1(goal)} kg</span> de 1RM estimé
+              <span className="ml-2 font-normal text-ink-2">
+                · encore <span className="num">{fmt1(Math.max(0, goal - best))} kg</span> au-dessus du record
+              </span>
+            </p>
+            <p className="mt-0.5 text-[13px] text-ink-2">{projection}</p>
+          </div>
+          <button type="button" className="pill" onClick={() => setEditing(true)}>
+            Modifier
+          </button>
+          <button type="button" aria-label="Retirer l’objectif" title="Retirer l’objectif" className="pill !w-10 justify-center !p-0" onClick={() => onChange(null)}>
+            <X size={15} />
+          </button>
+        </>
+      ) : (
+        <>
+          <p className="flex-1 text-[14px] text-ink-2">Fixe un 1RM à atteindre : la courbe montre la cible et une date estimée.</p>
+          <button type="button" className="pill pill-primary" onClick={() => setEditing(true)}>
+            Fixer un objectif
+          </button>
+        </>
+      )}
     </div>
   );
 }

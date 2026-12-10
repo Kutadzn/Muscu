@@ -76,7 +76,7 @@ export function AccueilPage() {
   const open = (id: string) => (location.hash = `/historique/${id}`);
 
   return (
-    <div className="mx-auto w-full max-w-[1260px] px-10 pb-16 pt-12">
+    <div className="mx-auto w-full max-w-[1260px] px-6 pb-16 pt-12 xl:px-10">
       <PageHeader
         title="Bonjour."
         lead={summary(v.days.filter(Boolean).length, v.goal, v.weightDelta)}

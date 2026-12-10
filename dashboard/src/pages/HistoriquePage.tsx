@@ -1,4 +1,4 @@
-import { Search, Trophy } from 'lucide-react';
+import { ArrowLeftRight, Search, Trophy, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { performedSets, workoutVolume, workoutWorkingSetCount } from '@/lib/metrics';
 import type { SetType, Workout, WorkoutSet } from '@/types/domain';
@@ -30,6 +30,7 @@ export default function HistoriquePage() {
   const [query, setQuery] = useState('');
   const [routine, setRoutine] = useState('');
   const [selected, setSelected] = useState<string | null>(hashId);
+  const [compare, setCompare] = useState<string | null>(null);
 
   useEffect(() => {
     const on = () => setSelected(hashId());
@@ -72,7 +73,7 @@ export default function HistoriquePage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1260px] px-10 pb-16 pt-12">
+    <div className="mx-auto w-full max-w-[1260px] px-6 pb-16 pt-12 xl:px-10">
       <PageHeader
         title="Historique."
         lead={
@@ -141,17 +142,50 @@ export default function HistoriquePage() {
           </div>
         </section>
 
-        {current ? <WorkoutDetail workout={current} names={byId} /> : null}
+        {current && compare !== null ? (
+          <CompareView
+            a={current}
+            b={workouts.find((w) => w.id === compare) ?? null}
+            workouts={workouts}
+            names={byId}
+            onPick={setCompare}
+            onClose={() => setCompare(null)}
+          />
+        ) : current ? (
+          <WorkoutDetail
+            workout={current}
+            names={byId}
+            onCompare={() => {
+              // Par defaut : la seance precedente du meme nom, sinon la precedente tout court.
+              const before = workouts.filter((w) => w.startedAt < current.startedAt);
+              const same = [...before].reverse().find((w) => (w.name || '') === (current.name || ''));
+              setCompare(same?.id ?? before[before.length - 1]?.id ?? '');
+            }}
+          />
+        ) : null}
       </div>
     </div>
   );
 }
 
-function WorkoutDetail({ workout: w, names }: { workout: Workout; names: Map<string, { name: string }> }) {
+function WorkoutDetail({
+  workout: w,
+  names,
+  onCompare,
+}: {
+  workout: Workout;
+  names: Map<string, { name: string }>;
+  onCompare: () => void;
+}) {
   const volume = workoutVolume(w);
   return (
     <article className="glass sticky top-5 p-7" aria-label={w.name}>
-      <p className="text-[14px] text-ink-2 first-letter:uppercase">{fmtDay(new Date(w.startedAt))}</p>
+      <div className="flex items-start justify-between gap-4">
+        <p className="text-[14px] text-ink-2 first-letter:uppercase">{fmtDay(new Date(w.startedAt))}</p>
+        <button type="button" className="pill -mt-1" onClick={onCompare}>
+          <ArrowLeftRight size={15} aria-hidden /> Comparer
+        </button>
+      </div>
       <h2 className="mt-1 font-display text-[32px] font-bold leading-tight tracking-[-0.03em]">{w.name || 'Séance libre'}</h2>
       <dl className="mt-5 grid grid-cols-3 gap-6 border-b border-rim/35 pb-6 dark:border-rim/10">
         <Fig label="Durée" value={w.durationSec ? `${Math.round(w.durationSec / 60)} min` : '—'} />
@@ -221,5 +255,158 @@ function Fig({ label, value }: { label: string; value: string }) {
       <dt className="text-[13px] font-medium text-ink-2">{label}</dt>
       <dd className="num mt-1 font-display text-[24px] font-bold tracking-[-0.03em] text-ink">{value}</dd>
     </div>
+  );
+}
+
+/* ---------------------------------------------------------- comparer --- */
+
+interface Line {
+  sets: number;
+  volume: number;
+  best: WorkoutSet | null;
+}
+
+function linesOf(w: Workout): Map<string, Line> {
+  const out = new Map<string, Line>();
+  for (const e of [...w.entries].sort((a, b) => a.order - b.order)) {
+    const sets = performedSets(e).filter((s) => s.type !== 'echauffement');
+    if (!sets.length) continue;
+    const prev = out.get(e.exerciseId) ?? { sets: 0, volume: 0, best: null };
+    for (const s of sets) {
+      prev.sets += 1;
+      prev.volume += (s.weightKg ?? 0) * (s.reps ?? 0);
+      const b = prev.best;
+      if (!b || (s.weightKg ?? 0) > (b.weightKg ?? 0) || ((s.weightKg ?? 0) === (b.weightKg ?? 0) && (s.reps ?? 0) > (b.reps ?? 0)))
+        prev.best = s;
+    }
+    out.set(e.exerciseId, prev);
+  }
+  return out;
+}
+
+const setLabel = (s: WorkoutSet | null) => (s ? `${s.weightKg !== null ? `${fmt1(s.weightKg)} kg` : 'PDC'} × ${s.reps ?? '—'}` : '—');
+
+function Delta({ a, b, unit = '' }: { a: number; b: number; unit?: string }) {
+  const d = a - b;
+  if (!b || Math.abs(d) < 0.05) return <span className="text-ink-3">=</span>;
+  return (
+    <span className={cx('num font-semibold', d > 0 ? 'text-up' : 'text-ink-2')}>
+      {d > 0 ? '+' : '−'}
+      {fmt(Math.abs(d))}
+      {unit}
+    </span>
+  );
+}
+
+/**
+ * Deux seances cote a cote : la selectionnee (a gauche) et une autre, par
+ * defaut la precedente du meme nom. Mouvement par mouvement : meilleure serie
+ * et volume, avec l'ecart.
+ */
+function CompareView({
+  a,
+  b,
+  workouts,
+  names,
+  onPick,
+  onClose,
+}: {
+  a: Workout;
+  b: Workout | null;
+  workouts: Workout[];
+  names: Map<string, { name: string }>;
+  onPick: (id: string) => void;
+  onClose: () => void;
+}) {
+  const la = linesOf(a);
+  const lb = b ? linesOf(b) : new Map<string, Line>();
+  const ids = [...la.keys(), ...[...lb.keys()].filter((k) => !la.has(k))];
+  const options = [...workouts]
+    .reverse()
+    .filter((w) => w.id !== a.id)
+    .slice(0, 120)
+    .map((w) => ({ value: w.id, label: `${fmtShort(new Date(w.startedAt))} ${new Date(w.startedAt).getFullYear()} · ${w.name || 'Séance libre'}` }));
+  const va = workoutVolume(a);
+  const vb = b ? workoutVolume(b) : 0;
+
+  return (
+    <article className="glass sticky top-5 max-h-[calc(100vh-40px)] overflow-y-auto p-7" aria-label="Comparaison de deux séances">
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="font-display text-[26px] font-bold tracking-[-0.03em]">Comparaison</h2>
+        <button type="button" className="pill" onClick={onClose}>
+          <X size={15} aria-hidden /> Fermer
+        </button>
+      </div>
+
+      <div className="mt-5 grid grid-cols-2 gap-4">
+        <div className="rounded-[18px] bg-glass/40 px-4 py-3 shadow-[inset_0_0_0_1px_rgb(var(--rim)/0.4)]">
+          <p className="text-[12px] text-ink-2 first-letter:uppercase">{fmtDay(new Date(a.startedAt))}</p>
+          <p className="truncate text-[16px] font-semibold text-ink">{a.name || 'Séance libre'}</p>
+        </div>
+        <Select
+          label="Séance à comparer"
+          value={b?.id ?? ''}
+          onChange={onPick}
+          groups={[{ options }]}
+          placeholder="Choisir une séance…"
+          searchable
+          size="lg"
+        />
+      </div>
+
+      {b ? (
+        <table className="mt-6 w-full text-[14px]">
+          <thead>
+            <tr className="text-left text-[12px] font-medium text-ink-2">
+              <th className="pb-2 font-medium">Mouvement</th>
+              <th className="pb-2 text-right font-medium">Cette séance</th>
+              <th className="pb-2 text-right font-medium">L’autre</th>
+              <th className="w-20 pb-2 text-right font-medium">Écart</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-rim/35 dark:divide-rim/10">
+            <tr>
+              <td className="py-3 font-semibold text-ink">Volume total</td>
+              <td className="num py-3 text-right font-semibold">{fmt(va)} kg</td>
+              <td className="num py-3 text-right text-ink-2">{fmt(vb)} kg</td>
+              <td className="py-3 text-right">
+                <Delta a={va} b={vb} unit=" kg" />
+              </td>
+            </tr>
+            <tr>
+              <td className="py-3 font-semibold text-ink">Séries</td>
+              <td className="num py-3 text-right font-semibold">{workoutWorkingSetCount(a)}</td>
+              <td className="num py-3 text-right text-ink-2">{workoutWorkingSetCount(b)}</td>
+              <td className="py-3 text-right">
+                <Delta a={workoutWorkingSetCount(a)} b={workoutWorkingSetCount(b)} />
+              </td>
+            </tr>
+            {ids.map((id) => {
+              const x = la.get(id);
+              const y = lb.get(id);
+              return (
+                <tr key={id}>
+                  <td className="py-3">
+                    <span className="block font-semibold text-ink">{names.get(id)?.name ?? 'Mouvement supprimé'}</span>
+                    <span className="text-[12px] text-ink-2">Meilleure série · volume</span>
+                  </td>
+                  <td className="num py-3 text-right">
+                    <span className="block font-semibold text-ink">{setLabel(x?.best ?? null)}</span>
+                    <span className="text-[12px] text-ink-2">{x ? `${fmt(x.volume)} kg` : 'absent'}</span>
+                  </td>
+                  <td className="num py-3 text-right text-ink-2">
+                    <span className="block">{setLabel(y?.best ?? null)}</span>
+                    <span className="text-[12px]">{y ? `${fmt(y.volume)} kg` : 'absent'}</span>
+                  </td>
+                  <td className="py-3 text-right">{x && y ? <Delta a={x.volume} b={y.volume} unit=" kg" /> : <span className="text-ink-3">—</span>}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      ) : (
+        <p className="mt-6 text-[15px] text-ink-2">Choisis une séance à mettre en face.</p>
+      )}
+    </article>
   );
 }

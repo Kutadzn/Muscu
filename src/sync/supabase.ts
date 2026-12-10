@@ -11,7 +11,7 @@
  */
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import type { RemoteApi } from './engine';
+import { StaleError, type RemoteApi } from './engine';
 import type { SectionPayload } from './sections';
 import { SUPABASE_ANON_KEY as KEY, SUPABASE_URL as URL, syncConfigured } from './config';
 
@@ -38,17 +38,19 @@ export const supabaseRemote: RemoteApi = {
   async head(id) {
     const { data, error } = await supabase()
       .from(TABLE)
-      .select('updated_at, schema_version')
+      .select('updated_at, schema_version, device_id')
       .eq('section', id)
       .maybeSingle();
     if (error) throw error;
-    return data ? { updatedAt: data.updated_at as string, schema: data.schema_version as number } : null;
+    return data
+      ? { updatedAt: data.updated_at as string, schema: data.schema_version as number, deviceId: data.device_id as string | null }
+      : null;
   },
 
   async get(id) {
     const { data, error } = await supabase()
       .from(TABLE)
-      .select('updated_at, schema_version, payload')
+      .select('updated_at, schema_version, payload, device_id')
       .eq('section', id)
       .maybeSingle();
     if (error) throw error;
@@ -56,12 +58,25 @@ export const supabaseRemote: RemoteApi = {
       ? {
           updatedAt: data.updated_at as string,
           schema: data.schema_version as number,
+          deviceId: data.device_id as string | null,
           payload: data.payload as SectionPayload,
         }
       : null;
   },
 
-  async put(id, payload, schema, deviceId) {
+  async put(id, payload, schema, deviceId, expected) {
+    if (expected) {
+      // Ecriture conditionnelle : zero ligne touchee = le compte a bouge ailleurs.
+      const { data, error } = await supabase()
+        .from(TABLE)
+        .update({ payload, schema_version: schema, device_id: deviceId })
+        .eq('section', id)
+        .eq('updated_at', expected)
+        .select('updated_at');
+      if (error) throw error;
+      if (!data || data.length === 0) throw new StaleError();
+      return data[0]!.updated_at as string;
+    }
     const { data, error } = await supabase()
       .from(TABLE)
       .upsert(

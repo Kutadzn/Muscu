@@ -139,7 +139,7 @@ export default function CroisementPage() {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-[1260px] px-10 pb-16 pt-12">
+    <div className="mx-auto w-full max-w-[1260px] px-6 pb-16 pt-12 xl:px-10">
       <PageHeader
         title="Croisement."
         lead={lead}

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { demoData } from './demo';
-import { loadAll, saveProgram as remoteSave, type ProgramPatch } from './remote';
+import { heads, loadAll, saveProgram as remoteSave, type ProgramPatch } from './remote';
 import { authErrorMessage, supabase, supabaseConfigured } from './supabase';
 import type { DashData } from './types';
 
@@ -32,6 +32,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [email, setEmail] = useState<string | null>(DEMO ? 'démo' : null);
   const loading = useRef(false);
+  const seenRef = useRef<DashData['seen'] | null>(null);
+  useEffect(() => {
+    seenRef.current = data?.seen ?? null;
+  }, [data]);
 
   const reload = useCallback(async () => {
     if (DEMO || !supabaseConfigured || loading.current) return;
@@ -69,9 +73,24 @@ export function DataProvider({ children }: { children: ReactNode }) {
       if (document.visibilityState === 'visible') void reload();
     };
     document.addEventListener('visibilitychange', onFocus);
+
+    // En direct : toutes les 20 s, onglet visible, un coup d'oeil aux dates
+    // d'ecriture. Le telephone a envoye quelque chose : on relit.
+    const poll = window.setInterval(() => {
+      const seen = seenRef.current;
+      if (document.visibilityState !== 'visible' || !seen) return;
+      void heads()
+        .then((h) => {
+          if ((h.muscu ?? null) !== seen.muscu || (h.sante ?? null) !== seen.sante) void reload();
+        })
+        .catch(() => {
+          /* hors ligne : on reessaiera au prochain tour */
+        });
+    }, 20_000);
     return () => {
       sub.subscription.unsubscribe();
       document.removeEventListener('visibilitychange', onFocus);
+      window.clearInterval(poll);
     };
   }, [reload]);
 

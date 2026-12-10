@@ -1,4 +1,5 @@
-import { ArrowDown, ArrowUp, History, LoaderCircle, Plus, RotateCcw, Save, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, Copy, FolderPlus, GripVertical, History, Link2, LoaderCircle, Pencil, Plus, RotateCcw, Save, Trash2, Unlink2, X } from 'lucide-react';
+import { supersetLetters, supersetRuns } from '@/lib/superset';
 import { useEffect, useMemo, useState } from 'react';
 import { MUSCLE_GROUP_LABELS, MUSCLE_GROUP_ORDER } from '@/data/seedExercises';
 import type { Exercise, Routine, RoutineFolder, RoutineItem, RoutineSet, SetType } from '@/types/domain';
@@ -8,6 +9,7 @@ import { Panel } from '~/components/Section';
 import { useData, useDash } from '~/data/DataProvider';
 import { ConflictError, listVersions, SchemaError, type SavedVersion } from '~/data/remote';
 import { cx, fmtAgo, fmtDay } from '~/lib';
+import { useHashParam } from '~/route';
 
 const SET_TYPES: Array<{ value: SetType; label: string }> = [
   { value: 'normale', label: 'Normale' },
@@ -33,10 +35,12 @@ export default function ProgrammesPage() {
   const [routines, setRoutines] = useState<Routine[]>(() => clone(data.muscu.routines));
   const [folders, setFolders] = useState<RoutineFolder[]>(() => clone(data.muscu.folders));
   const [touched, setTouched] = useState<Set<string>>(new Set());
+  const [foldersTouched, setFoldersTouched] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<Message>(null);
-  const dirty = touched.size > 0;
+  const [newFolder, setNewFolder] = useState<string | null>(null);
+  const dirty = touched.size > 0 || foldersTouched;
 
   // Nouvelles donnees lues (Actualiser, retour sur l'onglet) : on ne les
   // applique que si rien n'est en cours d'edition.
@@ -59,6 +63,12 @@ export default function ProgrammesPage() {
   const grouped = useMemo(() => groupExercises(exercises), [exercises]);
 
   const sorted = useMemo(() => sortRoutines(routines), [routines]);
+
+  // Ouvert depuis la recherche : #/programmes/<id de la seance>.
+  const param = useHashParam();
+  useEffect(() => {
+    if (param) setSelected(param);
+  }, [param]);
   const current = routines.find((r) => r.id === selected) ?? sorted[0] ?? null;
 
   const edit = (id: string, fn: (r: Routine) => Routine) => {
@@ -82,6 +92,51 @@ export default function ProgrammesPage() {
     setSelected(r.id);
   };
 
+  const duplicateRoutine = (src: Routine) => {
+    const now = Date.now();
+    // Nouveaux identifiants partout, et les supersets gardent leurs paires.
+    const groups = new Map<string, string>();
+    const r: Routine = {
+      ...clone(src),
+      id: uid(),
+      name: `${src.name || 'Séance'} (copie)`,
+      createdAt: now,
+      updatedAt: now,
+      lastPerformedAt: null,
+      order: undefined,
+      items: src.items.map((it) => ({
+        ...clone(it),
+        id: uid(),
+        supersetGroup: it.supersetGroup
+          ? (groups.get(it.supersetGroup) ?? groups.set(it.supersetGroup, uid()).get(it.supersetGroup)!)
+          : null,
+        sets: it.sets.map((x) => ({ ...x, id: uid() })),
+      })),
+    };
+    setRoutines((rs) => [...rs, r]);
+    setTouched((t) => new Set(t).add(r.id));
+    setSelected(r.id);
+    setMessage(null);
+  };
+
+  const editFolders = (fn: (fs: RoutineFolder[]) => RoutineFolder[]) => {
+    setFolders((fs) => fn(fs).map((f, i) => ({ ...f, order: i })));
+    setFoldersTouched(true);
+    setMessage(null);
+  };
+
+  const addFolder = () => {
+    const f: RoutineFolder = { id: uid(), name: 'Nouveau dossier', order: folders.length, createdAt: Date.now() };
+    editFolders((fs) => [...[...fs].sort((a, b) => a.order - b.order), f]);
+    return f.id;
+  };
+
+  const removeFolder = (id: string) => {
+    // Les seances du dossier ne disparaissent pas : elles passent « Sans dossier ».
+    routines.filter((r) => r.folderId === id).forEach((r) => edit(r.id, (x) => ({ ...x, folderId: null })));
+    editFolders((fs) => [...fs].sort((a, b) => a.order - b.order).filter((f) => f.id !== id));
+  };
+
   const removeRoutine = (id: string) => {
     setRoutines((rs) => rs.filter((r) => r.id !== id));
     setTouched((t) => new Set(t).add(id));
@@ -92,6 +147,7 @@ export default function ProgrammesPage() {
     setRoutines(clone(data.muscu.routines));
     setFolders(clone(data.muscu.folders));
     setTouched(new Set());
+    setFoldersTouched(false);
     setMessage(null);
   };
 
@@ -104,6 +160,7 @@ export default function ProgrammesPage() {
       await saveProgram({ routines: out, folders });
       setRoutines(out);
       setTouched(new Set());
+      setFoldersTouched(false);
       setMessage({
         tone: 'ok',
         text: 'Enregistré. Ton téléphone reprendra cette version à la prochaine ouverture de l’app.',
@@ -130,12 +187,13 @@ export default function ProgrammesPage() {
     setRoutines(clone(v.routines));
     setFolders(clone(v.folders));
     setTouched(new Set([...v.routines.map((r) => r.id), ...routines.map((r) => r.id)]));
+    setFoldersTouched(true);
     setSelected(null);
     setMessage({ tone: 'ok', text: 'Version chargée dans l’éditeur. Vérifie-la, puis enregistre pour la remettre en service.' });
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1260px] px-10 pb-16 pt-12">
+    <div className="mx-auto w-full max-w-[1260px] px-6 pb-16 pt-12 xl:px-10">
       <PageHeader
         title="Programmes."
         lead="Prépare tes séances ici ; ton téléphone les reprend à la prochaine ouverture de l’app."
@@ -147,7 +205,10 @@ export default function ProgrammesPage() {
           className="glass glass-strong sticky top-5 z-30 mb-6 flex items-center gap-4 !rounded-[22px] px-5 py-3.5"
         >
           <p className={cx('flex-1 text-[14px] leading-snug', message?.tone === 'error' ? 'font-semibold text-sante-ink' : 'text-ink')}>
-            {message?.text ?? `${touched.size} séance${touched.size > 1 ? 's' : ''} modifiée${touched.size > 1 ? 's' : ''}, pas encore enregistrée${touched.size > 1 ? 's' : ''}.`}
+            {message?.text ??
+              (touched.size
+                ? `${touched.size} séance${touched.size > 1 ? 's' : ''} modifiée${touched.size > 1 ? 's' : ''}, pas encore enregistrée${touched.size > 1 ? 's' : ''}.`
+                : 'Dossiers modifiés, pas encore enregistrés.')}
           </p>
           {message?.reload && (
             <button
@@ -180,12 +241,23 @@ export default function ProgrammesPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-[300px_minmax(0,1fr)] items-start gap-6">
-        <div className="sticky top-5 flex max-h-[calc(100vh-40px)] flex-col gap-6 overflow-y-auto">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[300px_minmax(0,1fr)]">
+        <div className="grid grid-cols-2 items-start gap-6 xl:sticky xl:top-5 xl:flex xl:flex-col xl:max-h-[calc(100vh-40px)] xl:overflow-y-auto">
           <section className="glass p-5" aria-label="Séances">
             {folderGroups(sorted, folders).map((g) => (
               <div key={g.id ?? 'racine'} className="mb-4 last:mb-0">
-                {g.name && <h2 className="mb-1 px-3 text-[13px] font-semibold text-ink-2">{g.name}</h2>}
+                {g.id ? (
+                  <FolderHeader
+                    name={g.name}
+                    count={g.routines.length}
+                    autoEdit={g.id === newFolder}
+                    onRename={(name) => editFolders((fs) => fs.map((f) => (f.id === g.id ? { ...f, name } : f)))}
+                    onRemove={() => removeFolder(g.id!)}
+                  />
+                ) : (
+                  g.name && <h2 className="mb-1 px-3 text-[13px] font-semibold text-ink-2">{g.name}</h2>
+                )}
+                {g.id && g.routines.length === 0 && <p className="px-3 py-1.5 text-[12px] text-ink-3">Vide : range une séance ici avec « Dossier ».</p>}
                 <ul>
                   {g.routines.map((r) => {
                     const active = r.id === current?.id;
@@ -216,9 +288,14 @@ export default function ProgrammesPage() {
               </div>
             ))}
             {routines.length === 0 && <p className="px-3 py-2 text-[14px] text-ink-2">Aucune séance pour l’instant.</p>}
-            <button type="button" onClick={addRoutine} className="pill mt-4 w-full justify-center">
-              <Plus size={16} aria-hidden /> Nouvelle séance
-            </button>
+            <div className="mt-4 flex gap-2">
+              <button type="button" onClick={addRoutine} className="pill flex-1 justify-center">
+                <Plus size={16} aria-hidden /> Séance
+              </button>
+              <button type="button" onClick={() => setNewFolder(addFolder())} className="pill flex-1 justify-center">
+                <FolderPlus size={16} aria-hidden /> Dossier
+              </button>
+            </div>
           </section>
 
           <Versions demo={data.demo} onRestore={restore} />
@@ -230,8 +307,10 @@ export default function ProgrammesPage() {
             routine={current}
             exercises={exerciseById}
             grouped={grouped}
+            folders={folders}
             onChange={(fn) => edit(current.id, fn)}
             onRemove={() => removeRoutine(current.id)}
+            onDuplicate={() => duplicateRoutine(current)}
           />
         ) : (
           <Panel title="Aucune séance">
@@ -249,17 +328,52 @@ function RoutineEditor({
   routine: r,
   exercises,
   grouped,
+  folders,
   onChange,
   onRemove,
+  onDuplicate,
 }: {
   routine: Routine;
   exercises: Map<string, Exercise>;
   grouped: SelectGroup[];
+  folders: RoutineFolder[];
   onChange: (fn: (r: Routine) => Routine) => void;
   onRemove: () => void;
+  onDuplicate: () => void;
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [armed, setArmed] = useState<string | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [over, setOver] = useState<number | null>(null);
   const items = [...r.items].sort((a, b) => a.order - b.order);
+  const runs = supersetRuns(items);
+  const letters = supersetLetters(runs);
+  const letterOf = new Map<string, string>();
+  runs.forEach((run, i) => run.forEach((it) => letters[i] && letterOf.set(it.id, letters[i]!)));
+  const linked = (i: number) => {
+    const a = items[i];
+    const b = items[i + 1];
+    return !!a?.supersetGroup && a.supersetGroup === b?.supersetGroup;
+  };
+
+  /** Lie (ou separe) le mouvement i et le suivant ; un groupe d'un seul redevient un mouvement seul. */
+  const toggleLink = (i: number) =>
+    setItems((list) => {
+      const next = list.map((x) => ({ ...x }));
+      const a = next[i]!;
+      const b = next[i + 1]!;
+      if (a.supersetGroup && a.supersetGroup === b.supersetGroup) {
+        const old = a.supersetGroup;
+        const fresh = uid();
+        for (let k = i + 1; k < next.length && next[k]!.supersetGroup === old; k++) next[k]!.supersetGroup = fresh;
+      } else {
+        const g = a.supersetGroup ?? b.supersetGroup ?? uid();
+        const old = b.supersetGroup;
+        a.supersetGroup = g;
+        for (let k = i + 1; k < next.length && (k === i + 1 || (old && next[k]!.supersetGroup === old)); k++) next[k]!.supersetGroup = g;
+      }
+      return normalizeGroups(next);
+    });
 
   const setItems = (fn: (items: RoutineItem[]) => RoutineItem[]) =>
     onChange((x) => ({ ...x, items: fn([...x.items].sort((a, b) => a.order - b.order)).map((it, i) => ({ ...it, order: i })) }));
@@ -272,7 +386,17 @@ function RoutineEditor({
       const next = [...list];
       const [it] = next.splice(index, 1);
       next.splice(index + delta, 0, it!);
-      return next;
+      return normalizeGroups(next);
+    });
+
+  const moveTo = (id: string, to: number) =>
+    setItems((list) => {
+      const from = list.findIndex((x) => x.id === id);
+      if (from < 0 || from === to) return list;
+      const next = [...list];
+      const [it] = next.splice(from, 1);
+      next.splice(from < to ? to - 1 : to, 0, it!);
+      return normalizeGroups(next);
     });
 
   const addExercise = (exerciseId: string) => {
@@ -322,8 +446,13 @@ function RoutineEditor({
             className="field mt-3 !h-auto resize-y !py-3 leading-relaxed"
           />
         </div>
+        <div className="flex shrink-0 flex-col items-end gap-2 pt-1">
+          <div className="flex gap-2">
+            <button type="button" className="pill text-ink-2" onClick={onDuplicate}>
+              <Copy size={15} aria-hidden /> Dupliquer
+            </button>
         {confirmDelete ? (
-          <div className="flex gap-2 pt-1">
+          <div className="flex gap-2">
             <button type="button" className="pill" onClick={() => setConfirmDelete(false)}>
               Garder
             </button>
@@ -332,20 +461,86 @@ function RoutineEditor({
             </button>
           </div>
         ) : (
-          <button type="button" className="pill mt-1 text-ink-2" onClick={() => setConfirmDelete(true)}>
+          <button type="button" className="pill text-ink-2" onClick={() => setConfirmDelete(true)}>
             <Trash2 size={15} aria-hidden /> Supprimer
           </button>
         )}
+          </div>
+          <Select
+            label="Dossier"
+            value={r.folderId && folders.some((f) => f.id === r.folderId) ? r.folderId : ''}
+            onChange={(v) => onChange((x) => ({ ...x, folderId: v || null }))}
+            groups={[
+              {
+                options: [
+                  { value: '', label: 'Sans dossier' },
+                  ...[...folders].sort((a, b) => a.order - b.order).map((f) => ({ value: f.id, label: f.name || 'Sans nom' })),
+                ],
+              },
+            ]}
+            className="w-[240px]"
+          />
+        </div>
       </div>
 
-      <ol className="mt-6 flex flex-col gap-4">
+      <ol className="mt-6 flex flex-col" onDragLeave={(e) => e.currentTarget === e.target && setOver(null)}>
         {items.map((it, index) => {
           const ex = exercises.get(it.exerciseId);
+          const letter = letterOf.get(it.id);
+          const withNext = linked(index);
+          const withPrev = index > 0 && linked(index - 1);
           return (
-            <li key={it.id} className="rounded-[22px] bg-glass/30 p-5 shadow-[inset_0_0_0_1px_rgb(var(--rim)/0.35)]">
+            <li
+              key={it.id}
+              draggable={armed === it.id}
+              onDragStart={(e) => {
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', it.id);
+                setDragging(it.id);
+              }}
+              onDragOver={(e) => {
+                if (!dragging) return;
+                e.preventDefault();
+                const box = e.currentTarget.getBoundingClientRect();
+                setOver(e.clientY < box.top + box.height / 2 ? index : index + 1);
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (dragging && over !== null) moveTo(dragging, over);
+                setDragging(null);
+                setOver(null);
+                setArmed(null);
+              }}
+              onDragEnd={() => {
+                setDragging(null);
+                setOver(null);
+                setArmed(null);
+              }}
+              className="relative"
+            >
+              {over === index && dragging && <DropLine top />}
+              <div
+                className={cx(
+                  'relative rounded-[22px] bg-glass/30 p-5 shadow-[inset_0_0_0_1px_rgb(var(--rim)/0.35)] transition-opacity',
+                  dragging === it.id && 'opacity-40',
+                  letter && 'shadow-[inset_0_0_0_1px_rgb(var(--rim)/0.35),inset_4px_0_0_rgb(var(--muscu))]',
+                  withPrev && 'rounded-t-[10px]',
+                  withNext && 'rounded-b-[10px]',
+                )}
+              >
               <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  aria-label={`Déplacer le mouvement ${index + 1} (glisser)`}
+                  title="Glisser pour déplacer"
+                  onPointerDown={() => setArmed(it.id)}
+                  onPointerUp={() => setArmed(null)}
+                  className="-ml-2 grid h-9 w-6 shrink-0 cursor-grab place-items-center rounded-[8px] text-ink-3 hover:bg-glass/50 hover:text-ink active:cursor-grabbing"
+                >
+                  <GripVertical size={16} aria-hidden />
+                </button>
                 <span className="num grid h-8 w-8 shrink-0 place-items-center rounded-full bg-muscu/15 text-[13px] font-bold text-muscu-ink">
-                  {index + 1}
+                  {letter ? `${letter}${runs.find((run) => run.some((x) => x.id === it.id))!.findIndex((x) => x.id === it.id) + 1}` : index + 1}
                 </span>
                 <Select
                   label={`Mouvement ${index + 1}`}
@@ -380,7 +575,6 @@ function RoutineEditor({
                   </IconButton>
                 </div>
               </div>
-              {it.supersetGroup && <p className="mt-2 pl-11 text-[12px] font-medium text-ink-2">Enchaîné en superset</p>}
 
               <table className="mt-4 w-full text-[14px]">
                 <thead>
@@ -461,6 +655,25 @@ function RoutineEditor({
               >
                 <Plus size={14} aria-hidden /> Ajouter une série
               </button>
+              </div>
+              {index < items.length - 1 && (
+                <div className={cx('relative flex justify-center', withNext ? 'py-1' : 'py-2')}>
+                  {withNext && <span className="absolute inset-y-0 left-[3px] w-1 bg-muscu" aria-hidden />}
+                  <button
+                    type="button"
+                    onClick={() => toggleLink(index)}
+                    aria-pressed={withNext}
+                    className={cx(
+                      'inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold transition-colors',
+                      withNext ? 'bg-muscu/15 text-muscu-ink hover:bg-muscu/25' : 'text-ink-3 hover:bg-glass/50 hover:text-ink-2',
+                    )}
+                  >
+                    {withNext ? <Unlink2 size={13} aria-hidden /> : <Link2 size={13} aria-hidden />}
+                    {withNext ? `Superset ${letter} · séparer` : 'Enchaîner en superset'}
+                  </button>
+                </div>
+              )}
+              {over === items.length && index === items.length - 1 && dragging && <DropLine />}
             </li>
           );
         })}
@@ -625,7 +838,8 @@ function folderGroups(rs: Routine[], folders: RoutineFolder[]) {
   const known = new Set(ordered.map((f) => f.id));
   const loose = rs.filter((r) => !r.folderId || !known.has(r.folderId));
   if (loose.length) groups.push({ id: null, name: groups.length ? 'Sans dossier' : '', routines: loose });
-  return groups.filter((g) => g.routines.length > 0);
+  // Un dossier vide reste visible : on vient peut-etre de le creer.
+  return groups;
 }
 
 function groupExercises(exercises: Exercise[]): SelectGroup[] {
@@ -636,4 +850,107 @@ function groupExercises(exercises: Exercise[]): SelectGroup[] {
       .sort((a, b) => a.name.localeCompare(b.name, 'fr'))
       .map((e) => ({ value: e.id, label: e.name })),
   })).filter((g) => g.options.length > 0);
+}
+
+/** Un groupe de superset reduit a un seul mouvement n'en est plus un. */
+function normalizeGroups(list: RoutineItem[]): RoutineItem[] {
+  return list.map((it, i) => {
+    if (!it.supersetGroup) return it;
+    const alone = list[i - 1]?.supersetGroup !== it.supersetGroup && list[i + 1]?.supersetGroup !== it.supersetGroup;
+    return alone ? { ...it, supersetGroup: null } : it;
+  });
+}
+
+function DropLine({ top }: { top?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cx(
+        'pointer-events-none absolute inset-x-4 z-10 h-[3px] rounded-full bg-muscu shadow-[0_0_0_3px_rgb(var(--muscu)/0.2)]',
+        top ? '-top-[2px]' : '-bottom-[2px]',
+      )}
+    />
+  );
+}
+
+function FolderHeader({
+  name,
+  count,
+  autoEdit,
+  onRename,
+  onRemove,
+}: {
+  name: string;
+  count: number;
+  autoEdit: boolean;
+  onRename: (name: string) => void;
+  onRemove: () => void;
+}) {
+  const [editing, setEditing] = useState(autoEdit);
+  const [draft, setDraft] = useState(name);
+  const [confirm, setConfirm] = useState(false);
+
+  if (editing)
+    return (
+      <form
+        className="mb-1 flex items-center gap-1 px-1"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onRename(draft.trim() || 'Sans nom');
+          setEditing(false);
+        }}
+      >
+        <input
+          autoFocus
+          aria-label="Nom du dossier"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onFocus={(e) => e.target.select()}
+          className="field !h-8 flex-1 !rounded-[10px] !px-2.5 text-[13px] font-semibold"
+        />
+        <button type="submit" aria-label="Valider le nom" className="grid h-8 w-8 place-items-center rounded-full text-muscu-ink hover:bg-glass/50">
+          <Check size={15} />
+        </button>
+      </form>
+    );
+
+  return (
+    <div className="group mb-1 flex items-center gap-1 pl-3">
+      <h2 className="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink-2">{name || 'Sans nom'}</h2>
+      {confirm ? (
+        <span className="flex items-center gap-1">
+          <button type="button" className="h-7 rounded-full px-2.5 text-[12px] font-semibold text-ink-2 hover:bg-glass/50" onClick={() => setConfirm(false)}>
+            Garder
+          </button>
+          <button type="button" className="h-7 rounded-full bg-sante/85 px-2.5 text-[12px] font-semibold text-white" onClick={onRemove}>
+            Supprimer
+          </button>
+        </span>
+      ) : (
+        <span className="flex opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+          <button
+            type="button"
+            aria-label={`Renommer le dossier ${name}`}
+            title="Renommer"
+            onClick={() => {
+              setDraft(name);
+              setEditing(true);
+            }}
+            className="grid h-7 w-7 place-items-center rounded-full text-ink-3 hover:bg-glass/50 hover:text-ink"
+          >
+            <Pencil size={13} />
+          </button>
+          <button
+            type="button"
+            aria-label={`Supprimer le dossier ${name}`}
+            title={count ? 'Supprimer (les séances restent, sans dossier)' : 'Supprimer'}
+            onClick={() => setConfirm(true)}
+            className="grid h-7 w-7 place-items-center rounded-full text-ink-3 hover:bg-glass/50 hover:text-ink"
+          >
+            <Trash2 size={13} />
+          </button>
+        </span>
+      )}
+    </div>
+  );
 }

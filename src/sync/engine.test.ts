@@ -9,7 +9,7 @@
 
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { connect, installWriteHooks, resolveConflict, syncSection, type RemoteApi } from './engine';
+import { connect, DASHBOARD_DEVICE, installWriteHooks, mergeById, resolveConflict, StaleError, syncSection, type RemoteApi } from './engine';
 import { readSection, writeSection, type SectionId, type SectionPayload } from './sections';
 import { routineRepo } from '@/services/repositories';
 import type { Routine } from '@/types/domain';
@@ -30,7 +30,7 @@ class MemoryStorage {
   }
 }
 
-type Row = { payload: SectionPayload; updatedAt: string; schema: number };
+type Row = { payload: SectionPayload; updatedAt: string; schema: number; deviceId?: string };
 
 function fakeRemote() {
   const rows = new Map<SectionId, Row>();
@@ -39,21 +39,22 @@ function fakeRemote() {
   const api: RemoteApi = {
     async head(id) {
       const r = rows.get(id);
-      return r ? { updatedAt: r.updatedAt, schema: r.schema } : null;
+      return r ? { updatedAt: r.updatedAt, schema: r.schema, deviceId: r.deviceId ?? null } : null;
     },
     async get(id) {
       const r = rows.get(id);
       return r ? { ...r, payload: structuredClone(r.payload) } : null;
     },
-    async put(id, payload, schema) {
+    async put(id, payload, schema, deviceId, expected) {
+      if (expected && rows.get(id)?.updatedAt !== expected) throw new StaleError();
       const updatedAt = stamp();
-      rows.set(id, { payload: structuredClone(payload), updatedAt, schema });
+      rows.set(id, { payload: structuredClone(payload), updatedAt, schema, deviceId });
       return updatedAt;
     },
   };
   /** Ecriture faite « par un autre appareil ». */
-  const elsewhere = (id: SectionId, payload: SectionPayload, schema = 4) =>
-    rows.set(id, { payload, updatedAt: stamp(), schema });
+  const elsewhere = (id: SectionId, payload: SectionPayload, schema = 4, deviceId = 'autre-telephone') =>
+    rows.set(id, { payload, updatedAt: stamp(), schema, deviceId });
   return { api, rows, elsewhere };
 }
 
@@ -165,6 +166,61 @@ describe('synchro d’une section', () => {
     elsewhere('muscu', { stores: { routines: [routine('r1', 'Futur')] } }, 99);
     expect(await syncSection('muscu')).toBe('update');
     expect(await routineNames()).toEqual([]);
+  });
+
+  it('refuse d’écraser le compte s’il a bougé depuis la dernière synchro', async () => {
+    const { api, rows, elsewhere } = fakeRemote();
+    connect(api);
+    await routineRepo.save(routine('r1', 'Push'));
+    await syncSection('muscu');
+    const seen = rows.get('muscu')!.updatedAt;
+
+    elsewhere('muscu', { stores: { routines: [routine('r9', 'Ailleurs')] } });
+    await expect(api.put('muscu', { stores: {} }, 4, 'moi', seen)).rejects.toBeInstanceOf(StaleError);
+    expect((rows.get('muscu')!.payload.stores!.routines as Routine[])[0]!.name).toBe('Ailleurs');
+  });
+
+  it('fusionne sans rien demander un programme modifié sur le tableau de bord', async () => {
+    const { api, rows, elsewhere } = fakeRemote();
+    connect(api);
+    await routineRepo.save(routine('r1', 'Push'));
+    await syncSection('muscu');
+
+    // Ici : une nouvelle seance creee apres la synchro. La-bas : Push renommee.
+    await routineRepo.save({ ...routine('r2', 'Nouvelle'), createdAt: Date.now() + 1000 });
+    elsewhere(
+      'muscu',
+      { stores: { routines: [{ ...routine('r1', 'Push lourd'), updatedAt: Date.now() + 5000 }] } },
+      4,
+      DASHBOARD_DEVICE,
+    );
+
+    expect(await syncSection('muscu')).toBe('restored');
+    expect(await routineNames()).toEqual(['Nouvelle', 'Push lourd']);
+    const sent = rows.get('muscu')!.payload.stores!.routines as Routine[];
+    expect(sent.map((r) => r.name).sort()).toEqual(['Nouvelle', 'Push lourd']);
+  });
+
+  it('ne fusionne pas une version venue d’un autre téléphone', async () => {
+    const { api, elsewhere } = fakeRemote();
+    connect(api);
+    await routineRepo.save(routine('r1', 'Push'));
+    await syncSection('muscu');
+    await routineRepo.save(routine('r2', 'Local'));
+    elsewhere('muscu', { stores: { routines: [routine('r3', 'Ailleurs')] } });
+    expect(await syncSection('muscu')).toBe('conflict');
+  });
+
+  it('fusion par identifiant : récent gagne, suppressions d’ailleurs respectées', () => {
+    const local = [
+      { id: 'a', updatedAt: 10, createdAt: 1 },
+      { id: 'b', updatedAt: 1, createdAt: 1 },
+      { id: 'c', updatedAt: 1, createdAt: 50 },
+    ];
+    const remote = [{ id: 'a', updatedAt: 5, createdAt: 1 }, { id: 'd', updatedAt: 1, createdAt: 1 }];
+    const out = mergeById(local, remote, 20);
+    expect(out.map((x) => x.id)).toEqual(['a', 'c', 'd']);
+    expect(out[0]!.updatedAt).toBe(10);
   });
 
   it('ne synchronise ni les records ni la séance en cours', async () => {

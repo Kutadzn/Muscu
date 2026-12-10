@@ -124,13 +124,12 @@
   html.dark .garden-light {
     background: radial-gradient(50% 40% at 80% 8%, rgb(190 200 255 / 0.25), transparent 70%);
   }
-  /* La trame fine de l'image de reference : une moustiquaire devant le jardin. */
+  /* ---------- Les textures, posees sur le fond (Reglages) ---------- */
   .garden-screen {
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(rgb(255 255 255 / 0.32) 0.7px, transparent 1.1px);
-    background-size: 4px 4px;
     mix-blend-mode: overlay;
+    pointer-events: none;
   }
 
   /* ---------- Le verre ---------- */
@@ -297,4 +296,110 @@
       animation: none;
     }
   }
+}
+
+/* Impression (Bilan du mois) : pas de decor, du papier blanc, des panneaux sobres. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  html,
+  html.dark {
+    color-scheme: light;
+    --ink: 20 22 18;
+    --ink-2: 70 74 66;
+    --ink-3: 100 104 96;
+    --glass: 255 255 255;
+    --rim: 210 214 205;
+  }
+  body {
+    background: #fff !important;
+  }
+  .garden-layer,
+  .garden-light,
+  .garden-screen {
+    display: none;
+  }
+  .glass {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: #fff !important;
+    box-shadow: 0 0 0 1px rgb(210 214 205) !important;
+    break-inside: avoid;
+  }
+  .glass::after {
+    display: none;
+  }
+  .bilan {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+}
+
+/* Textures, hors des couches Tailwind : leurs classes sont composees a l'execution
+   (tex-${id}), la purge ne les verrait pas. */
+/* Vignette des reglages : la trame agrandie et sans fondu, pour qu'on la voie dans un petit carre. */
+.tex-preview .garden-screen {
+  inset: 0 auto auto 0;
+  width: 40%;
+  height: 40%;
+  transform: scale(2.5);
+  transform-origin: 0 0;
+  mix-blend-mode: normal;
+  opacity: 0.8;
+}
+/* La trame fine de l'image de reference : une moustiquaire devant le jardin. */
+.tex-trame {
+  background-image: radial-gradient(rgb(255 255 255 / 0.32) 0.7px, transparent 1.1px);
+  background-size: 4px 4px;
+}
+.tex-trame-large {
+  background-image: radial-gradient(rgb(255 255 255 / 0.34) 1.6px, transparent 2.2px);
+  background-size: 9px 9px;
+}
+.tex-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  opacity: 0.55;
+}
+/* Des cannelures verticales : un verre strie devant le decor. */
+.tex-cannele {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0.22) 0,
+    rgb(255 255 255 / 0.04) 7px,
+    rgb(0 0 0 / 0.1) 13px,
+    rgb(255 255 255 / 0.22) 14px
+  );
+}
+.tex-lignes {
+  background-image: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.22) 0 1px, transparent 1px 4px);
+}
+.tex-quadrillage {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.2) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.2) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.tex-diagonales {
+  background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.22) 0 1px, transparent 1px 6px);
+}
+.tex-losanges {
+  background-image:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.16) 0 1px, transparent 1px 12px),
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.16) 0 1px, transparent 1px 12px);
+}
+.tex-toile {
+  background-image:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.14) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.08) 0 1px, transparent 1px 3px);
+}
+/* Des points qui grossissent vers le bas, comme une demi-teinte d'imprimerie. */
+.tex-demi-teinte {
+  background-image:
+    radial-gradient(rgb(255 255 255 / 0.34) 0.6px, transparent 1px),
+    radial-gradient(rgb(255 255 255 / 0.3) 2px, transparent 2.6px);
+  background-size: 6px 6px, 10px 10px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 100%);
 }

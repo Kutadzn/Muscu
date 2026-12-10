@@ -30,13 +30,30 @@ import {
 export interface RemoteHead {
   updatedAt: string;
   schema: number;
+  /** Appareil qui a ecrit cette version (le tableau de bord signe « tableau-de-bord »). */
+  deviceId?: string | null;
 }
 
 export interface RemoteApi {
   head(id: SectionId): Promise<RemoteHead | null>;
   get(id: SectionId): Promise<(RemoteHead & { payload: SectionPayload }) | null>;
-  put(id: SectionId, payload: SectionPayload, schema: number, deviceId: string): Promise<string>;
+  /**
+   * Ecrit la section. Avec `expected`, l'ecriture n'a lieu que si le compte
+   * est encore a cette version : sinon `StaleError`, et rien n'est ecrase.
+   */
+  put(id: SectionId, payload: SectionPayload, schema: number, deviceId: string, expected?: string | null): Promise<string>;
 }
+
+/** Le compte a change ailleurs depuis la derniere synchro : l'envoi est refuse. */
+export class StaleError extends Error {
+  constructor() {
+    super('Le compte a été modifié sur un autre appareil.');
+    this.name = 'StaleError';
+  }
+}
+
+/** Le tableau de bord sur ordinateur ne modifie que les programmes. */
+export const DASHBOARD_DEVICE = 'tableau-de-bord';
 
 let api: RemoteApi | null = null;
 
@@ -115,19 +132,37 @@ function schedulePush(id: SectionId): void {
     id,
     setTimeout(() => {
       timers.delete(id);
-      void push(id).catch(fail);
+      void push(id).catch(onPushError);
     }, PUSH_DELAY_MS),
   );
+}
+
+/**
+ * Envoi refuse parce que le compte a bouge ailleurs : on refait une synchro
+ * complete, qui fusionne (programmes venus du tableau de bord) ou demande un
+ * choix. Si elle a ecrit des donnees, l'ecran en memoire est perime.
+ */
+function onPushError(e: unknown): void {
+  if (e instanceof StaleError) {
+    void syncAll().then((restored) => {
+      if (restored && typeof window !== 'undefined') window.location.reload();
+    });
+    return;
+  }
+  fail(e);
 }
 
 async function push(id: SectionId): Promise<void> {
   if (!api) return;
   // Le drapeau tombe AVANT la lecture : une ecriture pendant l'envoi le
   // relevera, et partira au tour suivant au lieu d'etre perdue.
+  const meta = getMeta(id);
   setMeta(id, { dirty: false });
   try {
     const payload = await readSection(id);
-    const updatedAt = await api.put(id, payload, SECTIONS[id].schema, deviceId());
+    // Jamais d'envoi a l'aveugle : seulement par-dessus la version vue en dernier.
+    const expected = meta.linked ? meta.seen : null;
+    const updatedAt = await api.put(id, payload, SECTIONS[id].schema, deviceId(), expected);
     setMeta(id, { seen: updatedAt, linked: true });
     useSync.setState({ state: 'idle', lastSyncAt: Date.now(), message: null });
   } catch (e) {
@@ -149,6 +184,53 @@ async function restore(id: SectionId): Promise<void> {
   setMeta(id, { seen: remote.updatedAt, dirty: false, linked: true });
 }
 
+interface Dated {
+  id: string;
+  createdAt?: number;
+  updatedAt?: number;
+}
+
+/**
+ * Fusion d'une liste par identifiant. Present des deux cotes : le plus
+ * recemment modifie gagne (a egalite, le compte). Present seulement ici : on
+ * le garde s'il a ete cree apres la derniere synchro, sinon c'est qu'il a ete
+ * supprime ailleurs. Present seulement sur le compte : on le prend.
+ */
+export function mergeById<T extends Dated>(local: T[], remote: T[], since: number): T[] {
+  const remoteById = new Map(remote.map((r) => [r.id, r]));
+  const out: T[] = [];
+  for (const l of local) {
+    const r = remoteById.get(l.id);
+    if (r) {
+      out.push((l.updatedAt ?? 0) > (r.updatedAt ?? 0) ? l : r);
+      remoteById.delete(l.id);
+    } else if ((l.createdAt ?? 0) > since) out.push(l);
+  }
+  return out.concat([...remoteById.values()]);
+}
+
+async function mergeProgramFromDashboard(remote: RemoteHead & { payload: SectionPayload }, since: number): Promise<void> {
+  const local = await readSection('muscu');
+  const ls = local.stores ?? {};
+  const rs = remote.payload.stores ?? {};
+  const merged: SectionPayload = {
+    stores: {
+      ...ls,
+      routines: mergeById((ls.routines ?? []) as Dated[], (rs.routines ?? []) as Dated[], since),
+      routineFolders: mergeById((ls.routineFolders ?? []) as Dated[], (rs.routineFolders ?? []) as Dated[], since),
+    },
+  };
+  restoring = true;
+  try {
+    await writeSection('muscu', merged);
+  } finally {
+    restoring = false;
+  }
+  // Base : la version du compte. Les seances faites ici partent par-dessus.
+  setMeta('muscu', { seen: remote.updatedAt, linked: true, dirty: true });
+  await push('muscu');
+}
+
 export type SectionResult = 'ok' | 'restored' | 'conflict' | 'update';
 
 /** Met une section d'accord avec le compte. */
@@ -160,7 +242,7 @@ export async function syncSection(id: SectionId): Promise<SectionResult> {
 
   if (!head) {
     // Rien en ligne : cet appareil devient la reference.
-    setMeta(id, { linked: true });
+    setMeta(id, { linked: true, seen: null });
     if (meta.dirty || payloadHasData(id, await readSection(id))) await push(id);
     return 'ok';
   }
@@ -180,9 +262,17 @@ export async function syncSection(id: SectionId): Promise<SectionResult> {
     const remote = await api.get(id);
     // Compte vide : rien a perdre, cet appareil le remplit.
     if (remote && !payloadHasData(id, remote.payload)) {
-      setMeta(id, { linked: true });
+      setMeta(id, { linked: true, seen: remote.updatedAt });
       await push(id);
       return 'ok';
+    }
+    // Le tableau de bord n'a touche qu'aux programmes : le reste du compte est
+    // la version que cet appareil connait deja. On fusionne sans rien demander.
+    if (remote && id === 'muscu' && meta.linked && meta.seen && remote.deviceId === DASHBOARD_DEVICE) {
+      // Date illisible : on garde tout ce qui est ici plutot que de supprimer a tort.
+      const since = Date.parse(meta.seen);
+      await mergeProgramFromDashboard(remote, Number.isFinite(since) ? since : -Infinity);
+      return 'restored';
     }
     return 'conflict';
   }
@@ -245,7 +335,7 @@ export function flushPending(): void {
   for (const [id, timer] of timers) {
     clearTimeout(timer);
     timers.delete(id);
-    void push(id).catch(fail);
+    void push(id).catch(onPushError);
   }
 }
 

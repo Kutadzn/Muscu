@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Garden } from '~/components/Garden';
-import { Sidebar } from '~/components/Sidebar';
+import { SearchPalette } from '~/components/SearchPalette';
+import { Sidebar, SIDEBAR_W, SIDEBAR_W_COLLAPSED } from '~/components/Sidebar';
+import { PrefsProvider, usePrefs } from '~/prefs';
 import { DataProvider, useData } from '~/data/DataProvider';
 import { AccueilPage } from '~/pages/AccueilPage';
 import { LoginPage, StatusPage } from '~/pages/LoginPage';
@@ -12,10 +14,8 @@ const NutritionPage = lazy(() => import('~/pages/NutritionPage'));
 const ProgrammesPage = lazy(() => import('~/pages/ProgrammesPage'));
 const MusclesPage = lazy(() => import('~/pages/MusclesPage'));
 const CroisementPage = lazy(() => import('~/pages/CroisementPage'));
-
-function readDark(): boolean {
-  return document.documentElement.classList.contains('dark');
-}
+const BilanPage = lazy(() => import('~/pages/BilanPage'));
+const ReglagesPage = lazy(() => import('~/pages/ReglagesPage'));
 
 /** L'eclat du verre suit le pointeur : on donne sa position au panneau survole. */
 function useGlassGlint() {
@@ -53,14 +53,33 @@ function Page({ id }: { id: PageId }) {
       return <MusclesPage />;
     case 'croisement':
       return <CroisementPage />;
+    case 'bilan':
+      return <BilanPage />;
+    case 'reglages':
+      return <ReglagesPage />;
     default:
       return <AccueilPage />;
   }
 }
 
-function Shell({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: () => void }) {
-  const { status, data, error, signOut, reload } = useData();
+function Shell() {
+  const { status, data, error, reload } = useData();
+  const { collapsed } = usePrefs();
   const [page, setPage] = useRoute();
+  const [search, setSearch] = useState(false);
+
+  // Ctrl K (ou Cmd K) ouvre la recherche, de n'importe ou.
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearch((s) => !s);
+      }
+    };
+    window.addEventListener('keydown', on);
+    return () => window.removeEventListener('keydown', on);
+  }, []);
+
 
   if (status === 'unconfigured')
     return (
@@ -86,40 +105,32 @@ function Shell({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: () => vo
       <Sidebar
         page={page}
         onPage={setPage}
-        dark={dark}
-        onToggleTheme={onToggleTheme}
         loadedAt={data.loadedAt}
+        live={!data.demo}
         onReload={() => void reload()}
-        onSignOut={data.demo ? null : () => void signOut()}
+        onSearch={() => setSearch(true)}
       />
-      <main className="min-h-full pl-[256px]">
+      <main
+        className="min-h-full transition-[padding] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] print:!pl-0"
+        style={{ paddingLeft: (collapsed ? SIDEBAR_W_COLLAPSED : SIDEBAR_W) + 20 }}
+      >
         <Suspense fallback={null}>
           <Page id={page} />
         </Suspense>
       </main>
+      {search && <SearchPalette onClose={() => setSearch(false)} />}
     </>
   );
 }
 
 export default function App() {
-  const [dark, setDark] = useState(readDark);
   useGlassGlint();
-
-  const toggleTheme = () => {
-    const next = !dark;
-    document.documentElement.classList.toggle('dark', next);
-    try {
-      localStorage.setItem('dashboard:theme', next ? 'sombre' : 'clair');
-    } catch {
-      /* mode prive */
-    }
-    setDark(next);
-  };
-
   return (
-    <DataProvider>
-      <Garden dark={dark} />
-      <Shell dark={dark} onToggleTheme={toggleTheme} />
-    </DataProvider>
+    <PrefsProvider>
+      <DataProvider>
+        <Garden />
+        <Shell />
+      </DataProvider>
+    </PrefsProvider>
   );
 }
