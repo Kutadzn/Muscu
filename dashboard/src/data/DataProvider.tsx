@@ -46,7 +46,17 @@ export function DataProvider({ children }: { children: ReactNode }) {
       setStatus('ready');
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      // Supabase renvoie des objets d'erreur, pas toujours des Error.
+      const msg =
+        e instanceof Error ? e.message : typeof e === 'object' && e && 'message' in e ? String((e as { message: unknown }).message) : String(e);
+      // Session perimee (jeton expire, compte deconnecte ailleurs) : retour a la connexion.
+      if (/jwt|token|401|unauthori|not authenticated/i.test(msg) || (e as { code?: string } | null)?.code === 'PGRST301') {
+        await supabase().auth.signOut({ scope: 'local' }).catch(() => {});
+        setData(null);
+        setStatus('signed-out');
+        return;
+      }
+      setError(msg);
       setStatus((s) => (s === 'ready' ? s : 'error'));
     } finally {
       loading.current = false;
