@@ -70,6 +70,18 @@
     overflow: hidden;
   }
 
+  /* App installee sur iPhone (iOS 26) : la page est dessinee sous la barre
+     d'etat, mais iOS lui annonce une hauteur amputee de cette barre (812 pt
+     au lieu de 874 sur un 18 Pro) : une bande vide restait sous la tab bar.
+     Un document plus haut de l'encart du haut pousse iOS a agrandir le
+     viewport a tout l'ecran. Le plafond 100lvh garde les autres cas intacts
+     (encart nul avec une barre d'etat opaque : la regle ne change rien). */
+  @media (display-mode: standalone), (display-mode: fullscreen) {
+    html {
+      min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px)));
+    }
+  }
+
   html {
     /* Coupe le rebond elastique de la page : l'app doit se sentir rigide,
        comme du natif, pas comme une page web qui flotte. */

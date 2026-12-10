@@ -16,7 +16,8 @@ const tabs = [
 export function BottomTabBar() {
   return (
     <Dock>
-      <LiquidTabBar tabs={tabs} />
+      {/* Seul ecran hors onglets : le Guide, ouvert depuis le Plan. */}
+      <LiquidTabBar tabs={tabs} fallback={4} />
     </Dock>
   );
 }

@@ -77,7 +77,7 @@ export default function WorkoutDetailPage() {
         <h1 className="font-display text-[28px] font-black leading-tight tracking-[-1.2px]">
           {workout.name}
         </h1>
-        <p className="mt-1 text-[14px] capitalize text-ink-2">
+        <p className="mt-1 text-[14px] first-letter:uppercase text-ink-2">
           {DATE_FMT.format(new Date(workout.startedAt))}
         </p>
       </header>

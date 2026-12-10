@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { LayoutGrid, Search, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ChevronLeft, LayoutGrid, Search, X } from 'lucide-react';
 import { PageHeader } from '@nutrition/components/layout/PageHeader';
 import { Card } from '@nutrition/components/ui';
 import type { Meal } from '@nutrition/types';
@@ -82,7 +83,7 @@ export function ExplanationsPage() {
   if (!profile || !settings || !ctx) {
     return (
       <div className="px-4 pb-6">
-        <PageHeader title="Explications" hideTitle />
+        <GuideHeader />
       </div>
     );
   }
@@ -107,7 +108,7 @@ export function ExplanationsPage() {
 
   return (
     <div className="space-y-4 px-4 pb-6">
-      <PageHeader title="Explications" hideTitle />
+      <GuideHeader />
 
       {/* Recherche */}
       <div role="search" className="space-y-3">
@@ -240,6 +241,22 @@ export function ExplanationsPage() {
         </section>
       ))}
 
+    </div>
+  );
+}
+
+/** Le Guide s'ouvre depuis le Plan : retour vers lui, puis le titre. */
+function GuideHeader() {
+  return (
+    <div>
+      <Link
+        to="/plan"
+        className="tap -ml-1 inline-flex h-11 items-center gap-0.5 pr-2 text-[15px] font-semibold text-brand"
+      >
+        <ChevronLeft size={20} strokeWidth={2.4} aria-hidden />
+        Plan
+      </Link>
+      <PageHeader title="Guide" />
     </div>
   );
 }

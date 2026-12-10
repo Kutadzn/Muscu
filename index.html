@@ -18,13 +18,12 @@
     <!-- PWA iOS : plein ecran depuis l'ecran d'accueil, sans barre Safari. -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <!-- "default", surtout pas "black-translucent" : depuis iOS 26, en app installee,
-         black-translucent dessine la page des le haut de l'ecran mais la coupe
-         62 pt trop tot en bas (bande noire que rien ne peut atteindre). Avec
-         "default", la page commence sous la barre d'etat (teintee par theme-color,
-         voir src/shell/Root.tsx) et descend jusqu'au bord de l'ecran.
+    <!-- black-translucent : la page passe sous la barre d'etat, comme une app
+         native ; la bande opaque du haut (src/shell/Root.tsx) lui donne sa couleur.
+         iOS 26 annonce alors une hauteur trop courte de la barre d'etat : la
+         regle standalone de src/styles/index.css rend tout l'ecran a l'app.
          iOS ne relit ce reglage qu'a l'ajout sur l'ecran d'accueil. -->
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Muscu" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 

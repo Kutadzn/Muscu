@@ -51,7 +51,6 @@ export function PlanPage() {
     <div className="space-y-4 px-4 pb-6">
       <PageHeader
         title="Plan"
-        hideTitle
         right={
           // Le guide a quitte la barre d'onglets (cinq onglets, comme Muscu) :
           // il reste a un toucher depuis le Plan, la ou se posent les questions.

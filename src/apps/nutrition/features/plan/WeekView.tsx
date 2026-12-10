@@ -993,7 +993,7 @@ export function WeekView({ open, onClose }: Props) {
                   className="w-full flex items-center justify-between text-left tap"
                 >
                   <div>
-                    <div className="font-semibold capitalize">{formatHumanDate(day.date)}</div>
+                    <div className="font-semibold first-letter:uppercase">{formatHumanDate(day.date)}</div>
                     <div className="text-xs text-text-muted mt-0.5">
                       {fmtKcal(day.totals.kcal)} • P {fmtG(day.totals.protein)} G {fmtG(day.totals.carbs)} L {fmtG(day.totals.fat)}
                       <span className="ml-2 inline-block">

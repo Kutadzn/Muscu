@@ -220,7 +220,7 @@ export function LoggingPage() {
         <Card className={isFuture ? 'border-brand/40 bg-brand/5' : 'border-border'}>
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-sm font-semibold capitalize">{formatHumanDate(date)}</div>
+              <div className="text-sm font-semibold first-letter:uppercase">{formatHumanDate(date)}</div>
               <div className="text-xs text-text-muted mt-0.5">
                 {isFuture ? (
                   <>{fmtKcal(planTotals.kcal)} • P {fmtG(planTotals.protein)} G {fmtG(planTotals.carbs)} L {fmtG(planTotals.fat)}</>

@@ -73,6 +73,8 @@ function readSection(): Section {
  * Pas de `pointer-events: none` : WebKit la trouve par un test de toucher.
  */
 const TOP_EDGE = 'calc(env(safe-area-inset-top) + 8px)';
+/** Hauteur du selecteur de section (34 + 2 x 3 de capsule, 2 + 6 de marges). */
+const SWITCHER_H = 48;
 
 export default function Root() {
   const [section, setSection] = useState<Section>(readSection);
@@ -123,16 +125,27 @@ export default function Root() {
   return (
     <div
       className="flex flex-col"
-      style={{ height: 'var(--vh)', paddingTop: TOP_EDGE, backgroundColor: bg }}
+      // 100 % et non innerHeight : en app installee, iOS 26 annonce une hauteur
+      // trop courte, que la feuille de style corrige sur <html> (index.css).
+      style={{ height: '100%', paddingTop: TOP_EDGE, backgroundColor: bg }}
     >
+      {/* La bande opaque descend jusque sous le selecteur : le flou d'iOS 26
+          deborde de la barre d'etat et brouillait le selecteur. */}
       <div
         aria-hidden
-        className="fixed inset-x-0 top-0 z-40"
-        style={{ height: TOP_EDGE, backgroundColor: bg }}
+        className="fixed inset-x-0 top-0 z-[39]"
+        style={{
+          height: hideSections ? TOP_EDGE : `calc(${TOP_EDGE} + ${SWITCHER_H}px)`,
+          backgroundColor: bg,
+        }}
       />
 
       {!hideSections && (
-      <nav aria-label="Sections" className="shrink-0 px-[16px] pb-[6px] pt-[2px]">
+      <nav
+        aria-label="Sections"
+        className="relative z-40 shrink-0 px-[16px] pb-[6px] pt-[2px]"
+        style={{ height: SWITCHER_H }}
+      >
         <div
           className="mx-auto flex max-w-[448px] rounded-pill p-[3px]"
           style={{ backgroundColor: dark ? 'rgba(118,118,128,.24)' : 'rgba(0,0,0,.05)' }}

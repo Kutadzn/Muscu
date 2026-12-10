@@ -111,7 +111,7 @@ export default function HistoryPage() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.currentTarget.value)}
-            placeholder="Rechercher une séance ou un exercice"
+            placeholder="Rechercher"
             aria-label="Rechercher"
             className="w-full rounded-xl bg-alt py-3 pl-10 pr-3 text-[16px] focus:bg-accent-soft focus:outline-none"
           />
@@ -178,7 +178,7 @@ export default function HistoryPage() {
                       <span className="block truncate font-display text-[16px] font-extrabold tracking-[-0.03em]">
                         {workout.name}
                       </span>
-                      <span className="mt-0.5 block text-[13px] capitalize text-ink-2">
+                      <span className="mt-0.5 block text-[13px] text-ink-2 first-letter:uppercase">
                         {DATE_FMT.format(new Date(workout.startedAt))}
                       </span>
                     </span>
