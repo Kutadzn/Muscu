@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { MUSCLE_GROUP_LABELS, MUSCLE_GROUP_ORDER } from '@/data/seedExercises';
 import type { Exercise, Routine, RoutineFolder, RoutineItem, RoutineSet, SetType } from '@/types/domain';
 import { PageHeader } from '~/components/PageHeader';
+import { Select, type SelectGroup } from '~/components/Select';
 import { Panel } from '~/components/Section';
 import { useData, useDash } from '~/data/DataProvider';
 import { ConflictError, listVersions, SchemaError, type SavedVersion } from '~/data/remote';
@@ -253,7 +254,7 @@ function RoutineEditor({
 }: {
   routine: Routine;
   exercises: Map<string, Exercise>;
-  grouped: Array<{ label: string; items: Exercise[] }>;
+  grouped: SelectGroup[];
   onChange: (fn: (r: Routine) => Routine) => void;
   onRemove: () => void;
 }) {
@@ -346,18 +347,15 @@ function RoutineEditor({
                 <span className="num grid h-8 w-8 shrink-0 place-items-center rounded-full bg-muscu/15 text-[13px] font-bold text-muscu-ink">
                   {index + 1}
                 </span>
-                <label className="sr-only" htmlFor={`ex-${it.id}`}>
-                  Mouvement
-                </label>
-                <select
-                  id={`ex-${it.id}`}
+                <Select
+                  label={`Mouvement ${index + 1}`}
                   value={it.exerciseId}
-                  onChange={(e) => editItem(it.id, (x) => ({ ...x, exerciseId: e.target.value }))}
-                  className="field !h-10 flex-1 font-semibold"
-                >
-                  {!ex && <option value={it.exerciseId}>Mouvement supprimé</option>}
-                  <ExerciseOptions grouped={grouped} />
-                </select>
+                  onChange={(v) => editItem(it.id, (x) => ({ ...x, exerciseId: v }))}
+                  groups={ex ? grouped : [{ options: [{ value: it.exerciseId, label: 'Mouvement supprimé' }] }, ...grouped]}
+                  searchable
+                  className="flex-1"
+                  triggerClassName="font-semibold"
+                />
                 <label className="flex items-center gap-2 text-[13px] text-ink-2">
                   Repos
                   <input
@@ -406,18 +404,14 @@ function RoutineEditor({
                       <tr key={s.id}>
                         <td className="num py-1 pl-2 text-ink-3">{si + 1}</td>
                         <td className="py-1 pr-2">
-                          <select
-                            aria-label={`Type de la série ${si + 1}`}
+                          <Select
+                            label={`Type de la série ${si + 1}`}
                             value={s.type === 'echec' ? 'normale' : s.type}
-                            onChange={(e) => setEdit((y) => ({ ...y, type: e.target.value as SetType }))}
-                            className="field !h-9 !px-3 text-[14px]"
-                          >
-                            {SET_TYPES.map((t) => (
-                              <option key={t.value} value={t.value}>
-                                {t.label}
-                              </option>
-                            ))}
-                          </select>
+                            onChange={(v) => setEdit((y) => ({ ...y, type: v as SetType }))}
+                            groups={[{ options: SET_TYPES }]}
+                            size="sm"
+                            className="w-[150px]"
+                          />
                         </td>
                         <NumCell label={`Charge de la série ${si + 1}`} value={s.targetWeightKg} step={2.5} onChange={(v) => setEdit((y) => ({ ...y, targetWeightKg: v }))} />
                         <NumCell label={`Répétitions de la série ${si + 1}`} value={s.targetReps} step={1} onChange={(v) => setEdit((y) => ({ ...y, targetReps: v === null ? null : Math.round(v) }))} />
@@ -472,36 +466,20 @@ function RoutineEditor({
         })}
       </ol>
 
-      <label className="mt-5 flex items-center gap-3">
+      <div className="mt-5 flex items-center gap-3">
         <span className="shrink-0 text-[14px] font-semibold text-ink">Ajouter un mouvement</span>
-        <select
+        <Select
+          label="Ajouter un mouvement"
           value=""
-          onChange={(e) => {
-            if (e.target.value) addExercise(e.target.value);
-          }}
-          className="field !h-11 flex-1"
-        >
-          <option value="">Choisir…</option>
-          <ExerciseOptions grouped={grouped} />
-        </select>
-      </label>
+          onChange={addExercise}
+          groups={grouped}
+          placeholder="Choisir un mouvement…"
+          searchable
+          size="lg"
+          className="flex-1"
+        />
+      </div>
     </section>
-  );
-}
-
-function ExerciseOptions({ grouped }: { grouped: Array<{ label: string; items: Exercise[] }> }) {
-  return (
-    <>
-      {grouped.map((g) => (
-        <optgroup key={g.label} label={g.label}>
-          {g.items.map((e) => (
-            <option key={e.id} value={e.id}>
-              {e.name}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </>
   );
 }
 
@@ -650,9 +628,12 @@ function folderGroups(rs: Routine[], folders: RoutineFolder[]) {
   return groups.filter((g) => g.routines.length > 0);
 }
 
-function groupExercises(exercises: Exercise[]) {
+function groupExercises(exercises: Exercise[]): SelectGroup[] {
   return MUSCLE_GROUP_ORDER.map((g) => ({
     label: MUSCLE_GROUP_LABELS[g],
-    items: exercises.filter((e) => e.muscleGroup === g).sort((a, b) => a.name.localeCompare(b.name, 'fr')),
-  })).filter((g) => g.items.length > 0);
+    options: exercises
+      .filter((e) => e.muscleGroup === g)
+      .sort((a, b) => a.name.localeCompare(b.name, 'fr'))
+      .map((e) => ({ value: e.id, label: e.name })),
+  })).filter((g) => g.options.length > 0);
 }

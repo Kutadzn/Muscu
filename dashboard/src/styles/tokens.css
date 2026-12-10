@@ -271,3 +271,26 @@
       inset 0 0 0 1px rgb(var(--rim) / 0.14);
   }
 }
+
+/* Liste des menus deroulants : un verre plus dense pour que le texte reste net,
+   qui se pose en glissant de 4 px. */
+@layer components {
+  .menu-pop {
+    background: rgb(var(--glass) / 0.8);
+    animation: menu-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  html.dark .menu-pop {
+    background: rgb(var(--glass) / 0.86);
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.985);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .menu-pop {
+      animation: none;
+    }
+  }
+}

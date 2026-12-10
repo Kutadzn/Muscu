@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { performedSets, workoutVolume, workoutWorkingSetCount } from '@/lib/metrics';
 import type { SetType, Workout, WorkoutSet } from '@/types/domain';
 import { PageHeader } from '~/components/PageHeader';
+import { Select } from '~/components/Select';
 import { useDash } from '~/data/DataProvider';
 import { cx, fmt, fmt1, fmtDay, fmtShort } from '~/lib';
 
@@ -95,17 +96,14 @@ export default function HistoriquePage() {
                 className="field !h-11 !pl-10"
               />
             </label>
-            <label className="block w-[46%]">
-              <span className="sr-only">Filtrer par séance</span>
-              <select value={routine} onChange={(e) => setRoutine(e.target.value)} className="field !h-11">
-                <option value="">Toutes les séances</option>
-                {names.map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Select
+              label="Filtrer par séance"
+              value={routine}
+              onChange={setRoutine}
+              groups={[{ options: [{ value: '', label: 'Toutes les séances' }, ...names.map((n) => ({ value: n, label: n }))] }]}
+              size="lg"
+              className="w-[46%]"
+            />
           </div>
           <div className="-mx-2 flex-1 overflow-y-auto px-2">
             {groups.map((g) => (
