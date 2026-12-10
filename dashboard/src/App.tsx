@@ -10,6 +10,8 @@ const ProgressionPage = lazy(() => import('~/pages/ProgressionPage'));
 const HistoriquePage = lazy(() => import('~/pages/HistoriquePage'));
 const NutritionPage = lazy(() => import('~/pages/NutritionPage'));
 const ProgrammesPage = lazy(() => import('~/pages/ProgrammesPage'));
+const MusclesPage = lazy(() => import('~/pages/MusclesPage'));
+const CroisementPage = lazy(() => import('~/pages/CroisementPage'));
 
 function readDark(): boolean {
   return document.documentElement.classList.contains('dark');
@@ -47,6 +49,10 @@ function Page({ id }: { id: PageId }) {
       return <NutritionPage />;
     case 'programmes':
       return <ProgrammesPage />;
+    case 'muscles':
+      return <MusclesPage />;
+    case 'croisement':
+      return <CroisementPage />;
     default:
       return <AccueilPage />;
   }

@@ -4,10 +4,11 @@
  * tableau de bord et le telephone ne peuvent pas se contredire.
  */
 import { recentRecords, weeklyStats } from '@/lib/analytics';
-import { workoutVolume, workoutWorkingSetCount } from '@/lib/metrics';
+import { entryBestE1rm, entryVolume, entryWorkingSetCount, workoutVolume, workoutWorkingSetCount } from '@/lib/metrics';
+import { MUSCLE_GROUP_ORDER } from '@/data/seedExercises';
 import { rebuildRecords } from '@/lib/records';
 import { daysTrainedThisWeek, startOfWeek } from '@/lib/weekly';
-import type { Exercise, Workout } from '@/types/domain';
+import type { Exercise, MuscleGroup, Workout } from '@/types/domain';
 import { buildTrend } from '@nutrition/lib/trend';
 import { effectiveTargets, macrosForItem, sumMacros, type MacroTotals } from '@nutrition/lib/nutrition';
 import type { SanteData } from './types';
@@ -182,4 +183,125 @@ export function caloriesAvg(days: Map<string, MacroTotals>, now: Date, span = 7)
 
 export function caloriesLastDays(days: Map<string, MacroTotals>, now: Date, n: number): number[] {
   return Array.from({ length: n }, (_, i) => days.get(dayKey(addDays(now, -(n - i))))?.kcal ?? 0);
+}
+
+/* ------------------------------------------------- muscles et semaines --- */
+
+/** Lundi 0 h de la semaine de `d`. */
+export const mondayOf = (d: Date) => addDays(dayStart(d), -((d.getDay() + 6) % 7));
+
+/** Les `count` derniers lundis, du plus ancien a celui de cette semaine. */
+export function weekStarts(count: number, now: Date): Date[] {
+  const last = mondayOf(now);
+  return Array.from({ length: count }, (_, i) => addDays(last, -7 * (count - 1 - i)));
+}
+
+const weekIndex = (starts: Date[], at: number) => {
+  const first = starts[0]!.getTime();
+  const i = Math.floor((mondayOf(new Date(at)).getTime() - first) / (7 * DAY) + 0.01);
+  return i >= 0 && i < starts.length ? i : -1;
+};
+
+export interface MuscleRow {
+  group: MuscleGroup;
+  /** Series effectives par semaine (meme compte que l'app : une degressive = un effort). */
+  sets: number[];
+  total: number;
+  volumeKg: number;
+  /** Derniere seance ou le muscle a travaille, toutes periodes confondues. */
+  lastAt: number | null;
+}
+
+/** Series par muscle et par semaine, tous les groupes (meme ceux a zero) sauf le cardio. */
+export function muscleWeeks(
+  workouts: Workout[],
+  groupOf: (exerciseId: string) => MuscleGroup | undefined,
+  starts: Date[],
+): MuscleRow[] {
+  const rows = new Map<MuscleGroup, MuscleRow>(
+    MUSCLE_GROUP_ORDER.filter((g) => g !== 'cardio').map((g) => [
+      g,
+      { group: g, sets: starts.map(() => 0), total: 0, volumeKg: 0, lastAt: null },
+    ]),
+  );
+  for (const w of workouts) {
+    const wi = weekIndex(starts, w.startedAt);
+    for (const e of w.entries) {
+      const row = rows.get(groupOf(e.exerciseId) as MuscleGroup);
+      if (!row) continue;
+      const n = entryWorkingSetCount(e);
+      if (n === 0) continue;
+      row.lastAt = Math.max(row.lastAt ?? 0, w.startedAt);
+      if (wi < 0) continue;
+      row.sets[wi] = row.sets[wi]! + n;
+      row.total += n;
+      row.volumeKg += entryVolume(e);
+    }
+  }
+  return [...rows.values()];
+}
+
+export interface CrossWeek {
+  start: Date;
+  sessions: number;
+  volumeKg: number;
+  /** Moyenne des jours saisis ; null si moins de 3 jours saisis (semaine peu fiable). */
+  kcal: number | null;
+  protein: number | null;
+  loggedDays: number;
+  /** Poids lisse en fin de semaine (ou au dernier jour connu de la semaine en cours). */
+  weight: number | null;
+  /** Meilleur 1RM estime de la semaine sur le mouvement choisi. */
+  e1rm: number | null;
+}
+
+/** Une ligne par semaine qui reunit l'entrainement, l'assiette et la balance. */
+export function crossWeeks(
+  workouts: Workout[],
+  sante: SanteData,
+  macros: Map<string, MacroTotals>,
+  starts: Date[],
+  exerciseId: string | null,
+): CrossWeek[] {
+  const rows: CrossWeek[] = starts.map((start) => ({
+    start,
+    sessions: 0,
+    volumeKg: 0,
+    kcal: null,
+    protein: null,
+    loggedDays: 0,
+    weight: null,
+    e1rm: null,
+  }));
+  for (const w of workouts) {
+    const i = weekIndex(starts, w.startedAt);
+    if (i < 0) continue;
+    const r = rows[i]!;
+    r.sessions += 1;
+    r.volumeKg += workoutVolume(w);
+    if (exerciseId)
+      for (const e of w.entries)
+        if (e.exerciseId === exerciseId && entryWorkingSetCount(e) > 0) r.e1rm = Math.max(r.e1rm ?? 0, entryBestE1rm(e));
+  }
+  const trend = new Map(weightSeries(sante, starts.length * 7 + 14).map((p) => [dayKey(p.date), p.trend]));
+  for (const r of rows) {
+    let kcal = 0;
+    let protein = 0;
+    for (let d = 0; d < 7; d++) {
+      const m = macros.get(dayKey(addDays(r.start, d)));
+      if (m && m.kcal > 0) {
+        r.loggedDays += 1;
+        kcal += m.kcal;
+        protein += m.protein;
+      }
+      const t = trend.get(dayKey(addDays(r.start, d)));
+      if (t !== undefined) r.weight = t;
+    }
+    if (r.loggedDays >= 3) {
+      r.kcal = Math.round(kcal / r.loggedDays);
+      r.protein = Math.round(protein / r.loggedDays);
+    }
+    r.volumeKg = Math.round(r.volumeKg);
+  }
+  return rows;
 }

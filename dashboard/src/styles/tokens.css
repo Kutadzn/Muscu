@@ -71,6 +71,10 @@
     color: rgb(var(--ink));
   }
 
+  p {
+    text-wrap: pretty;
+  }
+
   .num {
     font-variant-numeric: tabular-nums;
   }

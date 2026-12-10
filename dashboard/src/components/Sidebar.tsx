@@ -1,4 +1,4 @@
-import { CalendarRange, Dumbbell, History, LayoutDashboard, LogOut, Moon, RefreshCw, Salad, Sun, TrendingUp } from 'lucide-react';
+import { BicepsFlexed, CalendarRange, Dumbbell, GitCompareArrows, History, LayoutDashboard, LogOut, Moon, RefreshCw, Salad, Sun, TrendingUp } from 'lucide-react';
 import { cx } from '~/lib';
 
 import type { PageId } from '~/route';
@@ -7,8 +7,10 @@ export type { PageId };
 const NAV: Array<{ id: PageId; label: string; Icon: typeof Dumbbell }> = [
   { id: 'accueil', label: 'Accueil', Icon: LayoutDashboard },
   { id: 'progression', label: 'Progression', Icon: TrendingUp },
+  { id: 'muscles', label: 'Muscles', Icon: BicepsFlexed },
   { id: 'historique', label: 'Historique', Icon: History },
   { id: 'nutrition', label: 'Nutrition', Icon: Salad },
+  { id: 'croisement', label: 'Croisement', Icon: GitCompareArrows },
   { id: 'programmes', label: 'Programmes', Icon: CalendarRange },
 ];
 

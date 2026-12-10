@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
-export type PageId = 'accueil' | 'progression' | 'historique' | 'nutrition' | 'programmes';
-const PAGES: PageId[] = ['accueil', 'progression', 'historique', 'nutrition', 'programmes'];
+export type PageId = 'accueil' | 'progression' | 'muscles' | 'historique' | 'nutrition' | 'croisement' | 'programmes';
+const PAGES: PageId[] = ['accueil', 'progression', 'muscles', 'historique', 'nutrition', 'croisement', 'programmes'];
 
 /** Routage par le hash (#/progression) : une adresse par page, sans serveur a configurer. */
 function read(): PageId {
