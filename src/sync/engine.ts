@@ -220,12 +220,14 @@ export async function syncAll(): Promise<boolean> {
   const conflicts: SectionId[] = [];
   let update = false;
   try {
-    for (const id of SECTION_IDS) {
-      const result = await syncSection(id);
+    // Les sections sont independantes : un aller-retour reseau pour toutes,
+    // au lieu d'un par section a la suite (l'ouverture de l'app l'attend).
+    const results = await Promise.all(SECTION_IDS.map((id) => syncSection(id)));
+    results.forEach((result, i) => {
       if (result === 'restored') restored = true;
-      if (result === 'conflict') conflicts.push(id);
+      if (result === 'conflict') conflicts.push(SECTION_IDS[i]!);
       if (result === 'update') update = true;
-    }
+    });
     useSync.setState({
       state: conflicts.length ? 'conflict' : update ? 'update' : 'idle',
       conflicts,

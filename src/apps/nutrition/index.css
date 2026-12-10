@@ -248,3 +248,7 @@ html.dark.app-nutrition .bg-black\/10,
 html.dark.app-nutrition .bg-black\/15     { background-color: rgba(255, 255, 255, 0.14); }
 html.dark.app-nutrition .bg-red-50        { background-color: rgba(239, 68, 68, 0.16); }
 html.dark.app-nutrition .border-white     { border-color: #1C1C1E; }
+
+/* Bande des jours (Repas) : defile sans barre visible. Ici et non dans une
+   balise <style> du composant, que la CSP (vercel.json) bloquerait. */
+html.app-nutrition .day-strip::-webkit-scrollbar { display: none; }

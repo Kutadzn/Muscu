@@ -185,7 +185,13 @@ export type ParseResult =
  * a transite par Instagram ou par mail, il a pu etre tronque, renomme, ou
  * ne jamais avoir ete un programme GymTrack.
  */
+/** Un programme pese quelques Ko : au-dela, ce n'en est pas un (ou c'est un piege). */
+const MAX_PROGRAM_CHARS = 1_000_000;
+
 export function parseProgram(raw: string): ParseResult {
+  if (raw.length > MAX_PROGRAM_CHARS) {
+    return { ok: false, error: 'Ce fichier est trop lourd pour être un programme.' };
+  }
   let data: unknown;
   try {
     data = JSON.parse(raw);

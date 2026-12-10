@@ -75,7 +75,11 @@ export function summarizeBackup(backup: BackupFile): { total: number; detail: st
  * jamais passer par la migration, et on obtiendrait des routines a moitie
  * converties plutot qu'une erreur franche. Mieux vaut refuser et le dire.
  */
+/** Plafond d'une sauvegarde : des annees d'historique tiennent en quelques Mo. */
+const MAX_BACKUP_CHARS = 50_000_000;
+
 export function parseBackup(raw: string): BackupFile {
+  if (raw.length > MAX_BACKUP_CHARS) throw new Error('Ce fichier est trop lourd pour être une sauvegarde Muscu.');
   let data: unknown;
   try {
     data = JSON.parse(raw);
@@ -87,7 +91,9 @@ export function parseBackup(raw: string): BackupFile {
     typeof data !== 'object' ||
     data === null ||
     (data as BackupFile).format !== FORMAT ||
-    typeof (data as BackupFile).stores !== 'object'
+    typeof (data as BackupFile).stores !== 'object' ||
+    (data as BackupFile).stores === null ||
+    !Object.values((data as BackupFile).stores).every(Array.isArray)
   ) {
     throw new Error('Ce fichier n’est pas une sauvegarde Muscu.');
   }

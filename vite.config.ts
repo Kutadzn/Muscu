@@ -2,6 +2,21 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
+import { readFileSync } from 'node:fs';
+
+/**
+ * En-tetes de securite de la production (vercel.json), rejoues par
+ * `vite preview` : la CSP se teste en local avant d'etre mise en ligne.
+ * Pas en dev : le serveur de dev injecte des scripts en ligne (HMR).
+ */
+const vercel = JSON.parse(readFileSync(new URL('./vercel.json', import.meta.url), 'utf-8')) as {
+  headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
+};
+const productionHeaders = Object.fromEntries(
+  (vercel.headers.find((h) => h.source === '/(.*)')?.headers ?? [])
+    .filter((h) => h.key !== 'Strict-Transport-Security')
+    .map((h) => [h.key, h.value]),
+);
 
 export default defineConfig({
   /**
@@ -18,7 +33,7 @@ export default defineConfig({
    * port deja colonise par une autre app.
    */
   server: { port: 5177, strictPort: true },
-  preview: { port: 4177, strictPort: true },
+  preview: { port: 4177, strictPort: true, headers: productionHeaders },
 
   resolve: {
     alias: {
@@ -37,7 +52,7 @@ export default defineConfig({
       manifest: {
         name: 'Muscu',
         short_name: 'Muscu',
-        description: 'Muscu, nutrition et étirements.',
+        description: 'Muscu : entraînement et nutrition.',
         lang: 'fr',
         dir: 'ltr',
         start_url: '/',

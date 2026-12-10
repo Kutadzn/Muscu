@@ -29,7 +29,7 @@ const loadClient = () => import('./supabase');
 type Phase = 'checking' | 'login' | 'syncing' | 'ready';
 
 /** Delai max avant d'ouvrir l'app malgre un reseau lent : les donnees locales suffisent. */
-const FIRST_SYNC_TIMEOUT_MS = 6000;
+const FIRST_SYNC_TIMEOUT_MS = 2500;
 
 export default function AuthGate({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<Phase>(syncConfigured ? 'checking' : 'ready');

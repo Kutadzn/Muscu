@@ -55,13 +55,22 @@ export async function downloadBackup(): Promise<void> {
 }
 
 export async function importBackup(json: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (json.length > 50_000_000) return { ok: false, error: 'Fichier trop lourd.' };
   let data: BackupV1;
   try {
     data = JSON.parse(json);
   } catch {
     return { ok: false, error: 'JSON invalide.' };
   }
-  if (data.version !== 1) return { ok: false, error: `Version non supportée (${data.version}).` };
+  if (typeof data !== 'object' || data === null) return { ok: false, error: 'Fichier invalide.' };
+  if (data.version !== 1) return { ok: false, error: 'Version non supportée.' };
+  // Chaque liste doit en etre une : un fichier trafique ne doit pas ecrire
+  // n'importe quoi dans la base.
+  for (const key of ['foods', 'combos', 'meals', 'weights', 'measurements'] as const) {
+    if (!Array.isArray(data[key]) || !data[key].every((x) => typeof x === 'object' && x !== null)) {
+      return { ok: false, error: 'Fichier invalide.' };
+    }
+  }
 
   try {
     if (data.profile) await profileRepo.put(data.profile);

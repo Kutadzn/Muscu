@@ -13,7 +13,7 @@
     />
 
     <meta name="theme-color" content="#ffffff" />
-    <meta name="description" content="Muscu, nutrition et étirements." />
+    <meta name="description" content="Muscu : entraînement et nutrition." />
 
     <!-- PWA iOS : plein ecran depuis l'ecran d'accueil, sans barre Safari. -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -32,20 +32,10 @@
 
     <!-- Polices embarquees dans le build (src/main.tsx) : aucun appel a Google. -->
 
-    <!-- Theme avant le premier rendu (meme logique que src/shell/theme.ts) : pas de flash blanc. -->
-    <script>
-      (function () {
-        try {
-          var p = localStorage.getItem('muscu:theme') || 'auto';
-          var d = p === 'sombre' || (p === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-          if (d) {
-            document.documentElement.classList.add('dark');
-            // Barre d'etat iOS (style default) teintee par theme-color des le lancement.
-            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#000000');
-          }
-        } catch (e) {}
-      })();
-    </script>
+    <!-- Theme avant le premier rendu (meme logique que src/shell/theme.ts) : pas de flash blanc.
+         Fichier a part et non script en ligne : la politique de securite (CSP,
+         vercel.json) n'autorise que les scripts servis par le site. -->
+    <script src="/theme-init.js"></script>
 
     <title>Muscu</title>
   </head>

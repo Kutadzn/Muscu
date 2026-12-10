@@ -2,14 +2,15 @@
 --
 -- A coller une fois dans Supabase : SQL Editor > New query > Run.
 -- Le script peut etre relance sans danger (il ne recree que ce qui manque).
+-- Ensuite, jouer supabase/hardening.sql (droits resserres, garde-fous).
 --
--- Une ligne par section (muscu, sante, etirements) et par utilisateur, qui
+-- Une ligne par section (muscu, sante) et par utilisateur, qui
 -- contient la photo complete de la section. Chaque ligne n'est visible et
 -- modifiable que par son proprietaire (Row Level Security).
 
 create table if not exists public.snapshots (
   user_id        uuid        not null default auth.uid() references auth.users (id) on delete cascade,
-  section        text        not null check (section in ('muscu', 'sante', 'etirements')),
+  section        text        not null check (section in ('muscu', 'sante')),
   schema_version integer     not null,
   payload        jsonb       not null,
   device_id      text        not null,

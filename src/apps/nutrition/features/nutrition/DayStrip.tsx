@@ -48,10 +48,9 @@ export function DayStrip({ selectedDate, onSelect, weeks = 2, markedDates, prepp
   return (
     <div
       ref={scrollRef}
-      className="flex gap-2 overflow-x-auto -mx-4 px-4 py-1"
+      className="day-strip flex gap-2 overflow-x-auto -mx-4 px-4 py-1"
       style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
     >
-      <style>{`.day-strip::-webkit-scrollbar{display:none}`}</style>
       {days.map((d) => {
         const isSelected = d === selectedDate;
         const isToday = d === today;

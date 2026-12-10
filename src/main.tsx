@@ -5,12 +5,14 @@ import AuthGate from './sync/AuthGate';
 import { initTheme } from './shell/theme';
 import { primeAudio } from './services/feedback';
 // Polices servies par l'app elle-meme (hors ligne, aucun appel a Google Fonts).
-import '@fontsource/plus-jakarta-sans/700.css';
-import '@fontsource/plus-jakarta-sans/800.css';
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
-import '@fontsource/inter/700.css';
+// Jeu « latin » seul : il couvre le francais (é, œ, €, ’, ×). Les jeux
+// cyrillique, grec, vietnamien et latin etendu gonflaient le precache.
+import '@fontsource/plus-jakarta-sans/latin-700.css';
+import '@fontsource/plus-jakarta-sans/latin-800.css';
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/inter/latin-700.css';
 import './styles/index.css';
 import './shell/liquid/liquid.css';
 

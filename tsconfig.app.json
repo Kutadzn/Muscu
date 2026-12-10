@@ -37,6 +37,7 @@
     "src"
   ],
   "exclude": [
-    "src/apps/nutrition"
+    "src/apps/nutrition",
+    "src/security.test.ts"
   ]
 }
