@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { ChevronDown, type LucideIcon } from 'lucide-react';
 import { Card } from '@nutrition/components/ui';
 import { haptic } from '@nutrition/lib/haptic';

@@ -88,8 +88,8 @@ export default function SetRow({
     <div
       style={{
         gridTemplateColumns: showRpe
-          ? '34px minmax(0,1fr) 58px 50px 44px 44px'
-          : '34px minmax(0,1fr) 66px 58px 44px',
+          ? '36px minmax(0,1fr) 58px 50px 44px 44px'
+          : '36px minmax(0,1fr) 66px 58px 44px',
       }}
       className={cx(
         'relative grid items-center gap-1.5 px-3 py-1.5 transition-colors duration-300 ease-ease',
@@ -114,7 +114,7 @@ export default function SetRow({
           '. Toucher pour changer son type ou la supprimer.'
         }
         className={cx(
-          'pressable num relative flex h-9 w-9 items-center justify-center rounded-lg font-display',
+          'pressable num relative flex h-11 w-9 items-center justify-center rounded-lg font-display',
           'text-[15px] font-extrabold',
           TYPE_STYLE[set.type],
         )}
@@ -215,7 +215,7 @@ export default function SetRow({
           aria-label={set.done ? 'Annuler la validation' : 'Valider la série'}
           aria-pressed={set.done}
           className={cx(
-            'pressable flex h-9 w-9 items-center justify-center rounded-lg',
+            'pressable flex h-11 w-11 items-center justify-center rounded-lg',
             set.done ? 'bg-done text-white' : 'bg-alt text-ink-3 active:bg-line-2',
           )}
         >
@@ -273,7 +273,7 @@ function NumberCell({
       step={step}
       {...field}
       className={cx(
-        'num h-9 w-full rounded-lg border-0 text-center font-display text-[16px] font-bold',
+        'num h-11 w-full rounded-lg border-0 text-center font-display text-[16px] font-bold',
         'placeholder:font-medium placeholder:text-ink-3 focus:outline-none',
         done ? 'bg-transparent text-ink' : 'bg-alt text-ink focus:bg-accent-soft',
       )}

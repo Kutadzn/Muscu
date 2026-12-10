@@ -147,14 +147,11 @@ export default function RoutineDetailPage() {
               >
                 Ajouter des exercices
               </Button>
-            }
-          >
-            Aucun exercice n’a encore été ajouté à cette séance.
-          </EmptyState>
+            } />
         ) : (
           /* Meme enveloppe partagee qu'en seance et dans l'editeur, et donc
              pas de `divide-y` autour : sa couleur ecraserait le filet. */
-          <div className="stagger mt-6 border-t border-line">
+          <div className="stagger mt-6 space-y-3 px-4">
             {(() => {
               const runs = supersetRuns(items);
               const letters = supersetLetters(runs);
@@ -255,9 +252,6 @@ export default function RoutineDetailPage() {
               }}
             />
           </div>
-          <p className="mt-1.5 px-1 text-[13px] leading-relaxed text-ink-3">
-            Les séances déjà réalisées avec elle restent dans ton historique.
-          </p>
         </div>
       </div>
 

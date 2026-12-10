@@ -3,7 +3,6 @@
  *
  *  - Muscu       : le carnet d'entraînement (repris de GymTrack)
  *  - Santé       : suivi nutritionnel (repris de MacroTrack) et bilan santé
- *  - Étirements  : les séances d'étirement (repris de StretchTrack)
  *
  * Chaque section garde son propre routeur par hash, ses propres données (bases
  * IndexedDB et clés localStorage distinctes) et sa propre barre d'onglets en bas.
@@ -12,17 +11,21 @@
  * revenir exactement à l'écran qu'on avait quitté.
  */
 
-import { Suspense, lazy, useLayoutEffect, useState, type ComponentType } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useState, type ComponentType } from 'react';
 import { HashRouter } from 'react-router-dom';
-import { Dumbbell, HeartPulse, PersonStanding, type LucideIcon } from 'lucide-react';
+import { Dumbbell, HeartPulse, type LucideIcon } from 'lucide-react';
 import GymApp from '../App';
+import { useSessionScreen } from './sessionScreen';
 import { cx } from '../ui/primitives';
 import { useTheme } from './theme';
 
-type Section = 'muscu' | 'nutrition' | 'etirements';
+type Section = 'muscu' | 'nutrition';
 
-const NutritionSection = lazy(() => import('@nutrition/entry'));
-const EtirementsSection = lazy(() => import('../apps/etirements/entry'));
+// Le code de Santé se charge a part. On le precharge au repos des le
+// demarrage : sans cela, le premier passage sur Santé restait plusieurs
+// secondes sur un ecran vide, le temps de le telecharger et de l'evaluer.
+const loadNutrition = () => import('@nutrition/entry');
+const NutritionSection = lazy(loadNutrition);
 
 function MuscuSection() {
   return (
@@ -44,8 +47,7 @@ const SECTIONS: ReadonlyArray<{
 }> = [
   { id: 'muscu', label: 'Muscu', Icon: Dumbbell, Component: MuscuSection, color: '#0A84FF', bg: '#FFFFFF' },
   // Identifiant interne « nutrition » gardé : il nomme la classe CSS et les clés de stockage.
-  { id: 'nutrition', label: 'Santé', Icon: HeartPulse, Component: NutritionSection, color: '#FF375F', bg: '#F2F2F7' },
-  { id: 'etirements', label: 'Étirements', Icon: PersonStanding, Component: EtirementsSection, color: '#30B158', bg: '#FFFFFF' },
+  { id: 'nutrition', label: 'Santé', Icon: HeartPulse, Component: NutritionSection, color: '#FF375F', bg: '#FFFFFF' },
 ];
 
 const SECTION_KEY = 'muscu:section';
@@ -77,6 +79,16 @@ export default function Root() {
   const current = SECTIONS.find((s) => s.id === section) ?? SECTIONS[0]!;
   const { dark } = useTheme();
   const bg = dark ? '#000000' : current.bg;
+
+  // Pendant une seance a l'ecran, le selecteur ne sert a rien et un toucher
+  // malheureux changerait de section en pleine serie : on le retire.
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500));
+    idle(() => void loadNutrition());
+  }, []);
+
+  const sessionOnScreen = useSessionScreen((s) => s.visible);
+  const hideSections = section === 'muscu' && sessionOnScreen;
 
   // Avant le premier rendu peint : la classe confine les styles de Santé,
   // la couleur de thème colore la barre d'état.
@@ -119,6 +131,7 @@ export default function Root() {
         style={{ height: TOP_EDGE, backgroundColor: bg }}
       />
 
+      {!hideSections && (
       <nav aria-label="Sections" className="shrink-0 px-[16px] pb-[6px] pt-[2px]">
         <div
           className="mx-auto flex max-w-[448px] rounded-pill p-[3px]"
@@ -152,12 +165,22 @@ export default function Root() {
           })}
         </div>
       </nav>
+      )}
 
       <div className="relative mx-auto min-h-0 w-full max-w-md flex-1">
-        <Suspense fallback={null}>
+        <Suspense fallback={<SectionLoading />}>
           <Component key={section} />
         </Suspense>
       </div>
+    </div>
+  );
+}
+
+/** Le temps que Santé finisse de charger, si on y va avant la fin du prechargement. */
+function SectionLoading() {
+  return (
+    <div className="flex h-full items-center justify-center" role="status" aria-label="Chargement">
+      <span className="h-7 w-7 animate-spin rounded-full border-[3px] border-current border-t-transparent opacity-30" />
     </div>
   );
 }

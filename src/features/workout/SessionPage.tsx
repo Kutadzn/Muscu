@@ -48,7 +48,7 @@ import { entryWorkingSetCount, formatElapsed, workingSets, workoutVolume } from 
 import { setGroups } from '@/lib/dropset';
 import { isToFailure } from '@/lib/setTypes';
 import { timeAgo } from '@/lib/timeAgo';
-import { Banner, Button, EmptyState, PageTitle, Sheet, cx } from '@/ui/primitives';
+import { Button, EmptyState, PageTitle, Sheet, cx } from '@/ui/primitives';
 import { toast, useToast } from '@/ui/Toast';
 import { MUSCLE_GROUP_LABELS } from '@/data/seedExercises';
 import { useAutoGrow } from '@/ui/useAutoGrow';
@@ -656,11 +656,7 @@ function SessionLauncher({
                 </Button>
                 {importButton}
               </div>
-            }
-          >
-            Une séance enregistrée, c’est ton modèle : tu la construis une fois, puis tu la
-            relances en un tap.
-          </EmptyState>
+            } />
         ) : (
           <div className="space-y-5">
             {folders.map((folder, folderIndex) => {
@@ -730,7 +726,7 @@ function SessionLauncher({
                   {!isCollapsed &&
                     (inside.length === 0 ? (
                       <p className="px-1 pb-1 text-[13px] text-ink-3">
-                        Dossier vide. Range une séance ici depuis sa page de modification.
+                        Dossier vide.
                       </p>
                     ) : ordering ? (
                       renderMovableGroup(inside)
@@ -833,8 +829,7 @@ function SessionLauncher({
           ))}
           {folders.length === 0 && (
             <p className="text-[14px] leading-relaxed text-ink-2">
-              Tu n’as pas encore de dossier. Crée-en un depuis le menu « … », en haut de tes
-              séances.
+              Aucun dossier.
             </p>
           )}
         </div>
@@ -850,10 +845,6 @@ function SessionLauncher({
             {selected.length} séance{selected.length > 1 ? 's' : ''} enregistrée
             {selected.length > 1 ? 's' : ''} {selected.length > 1 ? 'seront' : 'sera'} supprimée
             {selected.length > 1 ? 's' : ''}.
-          </p>
-          <p className="text-[14px] leading-relaxed text-ink-2">
-            Les séances déjà réalisées avec {selected.length > 1 ? 'elles' : 'elle'} restent dans
-            ton historique : c’est le modèle qui disparaît, pas ce que tu as soulevé.
           </p>
           <Button variant="danger" full onClick={() => void deleteSelected()}>
             Oui, supprimer {selected.length} séance{selected.length > 1 ? 's' : ''}
@@ -998,9 +989,6 @@ function SessionLauncher({
                   });
                 }}
               />
-              <p className="mt-1.5 text-[13px] leading-relaxed text-ink-3">
-                Les séances déjà réalisées avec elle restent dans ton historique.
-              </p>
             </li>
           </ul>
         )}
@@ -1192,8 +1180,7 @@ function FolderSheet({
                   Supprimer le dossier <strong className="font-semibold text-ink">{folder.name}</strong> ?
                 </p>
                 <p className="text-[14px] leading-relaxed text-ink-2">
-                  Les séances rangées dedans ne sont PAS supprimées : elles ressortent simplement
-                  du dossier et se retrouvent à la racine.
+                  Les séances qu’il contient sont conservées.
                 </p>
                 <Button
                   variant="danger"
@@ -1217,10 +1204,6 @@ function FolderSheet({
                 <Button variant="danger" full onClick={() => setConfirming(true)}>
                   Supprimer le dossier
                 </Button>
-                <p className="text-[13px] leading-relaxed text-ink-3">
-                  Les séances rangées dedans ne sont pas supprimées : elles ressortent simplement
-                  du dossier.
-                </p>
               </>
             )}
           </>
@@ -1245,6 +1228,7 @@ function LiveWorkout({
   const exerciseRevision = useExerciseRevision();
   const [exercises, setExercises] = useState<Map<string, Exercise>>(new Map());
   const [previous, setPrevious] = useState<Map<string, WorkoutSet[]>>(new Map());
+  const [previousAt, setPreviousAt] = useState<Map<string, number>>(new Map());
   const [settings, setSettings] = useState<Settings | null>(null);
   const [elapsed, setElapsed] = useState(0);
 
@@ -1267,7 +1251,6 @@ function LiveWorkout({
   // Fiche du mouvement, ouverte en tapant son nom dans la seance.
   const [detailed, setDetailed] = useState<Exercise | null>(null);
   const [cancelOpen, setCancelOpen] = useState(false);
-  const [prMessage, setPrMessage] = useState<string | null>(null);
   // Serie dont on est en train de choisir le type.
   const [typeTarget, setTypeTarget] = useState<{ entryId: string; setId: string } | null>(null);
 
@@ -1320,14 +1303,42 @@ function LiveWorkout({
     void (async () => {
       const ids = [...new Set(exerciseIds.split(',').filter(Boolean))];
       const previousMap = new Map<string, WorkoutSet[]>();
+      const dates = new Map<string, number>();
       for (const id of ids) {
         const last = await workoutRepo.lastEntryFor(id);
         const entry = last?.workout.entries[last.entryIndex];
-        if (entry) previousMap.set(id, workingSets(entry));
+        if (entry) {
+          previousMap.set(id, workingSets(entry));
+          dates.set(id, last!.workout.startedAt);
+        }
       }
       setPrevious(previousMap);
+      setPreviousAt(dates);
     })();
   }, [exerciseIds]);
+
+  /**
+   * « Terminé » sur un exercice : il se replie, et l'ecran descend sur le
+   * prochain exercice a faire (deplie s'il etait range), pour enchainer sans
+   * chercher.
+   */
+  const finishEntry = useCallback(
+    async (entryId: string) => {
+      const wasDone = workout.entries.find((e) => e.id === entryId)?.done === true;
+      await store.toggleEntryDone(entryId);
+      if (wasDone) return;
+      const index = workout.entries.findIndex((e) => e.id === entryId);
+      const next = workout.entries.slice(index + 1).find((e) => !e.done);
+      if (!next) return;
+      if (next.collapsed) await store.toggleEntryCollapsed(next.id);
+      requestAnimationFrame(() => {
+        document
+          .querySelector(`[data-entry-id="${next.id}"]`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    },
+    [store, workout.entries],
+  );
 
   const handleToggleDone = useCallback(
     async (entryId: string, setId: string) => {
@@ -1335,7 +1346,8 @@ function LiveWorkout({
       if (flash) {
         prFeedback();
         const both = flash.kinds.includes('e1rm') && flash.kinds.includes('charge');
-        setPrMessage(
+        // Pastille flottante plutot que bandeau : rien ne se decale sous le doigt.
+        toast(
           flash.month
             ? both
               ? 'Records du mois battus : force et charge.'
@@ -1348,7 +1360,6 @@ function LiveWorkout({
                 ? 'Record de force battu.'
                 : 'Record de charge battu.',
         );
-        window.setTimeout(() => setPrMessage(null), 4000);
       } else {
         tapFeedback();
       }
@@ -1467,17 +1478,9 @@ function LiveWorkout({
           />
         </div>
 
-        {prMessage && (
-          <div className="px-4 pb-2">
-            <Banner tone="pr">{prMessage}</Banner>
-          </div>
-        )}
-
         <div ref={scrollTopRef} className="scroll-mt-16" />
         {workout.entries.length === 0 ? (
-          <EmptyState title="Séance vide">
-            Ajoute ton premier exercice pour commencer à enregistrer tes séries.
-          </EmptyState>
+          <EmptyState title="Séance vide" />
         ) : moving ? (
           <ExerciseMoveList
             items={moveItems}
@@ -1494,7 +1497,7 @@ function LiveWorkout({
            * filet du superset virait donc au gris sur tous les blocs sauf le
            * premier. Chaque unite trace elle-meme son trait de separation.
            */
-          <div>
+          <div className="space-y-3 px-4">
             {(() => {
               const runs = supersetRuns(workout.entries);
               const letters = supersetLetters(runs);
@@ -1512,6 +1515,7 @@ function LiveWorkout({
                     entry={entry}
                     exercise={exercises.get(entry.exerciseId)}
                     previousSets={previous.get(entry.exerciseId) ?? []}
+                    previousAt={previousAt.get(entry.exerciseId) ?? null}
                     showRpe={showRpe}
                     effortScale={effortScale}
                     // Rang dans le superset : « A1 », « A2 »… la notation des
@@ -1527,6 +1531,8 @@ function LiveWorkout({
                     onOpenSetMenu={(setId) => setTypeTarget({ entryId: entry.id, setId })}
                     onToggleSetDone={(setId) => void handleToggleDone(entry.id, setId)}
                     onChangeNotes={(notes) => void store.setEntryNotes(entry.id, notes)}
+                    onToggleDone={() => void finishEntry(entry.id)}
+                    onToggleCollapsed={() => void store.toggleEntryCollapsed(entry.id)}
                   />
                 );
               });

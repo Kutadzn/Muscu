@@ -1,4 +1,4 @@
-import { motion, useMotionValue, useTransform } from 'framer-motion';
+import { motion, useMotionValue, useTransform } from 'motion/react';
 import { Trash2 } from 'lucide-react';
 import { useRef, type ReactNode } from 'react';
 import { haptic } from '@nutrition/lib/haptic';

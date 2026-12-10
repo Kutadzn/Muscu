@@ -23,7 +23,6 @@ export default defineConfig({
   resolve: {
     alias: {
       '@nutrition': fileURLToPath(new URL('./src/apps/nutrition', import.meta.url)),
-      '@etirements': fileURLToPath(new URL('./src/apps/etirements', import.meta.url)),
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },

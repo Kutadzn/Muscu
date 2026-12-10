@@ -1,4 +1,4 @@
-import { Home, UtensilsCrossed, LineChart, User, BookOpen, HeartPulse } from 'lucide-react';
+import { Home, UtensilsCrossed, LineChart, User, HeartPulse } from 'lucide-react';
 import { Dock, LiquidTabBar } from '../../../../shell/LiquidTabBar';
 
 const tabs = [
@@ -7,11 +7,10 @@ const tabs = [
   { to: '/weight', label: 'Poids', Icon: LineChart },
   { to: '/sante', label: 'Santé', Icon: HeartPulse },
   { to: '/plan', label: 'Plan', Icon: User },
-  { to: '/explications', label: 'Guide', Icon: BookOpen },
 ];
 
 /**
- * Barre d'onglets : la capsule flottante en Liquid Glass commune aux trois
+ * Barre d'onglets : la capsule flottante en Liquid Glass commune aux deux
  * sections (src/shell/LiquidTabBar.tsx), posée par-dessus le contenu.
  */
 export function BottomTabBar() {

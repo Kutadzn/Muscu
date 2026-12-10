@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'motion/react';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { LoggingPage } from './features/nutrition/LoggingPage';
 import { ExplanationsPage } from './features/explanations/ExplanationsPage';
@@ -9,7 +9,7 @@ import { PlanPage } from './features/plan/PlanPage';
 import { HealthPage } from './features/health/HealthPage';
 
 /** Ordre des onglets, identique à la barre du bas. */
-const TAB_ORDER = ['/', '/log', '/weight', '/sante', '/plan', '/explications'] as const;
+const TAB_ORDER = ['/', '/log', '/weight', '/sante', '/plan'] as const;
 
 /** Index d'un chemin dans l'ordre des onglets (−1 si hors onglets). */
 const tabIndex = (path: string) => (TAB_ORDER as readonly string[]).indexOf(path);

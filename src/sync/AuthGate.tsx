@@ -151,7 +151,6 @@ function LoginScreen() {
     <div className="flex h-[var(--vh)] justify-center overflow-y-auto bg-white px-6">
       <form onSubmit={(e) => void submit(e)} className="flex w-full max-w-sm flex-col justify-center py-10">
         <h1 className="font-display text-[34px] font-black tracking-[-0.04em]">Muscu</h1>
-        <p className="mt-1 text-[15px] text-ink-2">Connecte-toi pour retrouver tes séances, tes repas et tes étirements.</p>
 
         <label className="mt-8 block">
           <span className="mb-1.5 block text-[13px] font-semibold text-ink-2">E-mail</span>
@@ -229,8 +228,7 @@ function ConflictScreen({ sections, reloadAfter }: { sections: SectionId[]; relo
       <div className="w-full max-w-sm py-10">
         <h1 className="font-display text-[26px] font-extrabold tracking-[-0.03em]">Deux versions différentes</h1>
         <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
-          Cet appareil et ton compte ont chacun été modifiés. Choisis la version à garder : l’autre
-          reste récupérable sur le serveur.
+          Choisis la version à garder. L’autre reste récupérable sur le serveur.
         </p>
 
         {error && (

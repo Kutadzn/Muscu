@@ -99,12 +99,6 @@ export function DietProfilePanel() {
             );
           })}
         </div>
-        {!preset && excluded.length > 0 && (
-          <p className="text-[11px] text-text-muted mt-2">
-            Tes exclusions ne correspondent à aucun profil type. C'est ta liste ci-dessous
-            qui fait foi.
-          </p>
-        )}
       </div>
 
       <div>

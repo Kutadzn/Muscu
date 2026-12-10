@@ -105,10 +105,10 @@ export function TrendChart({
             height={24}
             // La première date s'aligne à gauche, la dernière à droite : centrées, elles
             // débordaient du graphique et étaient coupées.
-            tick={({ x, y: ty, payload }: { x: number; y: number; payload: { value: string } }) => (
+            tick={({ x, y: ty, payload }: { x: number | string; y: number | string; payload: { value: string } }) => (
               <text
                 x={x}
-                y={ty + 12}
+                y={Number(ty) + 12}
                 fill={MUTED}
                 fontSize={11}
                 textAnchor={payload.value === first ? 'start' : payload.value === last ? 'end' : 'middle'}
@@ -129,7 +129,7 @@ export function TrendChart({
           <Tooltip
             contentStyle={{ background: surface, border: `1px solid ${border}`, borderRadius: 12, fontSize: 12, boxShadow: '0 4px 16px -4px rgba(21,25,44,0.10)' }}
             labelStyle={{ color: MUTED }}
-            labelFormatter={(d: string) => formatShortDate(d)}
+            labelFormatter={(d) => formatShortDate(String(d))}
             formatter={((v: unknown, name: unknown) => {
               if (v == null) return '–';
               const num = typeof v === 'number' ? v : Number(v);

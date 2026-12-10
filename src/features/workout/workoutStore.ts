@@ -95,6 +95,9 @@ interface WorkoutState {
   /** Pose l'exercice de rang `from` au rang `to` (mode « Déplacer »). */
   moveEntry: (from: number, to: number) => Promise<void>;
   setEntryNotes: (entryId: string, notes: string) => Promise<void>;
+  /** Marque l'exercice termine (et le replie) ou le rouvre. */
+  toggleEntryDone: (entryId: string) => Promise<void>;
+  toggleEntryCollapsed: (entryId: string) => Promise<void>;
   setEntryRest: (entryId: string, restSec: number) => Promise<void>;
   toggleSuperset: (entryId: string) => Promise<void>;
 
@@ -546,6 +549,24 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => {
       });
     },
 
+    async toggleEntryDone(entryId) {
+      await mutateWorkout((draft) => {
+        const entry = findEntry(draft, entryId);
+        if (!entry) return;
+        entry.done = !entry.done;
+        // Termine : on le range, la place revient aux exercices suivants.
+        // Rouvert : on le deplie, c'est qu'on veut y retoucher.
+        entry.collapsed = entry.done;
+      });
+    },
+
+    async toggleEntryCollapsed(entryId) {
+      await mutateWorkout((draft) => {
+        const entry = findEntry(draft, entryId);
+        if (entry) entry.collapsed = !entry.collapsed;
+      });
+    },
+
     async setEntryRest(entryId, restSec) {
       await mutateWorkout((draft) => {
         const entry = findEntry(draft, entryId);
@@ -727,8 +748,16 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => {
         await get().startRest(entryId, entry.restSec, setId);
       }
 
-      if (kinds.length > 0) return { entryId, setId, kinds, month: false };
-      if (monthKinds.length > 0) return { entryId, setId, kinds: monthKinds, month: true };
+      // Rien a annoncer sur un exercice jamais fait (ou pas encore ce mois-ci) :
+      // la premiere serie serait forcement un « record ». Le badge PR de la
+      // ligne reste pose, seule l'annonce se tait.
+      const { baseRecords, baseMonthRecords } = get();
+      if (kinds.length > 0 && baseRecords.has(entry.exerciseId)) {
+        return { entryId, setId, kinds, month: false };
+      }
+      if (monthKinds.length > 0 && baseMonthRecords.has(entry.exerciseId)) {
+        return { entryId, setId, kinds: monthKinds, month: true };
+      }
       return null;
     },
 

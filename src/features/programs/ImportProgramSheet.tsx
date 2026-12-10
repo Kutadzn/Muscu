@@ -128,10 +128,6 @@ export default function ImportProgramSheet({
       <div className="space-y-4 pb-2">
         {!program && !error && (
           <>
-            <p className="text-[15px] leading-relaxed text-ink-2">
-              On t’a envoyé un fichier de séances Muscu. Sélectionne-le ici, tu verras ce
-              qu’il contient avant de valider.
-            </p>
             <Button full variant="tinted" onClick={() => inputRef.current?.click()}>
               <Upload size={17} strokeWidth={2.2} />
               Choisir le fichier
@@ -198,9 +194,6 @@ export default function ImportProgramSheet({
               </p>
             )}
 
-            <p className="text-[13px] leading-relaxed text-ink-3">
-              Rien n’est remplacé : tes séances et ton historique actuels ne bougent pas.
-            </p>
 
             <Button full disabled={busy} aria-busy={busy} onClick={() => void confirm()}>
               {busy ? 'Ajout en cours…' : 'Ajouter à mes séances'}

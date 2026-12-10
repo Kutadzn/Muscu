@@ -106,8 +106,7 @@ export default function IOSInstallPrompt() {
     <Sheet open={open} onClose={dismiss} title="Installer l’app">
       <div className="space-y-4 pb-2">
         <p className="text-[14px] leading-relaxed text-ink-2">
-          Pour une expérience optimale, ajoute Muscu à ton écran d’accueil. Elle s’ouvrira en
-          plein écran, comme une app native.
+          Ajoute Muscu à ton écran d’accueil.
         </p>
         <ol className="space-y-3">
           <li className="flex items-start gap-3">

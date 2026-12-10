@@ -182,10 +182,6 @@ export function SwapSheet({ open, onClose, target, dateKey }: Props) {
             <Button block variant="secondary" onClick={applyAlways} disabled={busy}>
               Toujours, dans toute ma rotation
             </Button>
-            <p className="text-[11px] text-text-muted">
-              « Toujours » remplace cet aliment partout dans ta semaine et survit aux
-              recalculs du coach. Tu pourras revenir en arrière depuis ce même écran.
-            </p>
           </div>
         )}
       </div>

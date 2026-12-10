@@ -116,11 +116,6 @@ export default function ExerciseMenu({
           />
         </div>
 
-        <p className="text-[13px] leading-relaxed text-ink-3">
-          L’échauffement se calcule à partir de ta première série effective : 50 % puis 80 %,
-          arrondis à une charge réellement chargeable sur ta barre. Deux séries au maximum, pour
-          ne pas y passer la séance.
-        </p>
       </div>
     </Sheet>
   );

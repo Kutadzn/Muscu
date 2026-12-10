@@ -96,12 +96,6 @@ export default function RestPicker({
           Aucun
         </button>
       </div>
-
-      {clamped === 0 && (
-        <p className="text-[13px] leading-snug text-ink-3">
-          Aucun chronomètre ne se lancera après tes séries sur cet exercice.
-        </p>
-      )}
     </div>
   );
 }

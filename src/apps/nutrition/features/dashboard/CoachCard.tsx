@@ -234,7 +234,7 @@ export function CoachCard() {
       {/* Pied : seulement quand le mode adaptatif est coupé (comment le réactiver). */}
       {!autoOn && (
         <p className="text-[11px] text-text-muted pt-0.5">
-          ⓘ Mode adaptatif désactivé : active-le dans Plan pour appliquer cette cible automatiquement.
+          ⓘ Mode adaptatif désactivé.
         </p>
       )}
     </Card>

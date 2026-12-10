@@ -87,15 +87,10 @@ export default function PlanSheet({
     >
       {groups.length === 0 ? (
         <p className="pb-4 text-[14px] leading-relaxed text-ink-2">
-          Aucune séance enregistrée. Crée d’abord les séances de ton programme dans l’onglet
-          Séances, puis reviens les analyser ici.
+          Aucune séance enregistrée.
         </p>
       ) : (
         <div className="space-y-5 pb-2">
-          <p className="text-[13px] leading-relaxed text-ink-2">
-            Coche les séances que tu fais dans une semaine. Une séance faite deux fois se compte
-            deux fois.
-          </p>
 
           {groups.map((group) => (
             <section key={group.key}>

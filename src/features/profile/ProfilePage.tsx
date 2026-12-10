@@ -190,7 +190,7 @@ export default function ProfilePage() {
         <SectionLabel>Records</SectionLabel>
         {topRecords.length === 0 ? (
           <p className="mt-2 rounded-card border border-line px-4 py-5 text-center text-[15px] text-ink-2">
-            Tes records apparaîtront après ta première série.
+            Aucun record pour l’instant.
           </p>
         ) : (
           <ul className="mt-2 divide-y divide-line rounded-xl border border-line">

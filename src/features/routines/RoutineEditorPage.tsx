@@ -362,7 +362,7 @@ export default function RoutineEditorPage() {
           /* PAS de `divide-y` : sa classe de couleur ecraserait le filet des
              supersets sur tous les elements sauf le premier. Chaque groupe
              trace sa propre separation, cf. ui/SupersetGroup. */
-          <div className="mt-5">
+          <div className="mt-5 space-y-3 px-4">
             {(() => {
               const runs = supersetRuns(routine.items);
               const letters = supersetLetters(runs);
@@ -603,7 +603,7 @@ export default function RoutineEditorPage() {
                     })()}
                   </div>
 
-                  <div className="px-3 pb-2 pt-2">
+                  <div className="px-3 pb-3 pt-2">
                     <button
                       type="button"
                       onClick={() => addSet(item.id)}
@@ -646,9 +646,6 @@ export default function RoutineEditorPage() {
                     .then(() => navigate('/seance', { replace: true }));
                 }}
               />
-              <p className="px-1 text-[13px] leading-relaxed text-ink-3">
-                Les séances déjà réalisées avec elle restent dans ton historique.
-              </p>
             </>
           )}
         </div>

@@ -62,9 +62,7 @@ export default function WorkoutDetailPage() {
     return (
       <div>
         <BackBar />
-        <EmptyState title="Séance introuvable">
-          Elle a peut-être été supprimée depuis cet appareil.
-        </EmptyState>
+        <EmptyState title="Séance introuvable" />
       </div>
     );
   }
@@ -99,7 +97,7 @@ export default function WorkoutDetailPage() {
         </p>
       )}
 
-      <div className="mt-6 px-4">
+      <div className="mt-6 space-y-3 px-4">
         {(() => {
           const runs = supersetRuns(workout.entries);
           const letters = supersetLetters(runs);
@@ -108,7 +106,7 @@ export default function WorkoutDetailPage() {
             return (
               <SupersetGroup key={run[0]?.id ?? runIndex} letter={letter} count={run.length}>
                 {run.map((entry, positionInRun) => (
-          <section key={entry.id} className="px-1 py-3">
+          <section key={entry.id} className="px-4 py-3">
             <div className="mb-1.5 flex items-center gap-2">
               <SupersetTag tag={letter ? `${letter}${positionInRun + 1}` : null} />
               <Link
@@ -246,9 +244,7 @@ export default function WorkoutDetailPage() {
 
       <Sheet open={confirmDelete} onClose={() => setConfirmDelete(false)} title="Supprimer la séance">
         <p className="pb-4 text-[15px] leading-relaxed text-ink-2">
-          Cette séance sera retirée de ton historique et de tes statistiques. Tes records sont
-          recalculés sur ce qu’il reste : ceux qui venaient de cette séance redescendent à ta
-          meilleure performance conservée.
+          Cette séance sera retirée de ton historique et de tes statistiques.
         </p>
         <div className="space-y-2 pb-2">
           <Button

@@ -196,12 +196,7 @@ export function CoveragePanel() {
                         </button>
                       ))}
                     </div>
-                  ) : (
-                    <div className="text-[11px] text-text-muted">
-                      Les sources sont bien dans ta diète, mais en trop petite quantité ou
-                      sur trop peu de jours.
-                    </div>
-                  )}
+                  ) : null}
                 </div>
               )}
             </div>

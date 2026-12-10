@@ -19,7 +19,6 @@ import {
   SECTION_IDS,
   payloadHasData,
   readSection,
-  sectionOfKey,
   sectionOfStore,
   writeSection,
   type SectionId,
@@ -66,12 +65,7 @@ function getMeta(id: SectionId): Meta {
 
 function setMeta(id: SectionId, patch: Partial<Meta>): void {
   const next = { ...getMeta(id), ...patch };
-  writingMeta = true;
-  try {
-    localStorage.setItem(metaKey(id), JSON.stringify(next));
-  } finally {
-    writingMeta = false;
-  }
+  localStorage.setItem(metaKey(id), JSON.stringify(next));
 }
 
 export function deviceId(): string {
@@ -105,7 +99,6 @@ export const useSync = create<SyncStore>(() => ({
 
 /** Vrai pendant qu'on ecrit une version venue du compte : ce n'est pas une modification locale. */
 let restoring = false;
-let writingMeta = false;
 const timers = new Map<SectionId, ReturnType<typeof setTimeout>>();
 const PUSH_DELAY_MS = 2500;
 
@@ -278,21 +271,6 @@ export function installWriteHooks(): void {
       return original.apply(this, args);
     };
   }
-
-  if (typeof Storage === 'undefined') return;
-  const storage = Storage.prototype;
-  const setItem = storage.setItem;
-  const removeItem = storage.removeItem;
-  storage.setItem = function (this: Storage, key: string, value: string) {
-    setItem.call(this, key, value);
-    const id = !writingMeta && sectionOfKey(key);
-    if (id) markDirty(id);
-  };
-  storage.removeItem = function (this: Storage, key: string) {
-    removeItem.call(this, key);
-    const id = !writingMeta && sectionOfKey(key);
-    if (id) markDirty(id);
-  };
 }
 
 /** Branche le moteur sur un compte connecte. `null` le debranche (deconnexion). */

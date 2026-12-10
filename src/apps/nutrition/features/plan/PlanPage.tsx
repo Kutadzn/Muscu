@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { BookOpen } from 'lucide-react';
 import { PageHeader } from '@nutrition/components/layout/PageHeader';
 import { SegmentedControl } from '@nutrition/components/ui';
 import { ProfileForm } from './ProfileForm';
@@ -47,7 +49,21 @@ export function PlanPage() {
 
   return (
     <div className="space-y-4 px-4 pb-6">
-      <PageHeader title="Plan" hideTitle />
+      <PageHeader
+        title="Plan"
+        hideTitle
+        right={
+          // Le guide a quitte la barre d'onglets (cinq onglets, comme Muscu) :
+          // il reste a un toucher depuis le Plan, la ou se posent les questions.
+          <Link
+            to="/explications"
+            className="tap inline-flex h-9 items-center gap-1.5 rounded-full bg-surface-hi px-3.5 text-[14px] font-semibold text-text"
+          >
+            <BookOpen size={16} aria-hidden />
+            Guide
+          </Link>
+        }
+      />
 
       <div className="space-y-2">
         <SegmentedControl options={SECTIONS} value={section} onChange={choose} />

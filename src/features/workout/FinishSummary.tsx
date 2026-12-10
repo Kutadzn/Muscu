@@ -1,7 +1,7 @@
 /** Recapitulatif de fin de seance. */
 
 import { useEffect, useState } from 'react';
-import { Play, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { Play, Plus, RefreshCw, Share, Trash2 } from 'lucide-react';
 import type { Exercise, Workout } from '@/types/domain';
 import { exerciseRepo, newId, routineRepo, workoutRepo } from '@/services/repositories';
 import { summarizeWorkout } from '@/lib/exports';
@@ -16,6 +16,10 @@ import { Banner, Button, PrBadge, Sheet, Stat } from '@/ui/primitives';
 import { EFFORT_LABEL, formatEffortValue } from '@/lib/effort';
 import { useEffortScale } from '@/services/useEffortScale';
 import { useWorkoutStore } from './workoutStore';
+import { renderShareCard, shareCard } from '@/lib/shareImage';
+import { toast } from '@/ui/Toast';
+
+const SHARE_DATE = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
 export default function FinishSummary({
   workout,
@@ -92,6 +96,34 @@ export default function FinishSummary({
 
   const lines = summarizeWorkout(workout, exercises);
   const rpe = workoutAverageRpe(workout);
+  const [sharing, setSharing] = useState(false);
+
+  const share = async (): Promise<void> => {
+    setSharing(true);
+    try {
+      const blob = await renderShareCard({
+        title: workout.name,
+        date: SHARE_DATE.format(workout.startedAt),
+        stats: [
+          { label: 'Durée', value: formatDuration(workout.durationSec ?? 0) },
+          { label: 'Volume', value: formatVolume(workoutVolume(workout)) },
+          { label: 'Séries', value: String(lines.reduce((n, l) => n + l.sets, 0)) },
+        ],
+        lines: lines.map((l) => ({
+          name: l.exerciseName,
+          detail: `${l.sets} série${l.sets > 1 ? 's' : ''} · top ${l.topSet}`,
+          pr: l.hasPr,
+        })),
+      });
+      const day = new Date(workout.startedAt).toISOString().slice(0, 10);
+      const result = await shareCard(blob, `muscu-${day}.png`);
+      if (result === 'downloaded') toast('Image enregistrée');
+    } catch {
+      toast('Impossible de créer l’image');
+    } finally {
+      setSharing(false);
+    }
+  };
 
   return (
     <Sheet open onClose={onClose} title="Séance terminée">
@@ -104,6 +136,11 @@ export default function FinishSummary({
             label={`${EFFORT_LABEL[effortScale]} moyen`}
           />
         </div>
+
+        <Button full variant="tinted" disabled={sharing} aria-busy={sharing} onClick={() => void share()}>
+          <Share size={17} strokeWidth={2.4} aria-hidden />
+          {sharing ? 'Création de l’image…' : 'Partager le résumé'}
+        </Button>
 
         <div>
           <p className="section-label mb-2">Le détail</p>
@@ -145,10 +182,6 @@ export default function FinishSummary({
               </Banner>
             ) : (
               <>
-                <p className="mb-2 text-[14px] leading-relaxed text-ink-2">
-                  Tu l’as construite en direct. Enregistre-la pour la retrouver dans « Mes
-                  séances » et la relancer sans avoir à rechercher tes exercices.
-                </p>
                 <input
                   type="text"
                   value={routineName}
@@ -182,8 +215,7 @@ export default function FinishSummary({
             ) : (
               <>
                 <p className="mb-2 text-[14px] leading-relaxed text-ink-2">
-                  Tu n’as pas fait exactement ce qui était prévu. Tu peux reporter ces changements
-                  dans « {workout.name} », ou la laisser telle quelle.
+                  Changements par rapport à « {workout.name} » :
                 </p>
                 <ul className="mb-3 space-y-1">
                   {diff.changes.map((change) => (
@@ -228,8 +260,7 @@ export default function FinishSummary({
             <div className="space-y-2">
               <p className="text-[14px] leading-relaxed text-ink-2">
                 Les {lines.length} exercice{lines.length > 1 ? 's' : ''} de cette séance et les{' '}
-                records qu’elle vient d’établir seront effacés. Tes séances précédentes ne bougent
-                pas.
+                records qu’elle vient d’établir seront effacés.
               </p>
               <Button full variant="danger" onClick={() => void discard()}>
                 Oui, annuler la séance

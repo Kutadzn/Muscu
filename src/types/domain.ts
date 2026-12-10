@@ -117,6 +117,14 @@ export interface WorkoutEntry {
    */
   supersetGroup: string | null;
   order: number;
+  /**
+   * Exercice declare termine par l'utilisateur (bouton « Terminé » sous les
+   * series). Independant de la validation des series : on peut clore un
+   * exercice en sautant une serie prevue. Absent sur les anciennes seances.
+   */
+  done?: boolean;
+  /** Bloc replie en seance : seul le nom et l'etat restent visibles. */
+  collapsed?: boolean;
 }
 
 export interface Workout {

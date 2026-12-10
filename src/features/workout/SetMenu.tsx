@@ -202,9 +202,6 @@ export default function SetMenu({
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] font-semibold">À l’échec</span>
-            <span className="block text-[12px] leading-snug text-ink-2">
-              Menée jusqu’à ne plus pouvoir conclure une répétition. Se cumule avec le type.
-            </span>
           </span>
           {toFailure && <Check size={18} strokeWidth={2.6} className="shrink-0 text-accent" />}
         </button>

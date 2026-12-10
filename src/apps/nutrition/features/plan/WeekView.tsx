@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { Sheet, SegmentedControl, Card, EmptyState, NumberInput, Button, ProgressBar } from '@nutrition/components/ui';
 import { ChevronDown, CalendarRange, Check, Package, Minus, Plus, Dumbbell, Pencil, Trash2 } from 'lucide-react';
 import { haptic } from '@nutrition/lib/haptic';

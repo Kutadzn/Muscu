@@ -12,6 +12,8 @@ import { Suspense, lazy, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Dock, LiquidTabBar } from './shell/LiquidTabBar';
 import { useScrollRestoration } from './ui/useScrollRestoration';
+import { useWakeLock } from './lib/wakeLock';
+import { useSessionScreen } from './shell/sessionScreen';
 import { BarChart3, Dumbbell, History, Play, User } from 'lucide-react';
 import { exerciseRepo, recordRepo } from './services/repositories';
 import { useWorkoutStore } from './features/workout/workoutStore';
@@ -61,9 +63,18 @@ const TABS = [
 export default function App() {
   const hydrate = useWorkoutStore((s) => s.hydrate);
   const hasActiveWorkout = useWorkoutStore((s) => s.workout !== null);
+  useWakeLock(hasActiveWorkout);
+  const minimized = useWorkoutStore((s) => s.minimized);
   const [ready, setReady] = useState(false);
 
   const location = useLocation();
+
+  // La coque retire son selecteur de section quand la seance occupe l'ecran.
+  const sessionOnScreen = hasActiveWorkout && !minimized && location.pathname.startsWith('/seance');
+  useEffect(() => {
+    useSessionScreen.setState({ visible: sessionOnScreen });
+  }, [sessionOnScreen]);
+  useEffect(() => () => useSessionScreen.setState({ visible: false }), []);
 
   // C'est le <main> qui defile, pas la fenetre : la restauration de position
   // doit donc s'appliquer a lui explicitement. On passe par un etat plutot que

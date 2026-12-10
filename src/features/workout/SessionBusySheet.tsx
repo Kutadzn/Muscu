@@ -31,16 +31,11 @@ export default function SessionBusySheet({
         <p className="text-[15px] leading-relaxed text-ink-2">
           {workout ? (
             <>
-              <strong className="font-semibold text-ink">{workout.name}</strong> n’est pas
-              terminée. Reprends-la pour la finir ou l’annuler : tu pourras lancer celle-ci
-              juste après.
+              <strong className="font-semibold text-ink">{workout.name}</strong> n’est pas terminée.
             </>
           ) : (
             'Reprends la séance en cours pour la finir ou l’annuler.'
           )}
-        </p>
-        <p className="text-[14px] leading-relaxed text-ink-2">
-          Rien n’est perdu en attendant : ce que tu as déjà validé reste enregistré.
         </p>
         <Button
           full

@@ -26,9 +26,6 @@
     "paths": {
       "@/*": [
         "./src/*"
-      ],
-      "@etirements/*": [
-        "./src/apps/etirements/*"
       ]
     },
     "types": [

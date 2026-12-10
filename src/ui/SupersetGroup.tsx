@@ -26,19 +26,17 @@ export function SupersetGroup({
   count: number;
   children: ReactNode;
 }) {
-  // Exercice seul : rien a entourer, il se separe simplement du suivant.
-  if (letter === null) {
-    return <div className="border-b border-line">{children}</div>;
-  }
+  // Chaque unite (exercice seul ou superset entier) a sa propre carte
+  // arrondie, comme les groupes de la liste des exercices. Le parent espace
+  // les cartes (`space-y-3`) et porte la marge laterale (`px-4`).
+  if (letter === null) return <div className="card overflow-hidden">{children}</div>;
 
   return (
-    <div className="border-b border-line pt-3">
-      <div className="overflow-hidden rounded-r-xl border-l-[3px] border-accent bg-accent-soft/40">
-        <p className="px-3 pt-2.5 text-[11px] font-bold uppercase tracking-[1.5px] text-accent">
-          Superset {letter} · {count} exercices
-        </p>
-        {children}
-      </div>
+    <div className="card overflow-hidden border-l-[3px] border-l-accent">
+      <p className="px-3 pt-3 text-[11px] font-bold uppercase tracking-[1.5px] text-accent">
+        Superset {letter} · {count} exercices
+      </p>
+      {children}
     </div>
   );
 }

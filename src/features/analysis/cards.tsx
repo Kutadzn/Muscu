@@ -47,7 +47,6 @@ import {
 } from '@/lib/norms';
 import type { PickedRoutine, PlannedReps } from '@/lib/plannedWeek';
 import {
-  DURATION_ASSUMPTIONS,
   REST_NORMS,
   exercisesByMuscle,
   muscleBalances,
@@ -563,16 +562,10 @@ function MuscleSetsCard({ context }: { context: AnalysisContext }) {
           formatValue={(value) => `${value.toFixed(1).replace('.', ',')} /sem`}
         />
       </Card>
-      <p className="mt-2 text-[13px] leading-relaxed text-ink-3">
-        La zone verte va de {SETS_ZONE.from} à {SETS_ZONE.to} séries hebdomadaires, l’ordre de
-        grandeur le plus souvent cité pour l’hypertrophie. C’est un repère, pas une règle : un
-        groupe sous la zone n’est un problème que s’il fait partie de tes priorités.
-      </p>
       {single.length > 0 && (
         <p className="mt-1 text-[13px] leading-relaxed text-ink-3">
           Un seul exercice pour :{' '}
-          {list(single.map((row) => lower(MUSCLE_GROUP_LABELS[row.group])))}. Varier l’angle ou
-          l’outil répartit mieux le travail sur tout le muscle.
+          {list(single.map((row) => lower(MUSCLE_GROUP_LABELS[row.group])))}.
         </p>
       )}
     </>
@@ -662,19 +655,6 @@ function NormsCard({ context }: { context: AnalysisContext }) {
       <Card className="p-4">
         <RepsBar spread={reps} />
       </Card>
-      <p className="mt-2 text-[13px] leading-relaxed text-ink-3">
-        La zone visée va de {NORMS.reps.from} à {NORMS.reps.to} répétitions. Ce n’est pas une
-        faute d’en sortir : les séries plus longues restent utiles là où la charge se prête mal
-        au lourd.
-      </p>
-      {plan && plan.reps.unknown > 0 && (
-        <p className="mt-1 text-[13px] leading-relaxed text-ink-3">
-          {plan.reps.unknown} série{plan.reps.unknown > 1 ? 's' : ''} sans répétitions visées{' '}
-          {plan.reps.unknown > 1 ? 'comptent' : 'compte'} dans les volumes, mais pas dans cette
-          répartition.
-        </p>
-      )}
-
     </>
   );
 }
@@ -956,10 +936,6 @@ function DistributionCard({ context }: { context: AnalysisContext }) {
       <Card className="p-4">
         <BarList items={items} formatValue={formatVolume} />
       </Card>
-      <p className="mt-2 text-[13px] leading-relaxed text-ink-3">
-        Le tonnage d’un exercice est attribué en entier à son groupe principal. Répartir en
-        fractions demanderait des coefficients arbitraires, difficiles à justifier.
-      </p>
     </>
   );
 }
@@ -1096,7 +1072,6 @@ function SessionsCard({ context }: { context: AnalysisContext }) {
   const weekSec = rows.reduce((sum, row) => sum + row.durationSec * row.times, 0);
   const weekSets = rows.reduce((sum, row) => sum + row.sets * row.times, 0);
   const week = formatApproxDuration(weekSec);
-  const a = DURATION_ASSUMPTIONS;
 
   return (
     <>
@@ -1140,11 +1115,6 @@ function SessionsCard({ context }: { context: AnalysisContext }) {
         })}
       </Card>
 
-      <p className="mt-2 text-[13px] leading-relaxed text-ink-3">
-        Durées estimées si tu respectes les repos prévus, à raison d’environ {a.secPerRep} s par
-        répétition et {a.setupSec} s d’installation par série. Le nombre de séries est jugé face à
-        la zone de {NORMS.setsPerSession.from} à {NORMS.setsPerSession.to} par séance.
-      </p>
     </>
   );
 }
@@ -1173,11 +1143,6 @@ function BalanceCard({ context }: { context: AnalysisContext }) {
           <BalanceLine key={row.def.id} row={row} />
         ))}
       </Card>
-      <p className="mt-2 text-[13px] leading-relaxed text-ink-3">
-        Rapports calculés en séries par semaine, chaque exercice comptant pour son groupe
-        principal. Les épaules sont rangées côté poussée : un oiseau ou un face pull, qui tirent,
-        y sont donc comptés à tort.
-      </p>
     </>
   );
 }
@@ -1287,14 +1252,6 @@ function RestCard({ context }: { context: AnalysisContext }) {
           </div>
         ))}
       </Card>
-      <p className="mt-2 text-[13px] leading-relaxed text-ink-3">
-        Une série est lourde à {REST_NORMS.heavyMaxReps} répétitions visées ou moins : la suivante
-        garde sa qualité si l’on récupère davantage. Les exercices à une seule série ne sont pas
-        jugés
-        {review.inSuperset > 0 &&
-          `, ni les ${review.inSuperset} exercice${review.inSuperset > 1 ? 's' : ''} en superset, où l’on enchaîne volontairement`}
-        .
-      </p>
     </>
   );
 }

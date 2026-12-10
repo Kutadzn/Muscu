@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2, Info, XCircle, Undo2 } from 'lucide-react';
 import { useUIStore } from '@nutrition/store/uiStore';
 import { haptic } from '@nutrition/lib/haptic';

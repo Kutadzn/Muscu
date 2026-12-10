@@ -64,9 +64,6 @@ export function TrainingProgramPanel() {
             );
           })}
         </div>
-        <p className="text-[13px] text-text-muted leading-snug">
-          Posées d'office chaque semaine. Un empêchement : déplace ou retire la séance dans Repas.
-        </p>
       </div>
     </CollapsibleCard>
   );

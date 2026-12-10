@@ -48,10 +48,6 @@ export function RecoveryCard() {
               Reprendre ma sèche douce ({fmtPct(resumeRate)} %/sem)
             </Button>
           </div>
-          <p className="text-[11px] mt-2 text-text-muted">
-            Reprise au rythme le plus prudent pour ton %MG. Tu pourras l'ajuster dans
-            Plan → Objectif → Mon objectif. Le plancher de préservation musculaire reste actif.
-          </p>
         </div>
       </div>
     </Card>

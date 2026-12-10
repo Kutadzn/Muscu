@@ -72,9 +72,7 @@ export default function ExercisesPage() {
       </div>
 
       {grouped.length === 0 ? (
-        <EmptyState title="Aucun exercice trouvé">
-          Tu peux créer le mouvement manquant avec le bouton en haut à droite.
-        </EmptyState>
+        <EmptyState title="Aucun exercice trouvé" />
       ) : (
         /* Une carte par groupe musculaire, comme l'ancien Muscu : tuile de
            couleur, nom du groupe et nombre de mouvements en tete. */

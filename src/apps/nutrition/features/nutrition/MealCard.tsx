@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { SwipeAction, Button, NumberInput, IconButton } from '@nutrition/components/ui';
 import { CheckCircle2, CircleDot, Circle, PlusCircle, Check, Pencil, Sunrise, Sun, Moon, Cookie, UtensilsCrossed, Trash2, Repeat } from 'lucide-react';
 import { useFoodsStore } from '@nutrition/store/foodsStore';

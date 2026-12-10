@@ -145,11 +145,7 @@ export default function HistoryPage() {
       )}
 
       {filtered.length === 0 ? (
-        <EmptyState title={query ? 'Aucun résultat' : 'Pas encore de séance'}>
-          {query
-            ? 'Essaie un autre nom d’exercice ou de séance.'
-            : 'Tes séances terminées apparaîtront ici, avec le détail de chaque série.'}
-        </EmptyState>
+        <EmptyState title={query ? 'Aucun résultat' : 'Pas encore de séance'} />
       ) : (
         <ul className="stagger mt-3 space-y-2 px-4">
           {filtered.map((workout) => {
@@ -263,13 +259,10 @@ export default function HistoryPage() {
         <div className="pb-2">
           <p className="text-[15px] leading-relaxed text-ink-2">
             {selected.length} séance{selected.length > 1 ? 's' : ''} et{' '}
-            {selected.length > 1 ? 'leurs séries seront retirées' : 'ses séries seront retirées'} de
-            ton historique et de tes statistiques. Tes records sont recalculés sur ce qu’il reste :
-            ceux qui venaient de {selected.length > 1 ? 'ces séances' : 'cette séance'} redescendent
-            à ta meilleure performance conservée.
+            {selected.length > 1 ? 'leurs séries seront retirées' : 'ses séries seront retirées'} de ton historique et de tes statistiques.
           </p>
           <p className="mt-3 text-[14px] leading-relaxed text-ink-3">
-            C’est définitif. Tu peux exporter la sélection avant, si tu veux en garder une trace.
+            C’est définitif.
           </p>
 
           <div className="mt-5 space-y-2">

@@ -91,7 +91,6 @@ export default function ShareProgramSheet({
       <div className="space-y-4 pb-2">
         <p className="text-[15px] leading-relaxed text-ink-2">
           {routines.length} séance{routines.length > 1 ? 's' : ''} dans un fichier à envoyer.
-          La personne l’ouvre avec « Importer un programme reçu », dans son onglet Séance.
         </p>
 
         <div>
@@ -112,10 +111,6 @@ export default function ShareProgramSheet({
           />
         </div>
 
-        <p className="text-[13px] leading-relaxed text-ink-3">
-          Le fichier contient tes séances et leurs exercices, rien de ton historique. Les
-          exercices qui manquent chez la personne seront créés à l’import.
-        </p>
 
         {shared ? (
           <Button full variant="success" onClick={onClose}>

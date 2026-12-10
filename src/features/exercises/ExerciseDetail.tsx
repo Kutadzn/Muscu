@@ -293,8 +293,7 @@ export default function ExerciseDetail({
         <div className="mt-8">
           <Card className="p-4">
             <p className="text-[15px] leading-relaxed text-ink-2">
-              La fiche d’exécution de ce mouvement n’est pas encore écrite. Tes chiffres, eux, sont
-              enregistrés normalement.
+              Pas encore de fiche pour ce mouvement.
             </p>
           </Card>
         </div>
@@ -322,23 +321,10 @@ export default function ExerciseDetail({
                 bibliothèque et ne sera plus proposé quand tu ajoutes un exercice.
               </p>
 
-              {workouts.length > 0 ? (
+              {workouts.length > 0 && (
                 <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
                   Tes {workouts.length} séance{workouts.length > 1 ? 's' : ''} sur ce mouvement{' '}
-                  {workouts.length > 1 ? 'restent' : 'reste'} dans l’historique, avec les charges
-                  soulevées : rien n’est réécrit. Le mouvement y apparaîtra sous le nom « Exercice
-                  supprimé ».
-                </p>
-              ) : (
-                <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
-                  Tu n’as jamais travaillé ce mouvement : rien d’autre ne bouge.
-                </p>
-              )}
-
-              {!exercise.isCustom && (
-                <p className="mt-3 text-[14px] leading-relaxed text-ink-3">
-                  Il vient du catalogue livré avec l’app. Il ne reviendra pas tout seul aux
-                  prochaines mises à jour.
+                  {workouts.length > 1 ? 'restent' : 'reste'} dans l’historique.
                 </p>
               )}
 

@@ -237,16 +237,9 @@ export default function AnalysisPage() {
             <Button variant="tinted" onClick={() => setPlanning(true)}>
               Choisir mes séances
             </Button>
-          }
-        >
-          Choisis les séances de ton programme, et vois avant même de le suivre si chaque muscle
-          reçoit son volume, sa fréquence et ses répétitions.
-        </EmptyState>
+          } />
       ) : mode === 'historique' && workouts.length === 0 ? (
-        <EmptyState title="Rien à analyser pour l’instant">
-          Enregistre quelques séances, et tu verras apparaître ici tes tendances de volume, de
-          fréquence et de progression, exercice par exercice.
-        </EmptyState>
+        <EmptyState title="Rien à analyser pour l’instant" />
       ) : cards.length === 0 ? (
         <EmptyState
           title="Aucune carte affichée"
@@ -254,10 +247,7 @@ export default function AnalysisPage() {
             <Button variant="tinted" onClick={() => setCustomizing(true)}>
               Choisir ce que j’affiche
             </Button>
-          }
-        >
-          Tu as masqué toutes les analyses. Rappelle celles qui te servent.
-        </EmptyState>
+          } />
       ) : (
         <div className="mt-6 space-y-7 px-4">
           {cards.map((card, index) => (

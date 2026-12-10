@@ -48,7 +48,6 @@ export function TrainingDayCard({ date }: { date: string }) {
   const targets = active ? moveTargets(weekDays, day, today) : [];
   // Semaine pleine : les autres séances de la semaine, passées comprises, à ramener ici.
   const sources = active ? [] : weekDates(day).filter((d) => d !== day && weekDays[d]);
-  const programCount = settings.trainingProgram?.length ?? 0;
   // Meal prep fait ce jour : les boîtes ne bougent jamais (le choix ne se pose pas).
   const prepped = !!settings.prepDays?.[day];
 
@@ -171,7 +170,7 @@ export function TrainingDayCard({ date }: { date: string }) {
       <Sheet open={fullOpen} onClose={() => setFullOpen(false)} title="Semaine complète">
         <section className="space-y-3 pb-2">
           <p className="text-[13px] text-text-muted leading-snug">
-            Tes {programCount} séances sont posées. Ramène ici celle que tu n’as pas faite ou que tu décales :
+            Séance non faite ou décalée :
           </p>
           {prepped && (
             <p className="rounded-xl bg-alt px-3.5 py-3 text-[13px] text-text-muted leading-snug">

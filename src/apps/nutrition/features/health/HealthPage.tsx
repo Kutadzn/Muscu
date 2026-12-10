@@ -9,7 +9,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Activity, Droplets, Flame, HeartPulse, Ruler, Scale, UserRound, type LucideIcon } from 'lucide-react';
+import { Activity, Droplets, Flame, HeartPulse, Ruler, Scale, type LucideIcon } from 'lucide-react';
 import { PageHeader } from '@nutrition/components/layout/PageHeader';
 import { Button, Card, NumberInput, Sheet } from '@nutrition/components/ui';
 import { useProfileStore } from '@nutrition/store/profileStore';
@@ -166,8 +166,7 @@ export function HealthPage() {
             <BmiGauge value={bmiValue} />
             <p className="mt-3 text-[13px] leading-snug text-text-muted">
               Poids de forme pour ta taille : <b className="text-text">{fmt(range.min)} à {fmt(range.max)} kg</b>{' '}
-              (IMC 18,5 à 24,9). L’IMC ne distingue pas le muscle de la graisse : si tu es musclé, il te
-              surestime. Regarde aussi ta masse grasse et ton tour de taille.
+              (IMC 18,5 à 24,9).
             </p>
           </>
         }
@@ -178,8 +177,7 @@ export function HealthPage() {
         <Head Icon={Ruler} color="#AF52DE" title="Tour de taille et répartition" />
         {waist === undefined ? (
           <p className="mt-2 text-[14px] leading-snug text-text-muted">
-            Le tour de taille dit mieux que l’IMC où se loge la graisse, et c’est la graisse du ventre qui
-            pèse sur le cœur. Mesure-le au niveau du nombril, ventre relâché.
+            Pas encore mesuré.
           </p>
         ) : (
           <div className="mt-2 divide-y divide-border">
@@ -209,8 +207,7 @@ export function HealthPage() {
             <p className="mt-1 text-[13px] text-text-muted">Valeur {bf.source}.</p>
             {measuredBf === undefined && navyBf === null && (
               <p className="mt-1 text-[13px] text-text-muted">
-                Pour une estimation plus fiable, ajoute ton tour de taille et ton tour de cou
-                {sex === 'F' ? ' (et de hanches)' : ''}.
+                Ajoute ton tour de taille et de cou{sex === 'F' ? ' (et de hanches)' : ''} pour l’affiner.
               </p>
             )}
             <div className="mt-3 divide-y divide-border">
@@ -261,14 +258,12 @@ export function HealthPage() {
       <Card>
         <Head Icon={Droplets} color="#32ADE6" title="Hydratation" />
         <p className="mt-2 text-[14px] leading-snug">
-          Vise <b>{fmt(water.min)} à {fmt(water.max)} L</b> de boissons les jours d’entraînement (30 à 35 ml par kg,
-          plus environ 0,5 L par heure de sport).
+          Vise <b>{fmt(water.min)} à {fmt(water.max)} L</b> de boissons les jours d’entraînement.
         </p>
       </Card>
 
       <p className="px-1 text-[12px] leading-snug text-text-faint">
-        Ces indicateurs sont des repères de population (OMS, ACE, US Navy, Tanaka), pas un diagnostic. Pour une
-        question de santé, parle-en à un médecin.
+        Repères indicatifs, pas un diagnostic médical.
       </p>
 
       <MeasurementsSheet open={editing} onClose={() => setEditing(false)} sex={sex} initial={{ waist, hips, neck }} />
@@ -476,9 +471,6 @@ function MeasurementsSheet({
         <Button block onClick={save} disabled={typeof waist !== 'number' && typeof hips !== 'number' && typeof neck !== 'number'}>
           Enregistrer
         </Button>
-        <p className="flex items-center gap-2 text-[12px] text-text-muted">
-          <UserRound size={14} /> Mesure-toi le matin, toujours au même endroit, mètre souple bien à plat.
-        </p>
       </div>
     </Sheet>
   );
