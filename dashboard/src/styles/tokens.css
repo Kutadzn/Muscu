@@ -99,6 +99,7 @@
       linear-gradient(175deg, var(--sky-2) 0%, var(--sky-3) 55%, var(--sky-4) 100%);
   }
   .garden-layer {
+    display: block;
     position: absolute;
     inset: 0;
     width: 100%;
