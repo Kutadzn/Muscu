@@ -242,7 +242,7 @@ export default function ProgrammesPage() {
       )}
 
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[300px_minmax(0,1fr)]">
-        <div className="grid grid-cols-2 items-start gap-6 xl:sticky xl:top-5 xl:flex xl:flex-col xl:max-h-[calc(100vh-40px)] xl:overflow-y-auto">
+        <div className="grid grid-cols-2 items-start gap-6 xl:sticky xl:top-5 xl:flex xl:flex-col xl:max-h-[calc(100vh-40px)] xl:overflow-y-auto xl:overflow-x-hidden">
           <section className="glass p-5" aria-label="Séances">
             {folderGroups(sorted, folders).map((g) => (
               <div key={g.id ?? 'racine'} className="mb-4 last:mb-0">
