@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, Check, Copy, FolderPlus, GripVertical, History, Link2, LoaderCircle, Pencil, Plus, RotateCcw, Save, Trash2, Unlink2, X } from 'lucide-react';
 import { supersetLetters, supersetRuns } from '@/lib/superset';
+import { MUSCLE_COLORS } from '@/ui/muscle';
 import { useEffect, useMemo, useState } from 'react';
 import { MUSCLE_GROUP_LABELS, MUSCLE_GROUP_ORDER } from '@/data/seedExercises';
 import type { Exercise, Routine, RoutineFolder, RoutineItem, RoutineSet, SetType } from '@/types/domain';
@@ -845,6 +846,7 @@ function folderGroups(rs: Routine[], folders: RoutineFolder[]) {
 function groupExercises(exercises: Exercise[]): SelectGroup[] {
   return MUSCLE_GROUP_ORDER.map((g) => ({
     label: MUSCLE_GROUP_LABELS[g],
+    color: MUSCLE_COLORS[g],
     options: exercises
       .filter((e) => e.muscleGroup === g)
       .sort((a, b) => a.name.localeCompare(b.name, 'fr'))

@@ -1,5 +1,5 @@
 import { Check, ChevronDown, Search } from 'lucide-react';
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { cx } from '~/lib';
 
@@ -9,6 +9,8 @@ export interface SelectOption {
 }
 export interface SelectGroup {
   label?: string;
+  /** Couleur du groupe (hexadecimal) : donne une pastille de filtre coloree. */
+  color?: string;
   options: SelectOption[];
 }
 
@@ -47,6 +49,9 @@ export function Select({
   const list = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  /** Filtre par groupe (pastilles sous la recherche) ; null = tous. */
+  const [cat, setCat] = useState<string | null>(null);
+  const chips = searchable && groups.filter((g) => g.label).length > 1;
   const [active, setActive] = useState(0);
   const [pos, setPos] = useState<{ left: number; width: number; top?: number; bottom?: number; maxH: number } | null>(null);
 
@@ -55,11 +60,12 @@ export function Select({
 
   const shown = useMemo(() => {
     const q = norm(query.trim());
-    if (!q) return groups;
-    return groups
+    const pool = cat ? groups.filter((g) => g.label === cat) : groups;
+    if (!q) return pool;
+    return pool
       .map((g) => ({ ...g, options: g.options.filter((o) => norm(o.label).includes(q)) }))
       .filter((g) => g.options.length > 0);
-  }, [groups, query]);
+  }, [groups, query, cat]);
   const flat = useMemo(() => shown.flatMap((g) => g.options), [shown]);
 
   const place = () => {
@@ -76,6 +82,7 @@ export function Select({
 
   const openMenu = () => {
     setQuery('');
+    setCat(null);
     setActive(Math.max(0, all.findIndex((o) => o.value === value)));
     place();
     setOpen(true);
@@ -116,7 +123,7 @@ export function Select({
     list.current?.querySelector(`[data-index="${active}"]`)?.scrollIntoView({ block: 'nearest' });
   }, [active, open]);
 
-  useEffect(() => setActive(0), [query]);
+  useEffect(() => setActive(0), [query, cat]);
 
   const onKey = (e: KeyboardEvent) => {
     if (!open) {
@@ -202,6 +209,24 @@ export function Select({
                 />
               </label>
             )}
+            {chips && (
+              <div
+                role="toolbar"
+                aria-label="Filtrer par groupe"
+                className="chip-row -mx-1.5 mb-1 flex shrink-0 gap-1.5 overflow-x-auto px-1.5 py-1"
+                onWheel={(e) => {
+                  // La molette fait glisser la rangee de cote.
+                  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft += e.deltaY;
+                }}
+              >
+                <Chip label="Tous" active={cat === null} onClick={() => setCat(null)} />
+                {groups
+                  .filter((g) => g.label)
+                  .map((g) => (
+                    <Chip key={g.label} label={g.label!} color={g.color} active={cat === g.label} onClick={() => setCat(cat === g.label ? null : g.label!)} />
+                  ))}
+              </div>
+            )}
             <div id={`${id}-list`} role="listbox" aria-label={label} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
               {shown.map((g, gi) => (
                 <div key={g.label ?? gi} role="group" aria-label={g.label}>
@@ -242,5 +267,33 @@ export function Select({
           document.body,
         )}
     </div>
+  );
+}
+
+/**
+ * Pastille de filtre : verre et point de couleur au repos, pleine de la couleur
+ * du groupe quand elle est choisie (texte blanc, jamais du texte colore sur verre).
+ */
+function Chip({ label, color, active, onClick }: { label: string; color?: string; active: boolean; onClick: () => void }) {
+  const c = color ?? 'rgb(var(--muscu))';
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={(e) => {
+        e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        onClick();
+      }}
+      className={cx(
+        'inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-semibold transition-[background-color,box-shadow,color] duration-150 active:scale-[0.97]',
+        active
+          ? 'text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_4px_12px_-4px_var(--chip)]'
+          : 'bg-ink/[0.06] text-ink shadow-[inset_0_0_0_1px_rgb(var(--rim)/0.55)] hover:bg-ink/[0.1] dark:bg-glass/45 dark:hover:bg-glass/75',
+      )}
+      style={{ '--chip': c, backgroundColor: active ? c : undefined } as CSSProperties}
+    >
+      {!active && color && <span className="h-2 w-2 rounded-full" style={{ backgroundColor: c }} aria-hidden />}
+      {label}
+    </button>
   );
 }

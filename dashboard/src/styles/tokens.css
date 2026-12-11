@@ -474,3 +474,10 @@ html,
   width: 0;
   height: 0;
 }
+
+/* Rangee de pastilles qui defile de cote : un fondu sur les bords dit qu'il y en a d'autres. */
+.chip-row {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent 100%);
+  scroll-padding-inline: 14px;
+}
