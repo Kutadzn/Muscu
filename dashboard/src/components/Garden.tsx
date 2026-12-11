@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { usePrefs } from '~/prefs';
 import { paintLayer, sceneById, skyGradient } from '~/scenes/scenes';
 import { cx } from '~/lib';
@@ -78,13 +78,20 @@ export function Garden() {
     <div
       aria-hidden
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden transition-[background] duration-700 print:hidden"
-      style={{ background: skyGradient(palette) }}
+      style={
+        {
+          background: skyGradient(palette),
+          // Lus par les plans du decor et par la texture (tokens.css).
+          '--blur-k': prefs.blur / 50,
+          '--tex-alpha': prefs.textureOpacity / 100,
+        } as CSSProperties
+      }
     >
       {usePhoto ? (
         <>
           <div
-            className={cx('absolute bg-cover bg-center', prefs.photoBlur ? '-inset-10 blur-[18px]' : 'inset-0')}
-            style={{ backgroundImage: `url("${photo}")` }}
+            className={cx('absolute bg-cover bg-center', prefs.blur > 0 ? '-inset-16' : 'inset-0')}
+            style={{ backgroundImage: `url("${photo}")`, filter: prefs.blur > 0 ? `blur(${(prefs.blur / 100) * 36}px)` : undefined }}
           />
           {/* Un voile, pour que le texte pose directement sur la photo reste lisible. */}
           <div className={cx('absolute inset-0', dark ? 'bg-black/40' : 'bg-white/15')} />

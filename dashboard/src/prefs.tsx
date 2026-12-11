@@ -14,8 +14,10 @@ export interface Prefs {
   motion: boolean;
   textureOn: boolean;
   texture: string;
-  /** Fond « Ta photo » : flouter la photo comme les autres decors. */
-  photoBlur: boolean;
+  /** Flou du fond d'ecran, 0 a 100 (50 = le flou d'origine des decors). */
+  blur: number;
+  /** Opacite de la texture, 0 a 100. */
+  textureOpacity: number;
   /** Objectifs de force : id du mouvement -> 1RM vise (kg). */
   goals: Record<string, number>;
 }
@@ -27,7 +29,8 @@ const DEFAULTS: Prefs = {
   motion: true,
   textureOn: true,
   texture: 'trame',
-  photoBlur: true,
+  blur: 50,
+  textureOpacity: 100,
   goals: {},
 };
 
@@ -37,7 +40,11 @@ function read(): Prefs {
   try {
     const raw = localStorage.getItem(KEY);
     const theme = (localStorage.getItem('dashboard:theme') as Theme | null) ?? DEFAULTS.theme;
-    return { ...DEFAULTS, theme, ...(raw ? (JSON.parse(raw) as Partial<Prefs>) : {}) };
+    const saved = (raw ? JSON.parse(raw) : {}) as Partial<Prefs> & { photoBlur?: boolean };
+    // Ancien reglage « Flouter la photo » coupe : on part d'un fond net.
+    if (saved.photoBlur === false && saved.blur === undefined) saved.blur = 0;
+    delete saved.photoBlur;
+    return { ...DEFAULTS, theme, ...saved };
   } catch {
     return DEFAULTS;
   }

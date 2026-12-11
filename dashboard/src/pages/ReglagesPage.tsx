@@ -1,5 +1,5 @@
 import { Check, Download, ImagePlus, LogOut, Monitor, Moon, RefreshCw, Sun, Trash2 } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { shrinkPhoto } from '~/scenes/photo';
 import { PageHeader } from '~/components/PageHeader';
 import { Panel } from '~/components/Section';
@@ -43,9 +43,7 @@ export default function ReglagesPage() {
         className="mt-6"
         title="Fond d’écran"
         aside={
-          prefs.wallpaper === 'photo' && photo ? (
-            <Switch label="Flouter la photo" checked={prefs.photoBlur} onChange={(photoBlur) => set({ photoBlur })} />
-          ) : (
+          prefs.wallpaper === 'photo' && photo ? undefined : (
             <Switch label="Animation du fond" checked={prefs.motion} onChange={(motion) => set({ motion })} />
           )
         }
@@ -59,6 +57,13 @@ export default function ReglagesPage() {
           ))}
           <PhotoTile />
         </div>
+        <Slider
+          className="mt-6"
+          label={prefs.wallpaper === 'photo' && photo ? 'Flou de la photo' : 'Flou du fond'}
+          hint="0 % : net. 50 % : le flou d’origine."
+          value={prefs.blur}
+          onChange={(blur) => set({ blur })}
+        />
       </Panel>
 
       <Panel
@@ -91,6 +96,14 @@ export default function ReglagesPage() {
             </Choice>
           ))}
         </div>
+        <Slider
+          className="mt-6"
+          label="Opacité de la texture"
+          hint="100 % : la trame à sa force d’origine."
+          value={prefs.textureOpacity}
+          disabled={!prefs.textureOn}
+          onChange={(textureOpacity) => set({ textureOpacity })}
+        />
       </Panel>
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -336,5 +349,49 @@ function PhotoTile() {
       {file}
       {error && <p className="mt-2 px-1 text-[12px] font-semibold text-sante-ink">{error}</p>}
     </div>
+  );
+}
+
+/** Curseur de 0 a 100 %, dans le verre du site. */
+function Slider({
+  label,
+  hint,
+  value,
+  onChange,
+  disabled,
+  className,
+}: {
+  label: string;
+  hint: string;
+  value: number;
+  onChange: (v: number) => void;
+  disabled?: boolean;
+  className?: string;
+}) {
+  return (
+    <label
+      className={cx(
+        'flex items-center gap-5 rounded-[20px] bg-glass/25 px-5 py-3.5 shadow-[inset_0_0_0_1px_rgb(var(--rim)/0.4)]',
+        disabled && 'opacity-60',
+        className,
+      )}
+    >
+      <span className="w-[200px] shrink-0">
+        <span className="block text-[15px] font-semibold text-ink">{label}</span>
+        <span className="block text-[12px] text-ink-2">{hint}</span>
+      </span>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        step={1}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="range min-w-0 flex-1"
+        style={{ '--fill': `${value}%` } as CSSProperties}
+      />
+      <output className="num w-14 shrink-0 text-right font-display text-[20px] font-bold tracking-[-0.02em] text-ink">{value}&nbsp;%</output>
+    </label>
   );
 }

@@ -106,14 +106,14 @@
     height: 100%;
   }
   .garden-far {
-    filter: blur(26px) saturate(1.25);
+    filter: blur(calc(26px * var(--blur-k, 1))) saturate(1.25);
     opacity: 0.95;
   }
   .garden-mid {
-    filter: blur(10px) saturate(1.1);
+    filter: blur(calc(10px * var(--blur-k, 1))) saturate(1.1);
   }
   .garden-near {
-    filter: blur(1.2px);
+    filter: blur(calc(1.2px * var(--blur-k, 1)));
   }
   /* Le voile de lumiere qui « tombe » de la vitre, en haut a gauche. */
   .garden-light {
@@ -131,6 +131,8 @@
     inset: 0;
     mix-blend-mode: overlay;
     pointer-events: none;
+    /* --tex-base : la force propre a chaque trame ; --tex-alpha : le curseur des Reglages. */
+    opacity: calc(var(--tex-base, 1) * var(--tex-alpha, 1));
   }
 
   /* ---------- Le verre ---------- */
@@ -361,7 +363,7 @@
 .tex-grain {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 160px 160px;
-  opacity: 0.55;
+  --tex-base: 0.55;
 }
 /* Des cannelures verticales : un verre strie devant le decor. */
 .tex-cannele {
@@ -403,4 +405,59 @@
   background-size: 6px 6px, 10px 10px;
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 100%);
   mask-image: linear-gradient(180deg, transparent 0%, #000 100%);
+}
+
+/* Curseur de reglage : une piste de verre, remplie jusqu'a la valeur, et une bille. */
+.range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 30px;
+  background: transparent;
+  cursor: pointer;
+}
+.range:focus-visible {
+  outline: none;
+}
+.range::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgb(var(--muscu)) var(--fill), rgb(var(--ink) / 0.12) var(--fill));
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.15);
+}
+.range::-moz-range-track {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgb(var(--muscu)) var(--fill), rgb(var(--ink) / 0.12) var(--fill));
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.15);
+}
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -8px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.18), 0 3px 8px rgb(0 0 0 / 0.16);
+  transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.range::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.18), 0 3px 8px rgb(0 0 0 / 0.16);
+}
+.range:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+.range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px rgb(var(--muscu) / 0.35), 0 3px 8px rgb(0 0 0 / 0.16);
+}
+.range:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 4px rgb(var(--muscu) / 0.35), 0 3px 8px rgb(0 0 0 / 0.16);
+}
+.range:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
