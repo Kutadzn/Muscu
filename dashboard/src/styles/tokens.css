@@ -462,27 +462,15 @@
   cursor: default;
 }
 
-/* Barres de defilement : un fil discret dans le verre, sans fleches ni gouttiere. */
+/* Aucune barre de defilement, sur tout le site (page comprise) : on defile a la
+   molette, au pave tactile ou au clavier. */
+html,
 * {
-  scrollbar-width: thin;
-  scrollbar-color: rgb(var(--ink) / 0.22) transparent;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-track,
-::-webkit-scrollbar-corner {
-  background: transparent;
-}
-::-webkit-scrollbar-button {
   display: none;
-}
-::-webkit-scrollbar-thumb {
-  border: 3px solid transparent;
-  border-radius: 999px;
-  background: rgb(var(--ink) / 0.22) padding-box;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgb(var(--ink) / 0.38) padding-box;
+  width: 0;
+  height: 0;
 }
